@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.0 · 2026-12-03
+
+**Menos egress: la botonera entra holgada en el plan Free de Supabase.**
+
+- **`bm_pendientes` liviano.** Antes devolvía cada tanda decidida y sin aplicar con su html y sus datos enteros (las imágenes en base64 incluidas, ~70 KB por fila), y `esperar.py` y `entregar.py` lo llaman seguido. Ahora la fila trae `html` en null y `datos` solo con `items[{n, titulo, spec}]`: la misma forma, miles de veces menos peso por llamada. Los lectores del skill usan solo `clave`, `session_id`, `sesion_titulo`, `estado`, `decided_at` y `respuesta_texto`, así que no cambian. El html y los datos enteros siguen en `bm_lista` y `bm_recibir`.
+- **Poda de imágenes.** `bm_podar_imagenes(p_dias default 7)` saca el base64 de las imágenes de las tandas cerradas (aplicada, archivada o respondida en chat) hace más de `p_dias` días: en el html las cambia por un gif de 1x1 y en `datos.items[].imagen` saca el `src` y deja `"podada": true`. El texto, las respuestas y las marcas quedan.
+- **Cron diario con pg_cron** (07:15 UTC): corre la poda con 7 días y limpia el historial del propio cron. pg_cron ya lo usan los avisos y viene en el plan Free.
+- Una migración nueva (`20261203000000_bm_egress_liviano.sql`). `install.sh` la suma a `instalar.sql` y se puede repetir, así que actualizar desde la 1.3.x es volver a correr el instalador y pegar el SQL.
+- **Pruebas:** `prueba_local.py` chequea que `bm_pendientes` no devuelva html ni imágenes y que `bm_podar_imagenes` saque el base64 solo de lo cerrado hace más de `p_dias`.
+
 ## 1.3.2 · 2026-11-27
 
 **La demo en línea entra directo, sin pantalla de PIN.**

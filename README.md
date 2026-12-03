@@ -248,6 +248,12 @@ categorías `privada`). Tus secretos no van a ninguno.
 personal; los límites cambian, mirá [Supabase](https://supabase.com/pricing) y [Vercel](https://vercel.com/pricing).
 El gasto de tu agente (tokens) es aparte.
 
+**Entrar holgado en el plan Free de Supabase.** Desde la 1.4.0 la botonera cuida la salida de datos (5 GB por mes en Free): el agente consulta una lista liviana de pendientes, sin el html ni las imágenes de cada tanda, y una poda diaria saca las imágenes de las tandas cerradas hace más de 7 días.
+
+### Poda diaria
+
+La migración `20261203000000_bm_egress_liviano.sql` deja la función `bm_podar_imagenes(p_dias)` y la programa con pg_cron (el mismo que ya usan los avisos, y que viene en el plan Free) todos los días a las 07:15 UTC: poda lo cerrado hace más de 7 días y limpia el historial del cron. Para podar a mano, o con otro plazo, corré `select public.bm_podar_imagenes(7);` en el SQL Editor de Supabase. Podar saca solo el base64 de las imágenes; el texto, las respuestas y las marcas quedan.
+
 ## Qué no trae
 
 Esta versión no incluye: crear una tarea nueva desde el celu, dictado, inbox, ni lecturas. Sí conserva la fila
