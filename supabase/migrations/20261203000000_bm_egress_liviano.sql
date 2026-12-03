@@ -4,9 +4,9 @@
 --
 --   1. bm_pendientes devuelve una fila liviana. Antes era `select *`: cada tanda decidida y sin aplicar
 --      llevaba su html entero y sus datos enteros (con las imágenes en base64, ~70 KB por fila), y los
---      lectores lo llaman seguido (esperar.py sondea y entregar.py corre en cada prompt). Ahora la forma
+--      lectores lo llaman seguido (entregar.py corre en cada prompt de las sesiones que publicaron). Ahora la forma
 --      es la misma (setof botoneras), pero `html` viene null y `datos` lleva solo items[{n, titulo, spec}].
---      Los lectores del skill (esperar.py, entregar.py, pendientes.py) usan clave, session_id,
+--      Los lectores del skill (entregar.py y pendientes.py) usan clave, session_id,
 --      sesion_titulo, estado, decided_at, respuesta_texto y datos.items[n, titulo, spec]: nada más.
 --      Para el html o los datos enteros de una tanda están bm_lista y bm_recibir, que no cambian.
 --
