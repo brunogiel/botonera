@@ -538,6 +538,13 @@ def main():
         claves_t = {x["clave"] for x in pt} if isinstance(pt, list) else set()
         registrar(claves_b == [cb] and {cb, clave_o} <= claves_t,
                   "bm_pendientes: el bot ve solo sus tandas bot-, el secret total ve todas", f"bot={claves_b} total={sorted(claves_t)}")
+        filas_t = pt if isinstance(pt, list) else []
+        registrar(filas_t and all(x.get("html") is None for x in filas_t),
+                  "bm_pendientes liviano: ninguna fila lleva html", f"{[type(x.get('html')).__name__ for x in filas_t]}")
+        registrar(filas_t and all(set(x.get("datos", {}).keys()) <= {"items"} and
+                                  all(set(i.keys()) <= {"n", "titulo", "spec"} for i in x["datos"].get("items", []))
+                                  for x in filas_t),
+                  "bm_pendientes liviano: datos lleva solo items[n, titulo, spec]", f"{str(filas_t)[:200]}")
         st, res = rpc("bm_recibir", {"p_secret": bs, "p_clave": cb})
         registrar(st == 200 and res.get("estado") == "recibida" and res.get("respuesta_texto", "").endswith("1. va · x"),
                   "bm_recibir con el secret de bot entrega la respuesta de su tanda", f"{st} {res}")
@@ -581,6 +588,34 @@ def main():
         st, res = rpc("bm_pendientes", {"p_secret": bs, "p_horas": 0})
         registrar(r.returncode == 0 and st >= 400 and "secret invalido" in mensaje(res), "borrar la fila da de baja al bot", f"{st} {res}")
 
+
+        # 6b. Poda de imágenes de tandas cerradas (bm_podar_imagenes)
+        print("\nPoda de imágenes")
+        img = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAHHjkSgAAAABJRU5ErkJggg=="
+        datos_img = json.dumps({"titulo": "con imagen", "items": [{"n": 1, "titulo": "uno", "imagen": {"src": img, "alt": "una"}}]}).replace("'", "''")
+        html_img = f'<html><img src="{img}"></html>'
+        pref = f"poda-{int(time.time())}"
+        filas_poda = [(f"{pref}-vieja", "aplicada", "10 days"), (f"{pref}-reciente", "aplicada", "1 day"),
+                      (f"{pref}-abierta", "abierta", "10 days")]
+        for c, est, antig in filas_poda:
+            sql("insert into public.botoneras (clave, titulo, datos, html, estado, created_at, updated_at, applied_at) "
+                f"values ('{c}', 't', '{datos_img}'::jsonb, '{html_img}', '{est}', now() - interval '{antig}', now() - interval '{antig}', "
+                f"now() - interval '{antig}');")
+        r = sql("select public.bm_podar_imagenes(7);")
+        registrar(r.returncode == 0 and r.stdout.strip() == "1", "bm_podar_imagenes(7) poda solo la tanda cerrada hace más de 7 días", r.stderr or r.stdout)
+        def fila_poda(c):
+            r2 = sql(f"select html like '%base64,iVBOR%' or datos::text like '%base64,iVBOR%', "
+                     f"(datos->'items'->0->'imagen'->>'podada') is not null, datos->'items'->0->'imagen'->>'alt' "
+                     f"from public.botoneras where clave = '{c}';")
+            return r2.stdout.strip()
+        registrar(fila_poda(f"{pref}-vieja") == "f|t|una", "la tanda podada pierde el base64, queda «podada» y conserva el alt", fila_poda(f"{pref}-vieja"))
+        registrar(fila_poda(f"{pref}-reciente").startswith("t|f|") and fila_poda(f"{pref}-abierta").startswith("t|f|"),
+                  "la tanda reciente y la abierta no se tocan", f"{fila_poda(f'{pref}-reciente')} {fila_poda(f'{pref}-abierta')}")
+        r = sql("select public.bm_podar_imagenes(7);")
+        registrar(r.returncode == 0 and r.stdout.strip() == "0", "podar dos veces no cambia nada (idempotente)", r.stderr or r.stdout)
+        st, res = rpc("bm_podar_imagenes", {"p_dias": 0})
+        registrar(st >= 400, "bm_podar_imagenes no se puede llamar con la clave pública", f"{st} {str(res)[:120]}")
+        sql(f"delete from public.botoneras where clave like '{pref}-%';")
 
         # 6c. «Ya no aplica» (--reemplaza)
         print("\nYa no aplica (--reemplaza)")
