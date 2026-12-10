@@ -14,6 +14,9 @@ Salida de la espera normal:
   - recibida            -> imprime EXACTAMENTE la respuesta (ya empieza con
                            `/botonera respuesta · <clave>`) y sale 0
   - respondida_en_chat / aplicada -> aviso de que no queda nada por aplicar, sale 0
+  - archivada           -> imprime `maestro: <clave> archivada · <motivo>` (el `resumen_aplicado` de la tanda, que lee con
+                           bm_retomar) y sale 0: nadie va a contestarla, así que no tiene sentido seguir esperando.
+                           Sin resumen, o si bm_retomar falla: `maestro: <clave> archivada`.
   - no_existe           -> aviso, sale 1
   - abierta y snoozeada -> si el usuario la snoozeó (bm_recibir trae `snooze_hasta`) a una hora distinta de la última
                            que avisé para esa clave, imprime
@@ -144,6 +147,18 @@ def snooze_nuevo(clave, hasta, ya_avisadas):
     return True
 
 
+def resumen_de_archivada(cfg, clave):
+    """El `resumen_aplicado` de una tanda archivada (bm_retomar, con el secret), en una línea; "" si no hay o no se pudo leer.
+    bm_recibir devuelve solo {estado}: el motivo del archivo vive en la fila de la tanda."""
+    try:
+        res = maestro.rpc("bm_retomar", {"p_secret": cfg["BM_SECRET"], "p_clave": clave})
+    except maestro.ErrorMaestro as ex:
+        print(f"maestro: no pude leer el motivo de {clave} ({ex})", file=sys.stderr, flush=True)
+        return ""
+    texto = res.get("resumen_aplicado") if isinstance(res, dict) else None
+    return " ".join(str(texto).split()) if texto else ""
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")  # la respuesta trae «·» y acentos; sin esto un stdout cp1252/ASCII revienta
     args = sys.argv[1:]
@@ -198,6 +213,10 @@ def main():
             return
         if estado in ("respondida_en_chat", "aplicada"):
             print(f"maestro: {clave} ya se resolvió ({estado}), nada que aplicar")
+            return
+        if estado == "archivada":
+            motivo = resumen_de_archivada(cfg, clave)
+            print(f"maestro: {clave} archivada" + (f" · {motivo}" if motivo else ""), flush=True)
             return
         if estado == "no_existe":
             print(f"maestro: {clave} no existe en la botonera")

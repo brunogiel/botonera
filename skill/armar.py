@@ -205,7 +205,7 @@ def recos_opcion(it):
     return [str(x).strip() for x in r] if isinstance(r, list) else [str(r or "").strip()]
 
 
-def validar_opciones(n, it):
+def validar_opciones(n, it, derecha_fija=False):
     errores = []
     ops = it.get("opciones")
     if ops is None:
@@ -215,8 +215,11 @@ def validar_opciones(n, it):
         r = str(it.get("reco", "")).strip().lower()
         if r not in ("va", "no va"):
             errores.append(f"ítem {n}: reco tiene que ser 'va' o 'no va' (o el id de una opción, si la card trae 'opciones')")
-        elif r == "no va":
-            # la recomendada va siempre a la derecha: avanzar = lo que recomiendo
+        elif r == "no va" and not derecha_fija:
+            # Por defecto la recomendada va siempre a la derecha: avanzar = lo que recomiendo.
+            # Excepción: la tanda trae `derecha_fija: true` (un mazo donde la persona ya fijó qué es la derecha,
+            # por ejemplo «guardar» a la derecha y «descartar» a la izquierda). Ahí la reco puede ser «no va»
+            # y solo se bordea el otro botón, sin mover nada de lugar.
             errores.append(f"ítem {n}: en sí/no, la recomendada es siempre Va (el botón de la derecha). Si recomendás no hacerlo, "
                            "reescribí el título y los botones para que Va sea eso (ej.: «Seguir con la campaña» en vez de «Pausarla»)")
     else:
@@ -482,6 +485,8 @@ def validar(d, artifact=False):
         errores.append("fecha tiene que ser AAAA-MM-DD")
     if artifact and not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", str(d.get("clave", ""))):
         errores.append("clave: solo letras, números, _ y - (va en la ruta de la base), hasta 100")
+    if d.get("derecha_fija") is not None and not isinstance(d["derecha_fija"], bool):
+        errores.append("'derecha_fija' tiene que ser true o false")
     origen = d.get("origen")
     if origen is not None:
         if not isinstance(origen, dict):
@@ -522,7 +527,7 @@ def validar(d, artifact=False):
         if n in vistos:
             errores.append(f"ítem {n}: número repetido")
         vistos.add(n)
-        errores += validar_opciones(n, it)
+        errores += validar_opciones(n, it, d.get("derecha_fija") is True)
         errores += validar_aplicar(n, it, artifact)
         errores += validar_campos(n, it)
         if it.get("icono") and it["icono"] not in ICONOS:

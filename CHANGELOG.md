@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.1 · 2026-12-09
+
+**Una espera que no se cuelga, mazos con la derecha fija y la demo nueva en el README.**
+
+- **`esperar.py` sale cuando la tanda está archivada.** Si la sesión que preguntó murió o alguien cerró la tanda, ya no sigue consultando hasta 8 días: imprime `maestro: <clave> archivada · <motivo>` (el `resumen_aplicado`, que lee con `bm_retomar`) y sale 0. Sin motivo, o si `bm_retomar` falla, imprime `maestro: <clave> archivada`.
+- **`derecha_fija` en `armar.py`.** Con `"derecha_fija": true` en la raíz del JSON, una card sí/no puede traer `reco: "no va"` sin que el validador la rechace: sirve para mazos donde la persona ya fijó qué es la derecha (por ejemplo «Guardar» a la derecha y «Descartar» a la izquierda). El borde recomendado cae en el botón de la izquierda y los botones no se mueven. Sin la bandera, todo sigue igual.
+- **Límite documentado:** una tanda admite hasta 3 MB de html (la base responde «html demasiado grande»). `SKILL.md` explica cómo achicar las imágenes de un mazo con muchas fotos.
+- **GIF nuevo en el README** (`docs/botonera.gif`): muestra la botonera completa, con Decidir, Editar, +info, el resumen y el home.
+
 ## 1.4.0 · 2026-12-03
 
 **Menos egress: la botonera entra holgada en el plan Free de Supabase.**
