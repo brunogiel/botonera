@@ -150,6 +150,9 @@ Un bot (sin persona al lado) puede repetir `--una-vez` cada tanto, o usar la esp
   `armar.py` limpia el SVG y la página sale con CSP: un dibujo con handlers no corre.
 - **`imagen`** cuando lo que se decide se mira (una pantalla, un diseño, un mapa). `armar.py` la achica
   y la embebe (techo 900 KB). Poné también `link` para abrirla afuera.
+  **Tope por tanda: 3 MB de html.** La base rechaza una tanda más pesada con «html demasiado grande». Un mazo con muchas fotos
+  se acerca rápido (unas 10 imágenes de ~300 KB ya pasan el tope), así que achicalas antes de armar
+  (por ejemplo, a 420 px de ancho y calidad 50 con `sips`, o con ImageMagick) o partí el mazo en dos tandas.
 - **`accent`** solo con semántica: `danger` = borra, mueve plata, toca credenciales o sale a un tercero sin
   vuelta. `warning` = algo sensible.
 - **`clave`** única por tanda: encabeza la respuesta para saber a qué tanda contesta.
@@ -196,6 +199,10 @@ Editar permite elegir (o no) una opción y escribir qué se cambia; no lleva `ca
 - **Cada botón dice la acción concreta**, no «Va / No va»: «Cerrá el PR» / «Dejalo abierto».
 - **FYI no es card.** Si la recomendación es «dejar como está», no es una decisión: va a `fyi`.
 - **`intro` escaneable**: viñetas cortas, no párrafos.
+- **Mazo con la derecha fija: `derecha_fija`.** Por defecto, en una card sí/no la recomendada es siempre Va (derecha) y `armar.py`
+  rechaza `reco: "no va"`. Si la persona ya fijó qué es la derecha (por ejemplo, un mazo de enlaces a guardar: derecha = «Guardar»,
+  izquierda = «Descartar»), poné `"derecha_fija": true` en la raíz del JSON: ahí `reco` puede ser `"no va"` y el borde recomendado
+  cae en el botón de la izquierda, sin mover los botones.
 - **Nada viene marcado.** La recomendación se ve en el botón bordeado; la marca la pone el usuario.
 - **Números reales o ninguno.** Sin emoji de adorno.
 
