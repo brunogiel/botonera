@@ -280,6 +280,7 @@
   .sw-h.no{background:#262626;color:#fff;align-items:center;justify-content:flex-end}
   .sw-h.no svg{stroke:#E5E5E5}
   .sw-h.up{background:#E5E5E5;color:#1C1B1B;align-items:flex-end;justify-content:center}
+  .sw-h.dn{background:#E5E5E5;color:#1C1B1B;align-items:flex-start;justify-content:center}
   .sw-card{
     position:absolute;inset:0;z-index:2;background:#fff;border:2px solid #1C1B1B;border-radius:12px;overflow:hidden;
     touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;will-change:transform;
@@ -2351,6 +2352,7 @@ var SW_ICO_GO = '<svg viewBox="0 0 24 24" fill="none" stroke="#1C1B1B" stroke-wi
 var SW_ICO_NO = '<svg viewBox="0 0 24 24" fill="none" stroke="#E5E5E5" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 var SW_ICO_UNDO = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#1C1B1B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>';
 var SW_ICO_SNZ = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#1C1B1B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>';
+var SW_ICO_DN = '<svg viewBox="0 0 24 24" fill="none" stroke="#1C1B1B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 var SW_ICO_UP = '<svg viewBox="0 0 24 24" fill="none" stroke="#1C1B1B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6M6.5 11.5L12 6l5.5 5.5"/></svg>';
 
 /* ----- tipos de card -----
@@ -2382,7 +2384,7 @@ function mqCardOp(sw){ var e = mqFrente(sw); return !!(e && (mqOpciones(e.it) ||
 function mqMarcar(sw, cid, m, o){
   var e = sw.por[cid]; if(!e) return;
   if(sw.d && primeraActiva(sw) === cid){
-    swSalir(m === 'no' ? 'left' : m === 'de' || m === 'co' || m === 'ro' ? 'up' : 'right', function(){ if(o) setMarca(e.clave, e.n, 'o', o); swipeMarcar(sw, cid, m); });
+    swSalir(m === 'no' ? 'left' : m === 'yh' ? 'down' : m === 'de' || m === 'co' || m === 'ro' ? 'up' : 'right', function(){ if(o) setMarca(e.clave, e.n, 'o', o); swipeMarcar(sw, cid, m); });
     return;
   }
   if(o) setMarca(e.clave, e.n, 'o', o);
@@ -2499,7 +2501,7 @@ function mqBarraHTML(it, a){
 }
 // botones chicos de abajo, al lado de la flechita de deshacer
 function mqSecHTML(rev){   // rev: la card de revisión no suma «Al final» ni «Después»: un solo Revisado y Comentar; /rot queda aparte
-  return (rev ? '' : '<button type="button" class="sw-b" data-a="salt">Al final</button><button type="button" class="sw-b" data-a="despues">Después</button>') + '<button type="button" class="sw-b" data-a="masinfo">+info</button>';
+  return (rev ? '' : '<button type="button" class="sw-b" data-a="salt">Al final</button><button type="button" class="sw-b" data-a="despues">Después</button><button type="button" class="sw-b" data-a="hecho">Ya está</button>') + '<button type="button" class="sw-b" data-a="masinfo">+info</button>';
 }
 function swSecHTML(sw, bloq, conMq, conSnz){
   return '<div class="sw-sec"><button type="button" class="sw-b sw-undo" data-a="deshacer" aria-label="Deshacer" title="Deshacer"' + (sw.hist.length && !bloq ? '' : ' disabled') + '>' + SW_ICO_UNDO + '</button>' +
@@ -2631,6 +2633,7 @@ function mqClick(sw, a, b){
     swipeCerrarHoja();
     if(primeraActiva(sw) === c3) mqMarcar(sw, c3, m3);
   } else if(a === 'despues'){ if(e) mqMarcar(sw, cid, 'de'); }
+  else if(a === 'hecho'){ if(e) mqMarcar(sw, cid, 'yh'); }
   else if(a === 'masinfo'){ if(e) mqHojaRo(sw, cid); }
   else if(a === 'rot-op'){   // elegir cómo volver a contarla: se pueden sumar, salvo corto + largo
     var rid = b.getAttribute('data-id'), on = b.getAttribute('aria-pressed') !== 'true';
@@ -3073,7 +3076,8 @@ function swipeRender(){
       '<div class="sw-hints' + (mqOpciones(it) || esRev(it) ? ' solo-up' : '') + '" aria-hidden="true">' +
         '<div class="sw-h go"><i>' + SW_ICO_GO + esc(a.va) + '</i></div>' +
         '<div class="sw-h no"><i>' + SW_ICO_NO + esc(a.no) + '</i></div>' +
-        '<div class="sw-h up"><i>' + SW_ICO_UP + 'Al final</i></div></div>' +
+        '<div class="sw-h up"><i>' + SW_ICO_UP + 'Al final</i></div>' +
+        (esRev(it) ? '' : '<div class="sw-h dn"><i>' + SW_ICO_DN + 'Ya está hecho</i></div>') + '</div>' +
       '<div class="sw-card' + (esRev(it) ? ' rev' : '') + '" id="sw-card" tabindex="0" role="group" aria-label="Tarjeta ' + esc(pos) + ' de ' + esc(ct.tot) + '">' +
         (esRev(it) ? '<div class="sw-ct">' + revCuerpoHTML(e, false) + '</div>' : '<div class="sw-ct">' + swChipHTML(e) + swTagsHTML(it) + '<h2>' + esc(it.titulo) + '</h2>' +
         (it.contexto ? '<p class="sw-ctx">' + esc(it.contexto) + '</p>' : '') +
@@ -3113,12 +3117,12 @@ function swipeRender(){
     h += mqBarraHTML(it, a);   // «Esto es regla» ya no va en la cara de cada card (pedido 69, 21-nov): vive en el Detalle (Tocá para ver más)
   }
   h += swSecHTML(sw, bloq, v === 'card' && (esRev(it) ? 'rev' : true), v === 'ctx') +
-    (v === 'card' ? '<div class="sw-keys">' + (esRev(it) ? '↑ Al final · tocá Revisado' : mqOpciones(it) ? '↑ Al final · tocá una opción' : '← No va · ↑ Al final · → Va') + '</div>' : v === 'ctx' ? '<div class="sw-keys">← Snooze · ↑ → Empezar</div>' : '') + '</div>';
+    (v === 'card' ? '<div class="sw-keys">' + (esRev(it) ? '↑ Al final · tocá Revisado' : mqOpciones(it) ? '↑ Al final · tocá una opción' : '← No va · ↑ Al final · ↓ Ya está · → Va') + '</div>' : v === 'ctx' ? '<div class="sw-keys">← Snooze · ↑ → Empezar</div>' : '') + '</div>';
   sw.main.innerHTML = h;
   // el contexto scrollea por dentro; solo si desborda deja el gesto vertical al navegador (si no, arriba lo pasa como cualquier swipe)
   swCtxOv();
   var card = sw.main.querySelector('#sw-card');
-  sw.d = card ? {card: card, hgo: sw.main.querySelector('.sw-h.go'), hno: sw.main.querySelector('.sw-h.no'), hup: sw.main.querySelector('.sw-h.up')} : null;
+  sw.d = card ? {card: card, hgo: sw.main.querySelector('.sw-h.go'), hno: sw.main.querySelector('.sw-h.no'), hup: sw.main.querySelector('.sw-h.up'), hdn: sw.main.querySelector('.sw-h.dn')} : null;
   sw.px = 0; sw.py = 0;
   if(card && sw.ultN !== n){ sw.ultN = n; swEntrar(sw); }
   else if(!card) sw.ultN = null;
@@ -3180,11 +3184,14 @@ function swPos(x, y){
   var rot = Math.max(-12, Math.min(12, x / 200 * 12));
   d.card.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) rotate(' + rot + 'deg)';
   var arriba = y < -28 && Math.abs(y) >= Math.abs(x) * 0.88;
-  var go = (x > 0 && !arriba) ? Math.min(1, Math.sqrt(x / SW_RAMPA)) : 0;
-  var no = (x < 0 && !arriba) ? Math.min(1, Math.sqrt(-x / SW_RAMPA)) : 0;
+  var abajo = !!d.hdn && y > 28 && Math.abs(y) >= Math.abs(x) * 0.88;
+  var go = (x > 0 && !arriba && !abajo) ? Math.min(1, Math.sqrt(x / SW_RAMPA)) : 0;
+  var no = (x < 0 && !arriba && !abajo) ? Math.min(1, Math.sqrt(-x / SW_RAMPA)) : 0;
   var up = (y < 0 && !(Math.abs(x) > 40 && Math.abs(y) < Math.abs(x) * 0.92)) ? Math.min(1, Math.sqrt(-y / SW_RAMPA)) : 0;
+  var dn = abajo ? Math.min(1, Math.sqrt(y / SW_RAMPA)) : 0;
   d.hgo.style.opacity = String(go); d.hno.style.opacity = String(no); d.hup.style.opacity = String(up);
-  var max = Math.max(go, no, up), st = d.card.style;
+  if(d.hdn) d.hdn.style.opacity = String(dn);
+  var max = Math.max(go, no, up, dn), st = d.card.style;
   if(max <= 0.05){ st.borderColor = ''; st.boxShadow = ''; return; }
   if(go >= no && go >= up){ st.borderColor = '#8ECAC8'; st.boxShadow = '0 0 0 1px rgba(142,202,200,.45)'; }
   else if(no >= up){ st.borderColor = '#262626'; st.boxShadow = '0 0 0 1px rgba(0,0,0,.18)'; }
@@ -3199,7 +3206,7 @@ function swSalir(dir, fn){
   var n0 = primeraActiva(sw);
   var x0 = sw.px, y0 = sw.py, W = window.innerWidth || 400, H = window.innerHeight || 700;
   var tx = dir === 'right' ? W * 1.15 : dir === 'left' ? -W * 1.15 : x0;
-  var ty = dir === 'up' ? -Math.max(520, H * 0.8) : y0;
+  var ty = dir === 'up' ? -Math.max(520, H * 0.8) : dir === 'down' ? Math.max(520, H * 0.8) : y0;
   sw.tw = tween(reducido() ? 0.18 : 0.28, function(p){
     var e = 1 - Math.pow(1 - p, 3);
     swPos(x0 + (tx - x0) * e, y0 + (ty - y0) * e);
@@ -3208,7 +3215,7 @@ function swSalir(dir, fn){
     sw.tw = null; sw.anim = false;
     if(sw.sheet || primeraActiva(sw) !== n0){ swipeRender(); return; } // la card que salio ya no es la del frente: no se marca nada
     if(fn){ sw.aviso = ''; fn(); return; } // las
-    swipeAccion(dir === 'right' ? 'go' : dir === 'left' ? 'no' : 'salt');
+    swipeAccion(dir === 'right' ? 'go' : dir === 'left' ? 'no' : dir === 'down' ? 'yh' : 'salt');
   });
 }
 function swVolver(vx, vy){
@@ -3619,8 +3626,10 @@ function swUp(e){
   var arriba = (y < -T && Math.abs(y) > Math.abs(x) + 8) || (y < -48 && v.y < -SW_FLICK && Math.abs(v.y) > Math.abs(v.x));
   var der = x > T || (x > 42 && v.x > SW_FLICK && v.x > Math.abs(v.y) * 0.65);
   var izq = x < -T || (x < -42 && v.x < -SW_FLICK && -v.x > Math.abs(v.y) * 0.65);
-  var dir = arriba ? 'up' : der ? 'right' : izq ? 'left' : null;
-  if(dir !== 'up' && mqCardOp(sw)) dir = null;
+  // abajo = «ya está hecho». Solo en las cards que lo ofrecen (ni contexto ni revisión).
+  var abajo = !!(sw.d && sw.d.hdn) && ((y > T && y > Math.abs(x) + 8) || (y > 48 && v.y > SW_FLICK && v.y > Math.abs(v.x)));
+  var dir = arriba ? 'up' : abajo ? 'down' : der ? 'right' : izq ? 'left' : null;
+  if(dir !== 'up' && dir !== 'down' && mqCardOp(sw)) dir = null;
   sw.arr = false;
   if(dir === 'left' && swipeVista(sw) === 'ctx'){ snzAbrir(); swVolver(v.x, v.y); return; }   // izquierda en la card negra = Snooze: la card vuelve a su lugar
   if(dir) swSalir(dir); else swVolver(v.x, v.y);
@@ -3650,6 +3659,7 @@ document.addEventListener('keydown', function(e){
   if(e.key === 'ArrowRight'){ e.preventDefault(); swSalir('right'); }
   else if(e.key === 'ArrowLeft'){ e.preventDefault(); if(vk === 'ctx') snzAbrir(); else swSalir('left'); }
   else if(e.key === 'ArrowUp'){ e.preventDefault(); swSalir('up'); }
+  else if(e.key === 'ArrowDown' && vk === 'card' && sw.d && sw.d.hdn){ e.preventDefault(); swSalir('down'); }
   else if(e.key === 'Enter' && tg && tg.classList && tg.classList.contains('sw-card')){ e.preventDefault(); if(vk === 'ctx') swSalir('up'); else swipeDetalle(); }
 });
 
