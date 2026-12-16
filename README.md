@@ -77,6 +77,10 @@ La web tiene tres pestañas abajo, una vista por vez: **Sesiones** (qué hace ca
 que ya terminó hoy), **Decisiones** (las botoneras) y **Bloqueos** (lo que solo vos podés hacer y lo que
 murió con error).
 
+## Reuniones: de Granola a tarjetas
+
+Si grabás tus reuniones con Granola, [`reuniones/`](reuniones/README.md) las convierte en una tanda de tarjetas por reunión: tareas con dueño y plazo, decisiones sin cerrar y preguntas a terceros, cada una con su cita. Un detector (launchd) baja el transcript, una conversación de Claude Code lo procesa y la botonera te espera la respuesta. Los mails quedan como borrador dentro de la card y no salen sin tu clic. Hoy exige una conversación de Claude Code abierta escuchando. Necesita macOS, Granola de escritorio y la botonera completa. Guía, instalación y privacidad en [`reuniones/README.md`](reuniones/README.md).
+
 ## Cómo funciona
 
 ```
