@@ -9,9 +9,9 @@ Uso:
   python3 pin.py desbloquear      # levanta ya el bloqueo (10 fallos seguidos bloquean la entrada un rato)
   python3 pin.py estado           # puesto / acceso (pin, usuario o supabase) / fallos / bloqueado (y hasta cuándo, si la base lo dice) / sesiones, y una línea de avisos
 
-Vale una sola forma a la vez: poner una borra las otras y cierra todas las sesiones abiertas. Si cambiás de una a otra,
-corré también `./install.sh --acceso <pin|usuario|supabase>` y volvé a subir la web, para que muestre la pantalla que
-corresponde.
+Vale una sola forma a la vez: poner una borra las otras y cierra todas las sesiones abiertas. Al poner una, la anota
+como BM_ACCESO en ~/.config/botonera/env, así `./install.sh` sin flag ya escribe la web con la pantalla nueva. Si cambiás
+de una a otra, corré `./install.sh` y volvé a subir la web.
 
 Ni el PIN ni la contraseña se pasan por argumento: quedarían en el historial del shell y en la lista de procesos. Solo
 se piden por teclado y nunca se imprimen. Para pruebas automáticas existen las variables BM_PIN_PRUEBA,
@@ -118,10 +118,32 @@ def llamar(nombre, extra=None):
         sys.exit(1)
 
 
+def guardar_acceso(acceso):
+    """Anota BM_ACCESO en ~/.config/botonera/env. Sin esto, `./install.sh` sin flag lee la forma vieja, vuelve a escribir
+    web/config.js con la pantalla de antes y la web queda sin poder entrar."""
+    ruta = maestro.ruta_env()
+    try:
+        lineas = ruta.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return   # la config vino de variables de entorno: no hay archivo que anotar
+    lineas = [l for l in lineas if not l.strip().startswith("BM_ACCESO=")] + [f"BM_ACCESO={acceso}"]
+    tmp = ruta.with_name(ruta.name + ".tmp")
+    try:
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write("\n".join(lineas) + "\n")
+        os.chmod(tmp, 0o600)
+        os.replace(tmp, ruta)
+    except OSError as ex:
+        print(f"pin: no pude anotar BM_ACCESO={acceso} en {ruta} ({ex}). Corré `./install.sh --acceso {acceso}`.", file=sys.stderr)
+
+
 def avisar_web(acceso):
-    """La pantalla de entrada sale de web/config.js, que escribe el instalador: si quedó en la otra, hay que volver a subirla."""
+    """La pantalla de entrada sale de web/config.js, que escribe el instalador: si quedó en la otra, hay que volver a subirla.
+    Compara con lo anotado antes y después anota la forma nueva."""
     if ((maestro.config() or {}).get("BM_ACCESO") or "pin") != acceso:
         print(f"pin: si tu web todavía muestra la otra pantalla, corré `./install.sh --acceso {acceso}` en el repo y volvé a subirla.")
+    guardar_acceso(acceso)
 
 
 def main():

@@ -180,7 +180,7 @@ dice cómo instalarlos.
 
    Para `supabase`, antes hacé esto en el panel de Supabase, en **Authentication**: apagá *Allow new users to sign up* (en
    *Sign In / Providers*) y después creá tu usuario (en *Users*) con tu mail, una contraseña larga y *Auto Confirm User*
-   marcado. Corré `pin.py supabase` y entrá a la web enseguida: la primera vez te muestra un QR para sumar la botonera a tu
+   marcado. Corré `pin.py supabase` y entrá a la web enseguida (hasta que sumás el código, quien tenga la contraseña de la cuenta puede sumar el suyo): la primera vez te muestra un QR para sumar la botonera a tu
    app de códigos (1Password, Contraseñas del iPhone, Google Authenticator u otra).
 
 7. **En el celu**, abrí la URL de tu web, entrá, agregala a la pantalla de inicio y tocá **Activar avisos**. En iPhone los avisos funcionan solo con la web agregada a la pantalla de inicio.
@@ -249,11 +249,17 @@ borran las otras y se cierran las sesiones abiertas.
   nuevo: borra el código viejo y la web te deja sumar otra app. **Si olvidaste la contraseña**, borrá el usuario en el panel,
   crealo otra vez y corré `pin.py supabase`.
 
-Para cambiar de una a otra:
+Para cambiar de una a otra, primero la credencial y después la web. Si `pin.py` falla, no cambió nada y la web de antes
+sigue entrando:
 
 1. `./install.sh --acceso <pin|usuario|supabase>`, y pegá el `instalar.sql` nuevo si venís de una versión anterior a la 1.5.0.
-2. Volvé a subir la web.
-3. Corré el `pin.py` que corresponde (paso 6 de la [instalación](#instalación-versión-completa)).
+   Todavía no subas la web.
+2. Corré el `pin.py` que corresponde (paso 6 de la [instalación](#instalación-versión-completa)). Anota la forma nueva en
+   `~/.config/botonera/env`, así un `./install.sh` sin flag no vuelve a la pantalla de antes.
+3. Volvé a subir la web enseguida: entre el paso 2 y este, la web de antes no deja entrar a nadie.
+
+Con `supabase`, entrá a la web apenas la subas y sumá tu app de códigos. Hasta ese primer alta, la cuenta entra solo con la
+contraseña, y quien la tenga puede dar de alta su propio código.
 
 Lo que no cambia con ninguna: quien entra puede darle órdenes a tu agente, y la sesión del celu dura 30 días. El código se
 pide al entrar, no en cada decisión. Es una botonera para una sola persona, no un sistema de cuentas.

@@ -4,7 +4,7 @@
 
 **Tres formas de entrar a la web: PIN, usuario y contraseña, o cuenta de Supabase con código.**
 
-- **Se elige al instalar.** En una instalación nueva, `install.sh` pregunta. `--acceso pin|usuario|supabase` contesta sin preguntar, y sin terminal o con `--yes` queda el PIN. Al actualizar se acuerda de lo elegido (`BM_ACCESO` en `~/.config/botonera/env`). Quien ya usa el PIN no tiene que hacer nada.
+- **Se elige al instalar.** En una instalación nueva, `install.sh` pregunta. `--acceso pin|usuario|supabase` contesta sin preguntar, y sin terminal o con `--yes` queda el PIN. Al actualizar se acuerda de lo elegido (`BM_ACCESO` en `~/.config/botonera/env`), y `pin.py` lo anota ahí cuando cambiás de forma, así un `install.sh` sin flag no vuelve a la pantalla de antes. Quien ya usa el PIN no tiene que hacer nada.
 - **Usuario y contraseña** (`pin.py usuario`). 12 caracteres o más, guardada con bcrypt. La respuesta no dice si falló el usuario o la contraseña. El bloqueo es el mismo del PIN, pero cuentan solo los fallos con el usuario correcto: quien no lo sabe no te puede dejar afuera.
 - **Cuenta de Supabase y código** (`pin.py supabase`). Mail y contraseña de Supabase Auth más un código de una app (TOTP), que es gratis. La primera vez la web muestra el QR. Con la contraseña sola no se entra, y otra cuenta del proyecto tampoco. Correr `pin.py supabase` de nuevo borra el código viejo, por si perdiste el teléfono.
 - **Vale una sola a la vez y lo hace cumplir la base.** Poner una borra las otras. Con la clave pública a la vista, esconder la pantalla del PIN no alcanza: alguien podría seguir probando PIN contra `bm_entrar`.

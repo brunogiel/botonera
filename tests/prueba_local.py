@@ -978,6 +978,10 @@ def main():
         registrar(r.returncode == 0 and "usuario y contraseña puestos" in r.stdout, "pin.py usuario", r.stdout + r.stderr)
         registrar("--acceso usuario" in r.stdout, "pin.py avisa si la web quedó en la pantalla del PIN", r.stdout)
         registrar(CONTRASENA not in r.stdout + r.stderr, "pin.py usuario no imprime la contraseña")
+        env_local = home / ".config" / "botonera" / "env"
+        acc = [l for l in env_local.read_text(encoding="utf-8").splitlines() if l.startswith("BM_ACCESO=")]
+        registrar(acc == ["BM_ACCESO=usuario"] and (env_local.stat().st_mode & 0o777) == 0o600,
+                  "pin.py usuario anota BM_ACCESO=usuario en el env (600), y install.sh sin flag ya no vuelve al PIN", str(acc))
         registrar(not con_token(token_pin), "poner un usuario cierra las sesiones abiertas con el PIN")
         res = rpc("bm_entrar", {"p_pin": "4321"})[1]
         registrar(res == {"ok": False, "motivo": "sin_pin"}, "con un usuario puesto, el PIN de antes ya no entra (tampoco por la API)", str(res))
@@ -1081,6 +1085,8 @@ def main():
         r = py("pin.py", "supabase", entorno={**env, "BM_MAIL_PRUEBA": f" {ana.upper()} "})
         registrar(r.returncode == 0 and "cuenta puesta" in r.stdout, "pin.py supabase", r.stdout + r.stderr)
         registrar("acepta cuentas nuevas" in r.stdout, "pin.py supabase avisa si el proyecto acepta registros", r.stdout)
+        acc = [l for l in env_local.read_text(encoding="utf-8").splitlines() if l.startswith("BM_ACCESO=")]
+        registrar(acc == ["BM_ACCESO=supabase"], "pin.py supabase anota BM_ACCESO=supabase en el env", str(acc))
         registrar(rpc("bm_entrar", {"p_pin": PIN})[1].get("motivo") == "sin_pin" and entrar(USUARIO, CONTRASENA).get("motivo") == "sin_usuario",
                   "con una cuenta puesta no se entra ni con PIN ni con usuario (tampoco por la API)")
         r = py("pin.py", "estado")
