@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Plantilla de granola-cola: detecta y ENCOLA cada 2 min, con o sin la app de Granola abierta. No lanza ningún modelo.
+     La conversación «Reuniones» consume la cola con --escuchar. instalar.sh reemplaza los __MARCADORES__
+     (no edites este archivo a mano: el instalado queda en ~/Library/LaunchAgents/). Sin KeepAlive: pasada corta,
+     watch.lock evita solapes. -->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.botonera.granola-cola</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>__PYTHON__</string>
+        <string>__WATCHER_DIR__/granola_watch.py</string>
+        <string>--encolar</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>__WATCHER_DIR__</string>
+    <key>StartInterval</key>
+    <integer>120</integer>
+    <key>Umask</key>
+    <integer>63</integer>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>__HOME__/.config/granola-watch/cola.out.log</string>
+    <key>StandardErrorPath</key>
+    <string>__HOME__/.config/granola-watch/cola.err.log</string>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <key>HOME</key>
+        <string>__HOME__</string>
+        <key>GRANOLA_BOTONERA_DIR</key>
+        <string>__BOTONERA_DIR__</string>
+    </dict>
+</dict>
+</plist>

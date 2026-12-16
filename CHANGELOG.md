@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.6.0 · 2026-12-16
+
+**Reuniones: de una reunión de Granola a tarjetas en la botonera.**
+
+- **Carpeta nueva `reuniones/`** (el skill de la botonera, `skill/`, no cambia). Un detector con launchd baja las reuniones nuevas de Granola, una conversación de Claude Code abierta («Reuniones») las procesa y publica **una tanda por reunión**; la respuesta vuelve con `esperar.py` y se aplica solo lo que marcaste. Guía completa en `reuniones/README.md`.
+- **Detector** (`watcher/granola_watch.py`, solo biblioteca estándar, más `granola_mcp.py` para el MCP de Granola). Filtra las reuniones privadas por título **antes** de bajar nada (sin lista de privados no procesa nada), espera a que el transcript quede estable, deja cada reunión en una cola local y la entrega de a una. Con el launchd `com.botonera.granola-cola` encola cada 2 minutos aunque la conversación esté cerrada; si una reunión espera 3 minutos sin nadie escuchando, avisa con un obstáculo en Bloqueos y una notificación de la Mac. La primera pasada solo siembra.
+- **Skill `procesar-reunion`.** Ledger (nunca reprocesa sin avisar), extracción con subagente en 4 baldes con cita y minuto y chequeo de cobertura, triage con la invariante `cards + fyi + descartados = ítems`, una card por tarea solo con dueño y plazo, borrador del mail dentro de la card (nunca se manda solo; «Mandalo ahora» es el clic), botones con actor (CLAUDE y el nombre que configures), siempre hay tanda, y las reglas de «lo que alguien dice que va a hacer no es un hecho», mirar los adjuntos de Granola y no inventar cifras.
+- **Bitácora y hook de compactación** (`sesion/`): una sesión larga retoma el hilo con su rol y lo que quedó a medio camino.
+- **Instalador** `reuniones/instalar.sh`: copia el skill y el detector, deja un `rutas.json` de ejemplo (datos inventados), carga el launchd cuando ya hiciste el login de Granola y editaste tu `rutas.json` (con el de ejemplo no lo carga) y no toca nada más. Con `--desinstalar` lo saca (`--purgar-datos` borra también tu token, ledger y transcripts). `reuniones/prueba.sh` hace chequeos en seco, sin Granola ni red.
+- **Limitación:** hace falta una conversación abierta escuchando (ver el README de reuniones).
+- **Seguridad:** el título de la reunión nunca va en un comando de shell (el ledger y la bitácora leen el título del archivo del detector con `--id`), los ids se validan, token, transcripts, extracciones, cola, logs y ledger van con permisos 600, el filtro de privadas se repite antes de bajar el transcript, y el launchd no arranca mientras `rutas.json` sea el de ejemplo.
+
 ## 1.5.0 · 2026-12-16
 
 **Tres formas de entrar a la web: PIN, usuario y contraseña, o cuenta de Supabase con código.**
