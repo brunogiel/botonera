@@ -139,6 +139,7 @@ async function ctxNuevo(fx) {
   await ctx.route(/\/vendor\/confetti\.min\.js/, r => r.fulfill({ contentType: 'text/javascript', body: 'window.confetti = function(){};' }));
   await ctx.route(/\/vendor\/supabase\.min\.js/, r => r.fulfill({ contentType: 'text/javascript',
     body: `(${stub.toString()})(${JSON.stringify(fixture(fx)).replace(/</g, '\\u003c')}, ${JSON.stringify(TOKEN)});` }));
+  await ctx.addInitScript(() => { window.__tabInicial = 'decisiones'; });   // la web abre en Hoy; estas pruebas miran el mazo
   await ctx.addInitScript(t => { try { localStorage.setItem('bm-token', t); } catch (e) {} }, TOKEN);
   const page = await ctx.newPage();
   page.errores = [];

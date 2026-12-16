@@ -30,7 +30,7 @@ function rpcPermitidas() {
     for (const m of fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/function\s+public\.(bm_[a-z0-9_]+)/gi)) set.add(m[1].toLowerCase());
   }
   // las que suma el circuito (si una migración todavía no las define, igual se aceptan)
-  ['bm_seguimiento', 'bm_archivar_pin', 'bm_trabadas', 'bm_vuelo_anotar', 'bm_vuelo_cerrar', 'bm_acciones_lista', 'bm_accion_hecha', 'bm_accion_marcar', 'bm_reemplazar'].forEach(x => set.add(x));
+  ['bm_seguimiento', 'bm_archivar_pin', 'bm_trabadas', 'bm_vuelo_anotar', 'bm_vuelo_cerrar', 'bm_acciones_lista', 'bm_accion_hecha', 'bm_accion_marcar', 'bm_reemplazar', 'bm_hoy', 'bm_hoy_publicar'].forEach(x => set.add(x));
   return [...set].sort();
 }
 
@@ -77,7 +77,7 @@ const cards = (k, n) => Array.from({ length: n }, (_, i) => card(i + 1, `Card ${
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 
 function escenario(nombre, extra) {
-  const base = { filas: [], errores: [], acciones: { items: [] }, seguimiento: { vuelo: [], pedidos: [], escucha_at: null, activos: 0 }, pin: PIN };
+  const base = { filas: [], errores: [], acciones: { items: [] }, seguimiento: { vuelo: [], pedidos: [], escucha_at: null, activos: 0 }, pin: PIN, hoy: null };
   if (nombre === 'simple') {   // dos mazos de «Trabajo» (3 + 2 cards) y uno de «Casa» (1)
     const casa = fila('e2e-casa', 'Mazo de casa', cards('c', 1), { cat: 'casa' });
     base.filas = [fila('e2e-trabajo-a', 'Mazo de trabajo A', cards('a', 3)), fila('e2e-trabajo-b', 'Mazo de trabajo B', cards('b', 2)), casa];
@@ -112,6 +112,16 @@ function escenario(nombre, extra) {
   } else if (nombre === 'completo') {   // todo junto: mazos abiertos + sesiones + bloqueos + errores + vuelo
     const s = escenario('simple'), b = escenario('bloqueos'), g = escenario('sesiones');
     base.filas = s.filas.concat(b.filas); base.acciones = b.acciones; base.errores = b.errores; base.seguimiento = g.seguimiento;
+  } else if (nombre === 'hoy') {   // Vada publicó el documento hace 1 min; decisiones y bloqueos de siempre
+    const c = escenario('completo');
+    base.filas = c.filas; base.acciones = c.acciones; base.errores = c.errores; base.seguimiento = c.seguimiento;
+    base.hoy = { updated_at: iso(60e3), datos: { v: 1, dia: '2026-11-16',
+      manana: { dia: '2026-11-16', titulo: 'Tu día', clima: { resumen: '21° a 29°, tormenta', min: 21, max: 29, lluvia: 61 },
+        agenda: [{ hora: '09:30', titulo: 'Reunión con Bruno' }], cumples: ['Ana'], mails: ['Bruno: Propuesta'] },
+      tareas: [{ codigo: 1, tipo: 'investigar', titulo: 'Competencia de Fudo', estado: 'en curso', pregunta: '', link: 'https://claude.ai/code/x', desde: iso(3600e3) },
+        { codigo: 2, tipo: 'investigar', titulo: 'Precios de envíos', estado: 'espera', pregunta: '¿Para qué fecha?', link: '', desde: iso(7200e3) },
+        { codigo: 3, tipo: 'borrador', titulo: 'Mail a Bruno', estado: 'lista', pregunta: '', link: '', desde: iso(86400e3) }],
+      salud: { tick_at: iso(60e3), ok: true, avisos: [] } } };
   } else if (nombre !== 'vacio') throw new Error('escenario desconocido: ' + nombre);
   return Object.assign(base, extra || {});
 }
@@ -162,6 +172,7 @@ function stub(FX, TOKEN) {
       g.row.snooze_hasta = new Date().toISOString(); return ok('abierta');
     }
     if (nombre === 'bm_seguimiento') return ok(clonar(FX.seguimiento));
+    if (nombre === 'bm_hoy') return FX.hoy ? ok({ datos: clonar(FX.hoy.datos), updated_at: FX.hoy.updated_at }) : err('function public.bm_hoy does not exist');
     if (nombre === 'bm_archivar_pin') {
       window.__archivadas.push(a.p_clave);
       const g = buscar(a.p_clave); if (!g) return err('clave inexistente');
@@ -211,6 +222,8 @@ async function ctxNuevo(FX, op) {
   await ctx.route(/\/vendor\/confetti\.min\.js/, r => r.fulfill({ contentType: 'text/javascript', body: 'window.confetti = function(){}; window.confetti.create = function(){ var f = function(){}; f.reset = function(){}; return f; };' }));
   await ctx.route(/\/vendor\/supabase\.min\.js/, r => r.fulfill({ contentType: 'text/javascript',
     body: `(${stub.toString()})(${JSON.stringify(FX).replace(/</g, '\\u003c')}, ${JSON.stringify(TOKEN)});` }));
+  // las pruebas de siempre miran el mazo de Decidir; la web abre en Hoy salvo que se le pida otra pestaña
+  await ctx.addInitScript(t => { window.__tabInicial = t; }, op.tab || 'decisiones');
   if (!op.sinToken) await ctx.addInitScript(t => { try { localStorage.setItem('bm-token', t); } catch (e) {} }, TOKEN);
   const page = await ctx.newPage();
   page.errores = []; page.consola = [];

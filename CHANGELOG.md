@@ -1,5 +1,14 @@
 # Changelog
 
+## Sin publicar
+
+**Pestaña «Hoy»: la botonera abre en el día y el estado de las tareas.**
+
+- **Pestaña `Hoy`, la primera.** Abre ahí salvo que el link pida otra cosa (`?c=<clave>` abre Decidir; `?tab=<hoy|sesiones|decisiones|bloqueos>` abre esa). Muestra la mañana (fecha, clima, agenda, cumpleaños, mail sin contestar), los conteos de Decidir y Bloqueos (de lo que la web ya lee), las tareas por estado y la salud del bot. Con el documento de más de 15 minutos dice que el bot puede estar caído y no lo presenta como actual.
+- **`bm_hoy`** (migración `20261217000000_bm_hoy.sql`): una fila con un documento JSON. `bm_hoy_publicar(p_secret, p_datos)` lo reescribe (secret total o de bot; pide `v` numérico y menos de 64 KB) y `bm_hoy(p_token)` lo lee la web. Sin la migración la pestaña dice «sin datos» y sigue con los conteos.
+- Una versión del documento que la web no conoce (`v` distinto de 1) se trata como «sin datos».
+- **Pruebas:** `tests/e2e-hoy.js`. Las demás pruebas que miran el mazo fijan la pestaña inicial con `window.__tabInicial`.
+
 ## 1.4.1 · 2026-12-09
 
 **Una espera que no se cuelga, mazos con la derecha fija y la demo nueva en el README.**
