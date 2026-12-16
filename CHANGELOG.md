@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.5.0 · 2026-12-16
+
+**Tres formas de entrar a la web: PIN, usuario y contraseña, o cuenta de Supabase con código.**
+
+- **Se elige al instalar.** En una instalación nueva, `install.sh` pregunta. `--acceso pin|usuario|supabase` contesta sin preguntar, y sin terminal o con `--yes` queda el PIN. Al actualizar se acuerda de lo elegido (`BM_ACCESO` en `~/.config/botonera/env`), y `pin.py` lo anota ahí cuando cambiás de forma, así un `install.sh` sin flag no vuelve a la pantalla de antes. Quien ya usa el PIN no tiene que hacer nada.
+- **Usuario y contraseña** (`pin.py usuario`). 12 caracteres o más, guardada con bcrypt. La respuesta no dice si falló el usuario o la contraseña. El bloqueo es el mismo del PIN, pero cuentan solo los fallos con el usuario correcto: quien no lo sabe no te puede dejar afuera.
+- **Cuenta de Supabase y código** (`pin.py supabase`). Mail y contraseña de Supabase Auth más un código de una app (TOTP), que es gratis. La primera vez la web muestra el QR. Con la contraseña sola no se entra, y otra cuenta del proyecto tampoco. Correr `pin.py supabase` de nuevo borra el código viejo, por si perdiste el teléfono.
+- **Vale una sola a la vez y lo hace cumplir la base.** Poner una borra las otras. Con la clave pública a la vista, esconder la pantalla del PIN no alcanza: alguien podría seguir probando PIN contra `bm_entrar`.
+- `pin.py estado` suma `acceso=pin|usuario|supabase`, y `pin.py desbloquear` sirve para PIN y usuario. La versión fácil y la demo no cambian.
+- Una migración nueva (`20261216000000_bm_acceso.sql`): `bm_poner_usuario`, `bm_entrar_usuario`, `bm_poner_supabase`, `bm_entrar_supabase` y `bm_acceso_limpiar`, y los cambios en `bm_poner_pin` y `bm_estado_pin`. `bm_entrar` queda igual. `install.sh` la suma a `instalar.sql` y se puede repetir.
+- **Arregla un agujero del bloqueo del PIN que ya existía.** `bm_entrar` dormía medio segundo tras sumar el fallo. Con la fila `pin_fallos` ocupada por otro intento, esa espera pasaba el límite de tiempo de la conexión, la transacción se deshacía y el fallo no contaba: se podía probar sin gastar intentos. Ahora `bm_entrar` (redefinido en la migración nueva) y `bm_entrar_usuario` no duermen; el bloqueo de 10 intentos es el único freno. Cambiar la credencial, además, corta los avisos del dispositivo de antes.
+- **Pruebas:** «Usuario y contraseña» y «Cuenta de Supabase y código» en `prueba_local.py` (por eso `supabase/config.toml` prende TOTP), «Cómo se entra» en `prueba_instalador.sh` y los casos `usr-…`, `cta-…` y `alta-…` en `e2e-arranque.js`.
+
 ## 1.4.1 · 2026-12-09
 
 **Una espera que no se cuelga, mazos con la derecha fija y la demo nueva en el README.**

@@ -18,6 +18,9 @@
 #   --skill-dir <dir>         dónde instalar el skill (gana sobre --agente)
 #   --facil                   versión fácil: copia el skill (con skill/facil/pagina.html) y listo. No pide URL ni clave,
 #                             no genera secreto, no escribe config.js ni SQL. Combinable con --agente y --skill-dir
+#   --acceso <a>              cómo se entra a la web: pin (default, 4 dígitos) | usuario (usuario y contraseña) |
+#                             supabase (cuenta de tu proyecto de Supabase y un código de tu app). Si falta, lo pregunta
+#                             la primera vez; después se acuerda de lo que elegiste
 #   --solo-skill              copia el skill y listo: no genera secreto, ni config.js, ni SQL
 #   --sin-probar              no prueba la conexión con la URL y la clave (para trabajar sin red)
 #   --zona <zona IANA>        zona horaria del aviso push (default: la del sistema, o UTC)
@@ -37,6 +40,7 @@ URL=""
 KEY=""
 SKILL_DIR=""
 AGENTE=""
+ACCESO=""
 SOLO_SKILL=0
 FACIL=0
 SIN_PROBAR=0
@@ -58,6 +62,7 @@ while [ $# -gt 0 ]; do
     --url)        [ $# -ge 2 ] || die "--url necesita un valor"; URL="$2"; shift 2 ;;
     --key)        [ $# -ge 2 ] || die "--key necesita un valor"; KEY="$2"; shift 2 ;;
     --agente)     [ $# -ge 2 ] || die "--agente necesita un valor"; AGENTE="$2"; shift 2 ;;
+    --acceso)     [ $# -ge 2 ] || die "--acceso necesita un valor"; ACCESO="$2"; shift 2 ;;
     --facil)      FACIL=1; shift ;;
     --solo-skill) SOLO_SKILL=1; shift ;;
     --sin-probar) SIN_PROBAR=1; shift ;;
@@ -75,6 +80,10 @@ done
 case "$AGENTE" in
   ""|claude|cursor|codex|otro) ;;
   *) die "--agente '$AGENTE' no existe (opciones: claude, cursor, codex, otro)" ;;
+esac
+case "$ACCESO" in
+  ""|pin|usuario|supabase) ;;
+  *) die "--acceso '$ACCESO' no existe (opciones: pin, usuario, supabase)" ;;
 esac
 [ "$FACIL" -eq 0 ] || [ "$SOLO_SKILL" -eq 0 ] || die "--facil y --solo-skill no se combinan: la versión fácil ya copia solo el skill"
 [ "$SOLO_SKILL" -eq 0 ] || [ -n "$AGENTE" ] || [ -n "$SKILL_DIR" ] \
@@ -185,6 +194,7 @@ fi
 if [ "$FACIL" -eq 1 ]; then
   [ -f "$AQUI/skill/facil/pagina.html" ] || die "no encuentro $AQUI/skill/facil/pagina.html: el repo está incompleto"
   { [ -z "$URL" ] && [ -z "$KEY" ]; } || aviso "la versión fácil no usa --url ni --key: los ignoro"
+  [ -z "$ACCESO" ] || aviso "la versión fácil no usa --acceso: se entra con tu cuenta de Claude"
   case "$AGENTE" in
     ""|claude) ;;
     *) aviso "la versión fácil necesita la página privada de Claude: con $AGENTE no la vas a poder usar. Para ese agente, instalá la completa (sin --facil)." ;;
@@ -246,6 +256,29 @@ esac
 case "$URL$KEY" in *[[:space:]]*|*\"*|*\'*|*\\*) die "la URL y la clave no pueden tener espacios, comillas ni barras" ;; esac
 [ -n "$KEY" ] || die "la clave está vacía"
 
+# --- cómo se entra a la web: --acceso, lo elegido antes, o la pregunta (solo en una instalación nueva) ----------
+CONF_DIR="$HOME/.config/botonera"
+ENV_FILE="$CONF_DIR/env"
+ACCESO_ANTES=""
+if [ -f "$ENV_FILE" ]; then
+  ACCESO_ANTES="$(sed -n 's/^BM_ACCESO=//p' "$ENV_FILE" | head -n1 | tr -d "\"' \t\r")"
+  case "$ACCESO_ANTES" in pin|usuario|supabase) ;; *) ACCESO_ANTES="pin" ;; esac   # una instalación anterior a la 1.5.0 usa PIN
+fi
+[ -n "$ACCESO" ] || ACCESO="$ACCESO_ANTES"
+if [ -z "$ACCESO" ] && [ "$SI" -eq 0 ] && [ -t 0 ]; then
+  echo
+  echo "¿Cómo querés entrar a tu botonera?"
+  echo "  1) PIN de 4 dígitos: rápido de escribir. Es una puerta de comodidad, no un control fuerte."
+  echo "  2) Usuario y contraseña: más difícil de adivinar, y tu gestor de contraseñas la completa solo."
+  echo "  3) Cuenta de Supabase y un código de tu app: la más segura. Aunque te roben la contraseña, no entran."
+  echo "     Es gratis y lleva unos minutos más, en el panel de Supabase."
+  while [ -z "$ACCESO" ]; do
+    read -r -p "Elegí 1, 2 o 3 [1]: " r || die "no elegiste cómo entrar (pasalo con --acceso pin, usuario o supabase)"
+    case "$r" in ""|1|pin) ACCESO="pin" ;; 2|usuario) ACCESO="usuario" ;; 3|supabase) ACCESO="supabase" ;; *) echo "Es 1, 2 o 3." ;; esac
+  done
+fi
+[ -n "$ACCESO" ] || ACCESO="pin"
+
 # --- prueba de conexión -----------------------------------------------------------------------
 probar_conexion() {
   command -v curl >/dev/null 2>&1 || { aviso "no tengo curl: me salteo la prueba de conexión"; return 0; }
@@ -297,8 +330,6 @@ case "$AVISAR_URL" in *[[:space:]]*|*\'*) die "--avisar-url no puede tener espac
 instalar_skill
 
 # --- config local (~/.config/botonera/env) ----------------------------------------------------
-CONF_DIR="$HOME/.config/botonera"
-ENV_FILE="$CONF_DIR/env"
 mkdir -p "$CONF_DIR"
 chmod 700 "$CONF_DIR"
 
@@ -318,15 +349,16 @@ fi
     echo "SUPABASE_URL=$URL"
     echo "SUPABASE_ANON_KEY=$KEY"
     echo "BM_SECRET=$SECRETO"
+    echo "BM_ACCESO=$ACCESO"
   } > "$ENV_FILE" )
 chmod 600 "$ENV_FILE"
 info "config escrita en $ENV_FILE (permisos 600)"
 
 # --- web/config.js (la clave pública puede viajar al navegador) --------------------------------
 if [ -d "$AQUI/web" ]; then
-  python3 - "$URL" "$KEY" > "$AQUI/web/config.js" <<'PY'
+  python3 - "$URL" "$KEY" "$ACCESO" > "$AQUI/web/config.js" <<'PY'
 import json, sys
-print("window.BOTONERA_CONFIG = { supabaseUrl: %s, supabaseKey: %s };" % (json.dumps(sys.argv[1]), json.dumps(sys.argv[2])))
+print("window.BOTONERA_CONFIG = { supabaseUrl: %s, supabaseKey: %s, acceso: %s };" % tuple(json.dumps(x) for x in sys.argv[1:4]))
 PY
   info "web/config.js escrito"
 else
@@ -368,6 +400,21 @@ case "$AGENTE" in
   *)     INVOCAR='En Claude Code o Cursor, escribí /botonera.' ;;
 esac
 
+case "$ACCESO" in
+  usuario) PASO_ACCESO="Poné tu usuario y tu contraseña (te la pide con el teclado oculto):
+       python3 $SKILL_MOSTRAR/pin.py usuario" ;;
+  supabase) PASO_ACCESO="Poné tu cuenta. Primero, en el panel de Supabase, en Authentication:
+       a. En Sign In / Providers, apagá «Allow new users to sign up».
+       b. En Users, creá tu usuario con tu mail y una contraseña larga, con «Auto Confirm User» marcado.
+     Después, acá (te pide el mail):
+       python3 $SKILL_MOSTRAR/pin.py supabase
+     Entrá a la web enseguida: la primera vez te muestra un QR para sumar tu app de códigos." ;;
+  *) PASO_ACCESO="Poné el PIN de 4 dígitos (te lo pide con el teclado oculto):
+       python3 $SKILL_MOSTRAR/pin.py poner" ;;
+esac
+[ -z "$ACCESO_ANTES" ] || [ "$ACCESO_ANTES" = "$ACCESO" ] || PASO_ACCESO="$PASO_ACCESO
+     Cuando lo corras, deja de valer la forma de entrar de antes ($ACCESO_ANTES) y se cierran las sesiones abiertas."
+
 cat <<PASOS
 
 Listo. Faltan estos pasos, en este orden:
@@ -386,8 +433,7 @@ Listo. Faltan estos pasos, en este orden:
   3. Desplegá la web:
        cd web && vercel deploy --prod
 
-  4. Poné el PIN de 4 dígitos (te lo pide con el teclado oculto):
-       python3 $SKILL_MOSTRAR/pin.py poner
+  4. $PASO_ACCESO
 
   5. Abrí la web en el celular, instalala como app y prendé los avisos.
 

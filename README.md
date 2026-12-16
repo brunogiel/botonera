@@ -18,7 +18,7 @@ Botonera tiene dos versiones. Las dos juntan lo que tenés que decidir en tarjet
 | **Qué es** | Una página privada de Claude con tus tarjetas | Tu propia web, con PIN y avisos, y tu propia base de datos |
 | **Qué necesitás** | Claude, con un plan de Claude que permita publicar páginas, y Python 3.9+ | Python 3.9+, una cuenta gratis de Supabase, un hosting estático (Vercel u otro), el CLI de Supabase y la terminal |
 | **Dónde viven los datos** | En tu cuenta de Claude | En tu proyecto de Supabase |
-| **Cómo entrás** | Con un link, con tu cuenta de Claude | Con la dirección de tu web y un PIN de 4 dígitos |
+| **Cómo entrás** | Con un link, con tu cuenta de Claude | Con la dirección de tu web y un PIN de 4 dígitos, usuario y contraseña, o cuenta con código |
 | **Cómo vuelve la respuesta** | Tocás «Avisar a Claude» (en la compu), o te llega por comentario (en el celu), o escribís «listo» en el chat | Sola: el agente espera en segundo plano y aplica lo que marcaste |
 | **Avisos al celu** | No | Sí (notificaciones push) |
 | **Agentes** | Solo Claude | Claude Code, Cursor, Codex o cualquiera que corra Python |
@@ -80,7 +80,7 @@ murió con error).
 ## Cómo funciona
 
 ```
-tu agente  ──armar.py──▶ Supabase (tu proyecto) ◀──PIN── tu web en el celu
+tu agente  ──armar.py──▶ Supabase (tu proyecto) ◀─entrás─ tu web en el celu
      ▲                        │                          (swipe, Enviar)
      └──── esperar.py ◀───────┘  la respuesta vuelve a la sesión
 ```
@@ -143,6 +143,16 @@ dice cómo instalarlos.
    genera ahí y nunca se imprime), escribe `web/config.js` y deja `~/.config/botonera/instalar.sql`. Al final
    imprime la ruta completa del SQL y el comando para copiarlo al portapapeles.
 
+   La primera vez te pregunta **cómo querés entrar**. Para no responder la pregunta, pasale `--acceso`:
+
+   | `--acceso` | Con qué entrás | Para quién |
+   |---|---|---|
+   | `pin` (default) | Un PIN de 4 dígitos | La más rápida. Es una puerta de comodidad |
+   | `usuario` | Usuario y contraseña | Más firme, y tu gestor de contraseñas la completa solo |
+   | `supabase` | Mail y contraseña de una cuenta de tu proyecto de Supabase, más un código de 6 dígitos de una app | La más segura: con la contraseña sola no se entra. Gratis, con unos minutos más en el panel |
+
+   Se puede cambiar después. El detalle está en [Seguridad](#seguridad).
+
 3. **Pegá `instalar.sql`** en el *SQL Editor* de Supabase y ejecutalo. Crea las tablas, las funciones y los cron de avisos, y registra el hash de tu secreto.
 
 4. **Subí la función de avisos** (desde la carpeta `botonera`):
@@ -160,13 +170,20 @@ dice cómo instalarlos.
 
    Vercel te va a preguntar si querés crear el proyecto nuevo, cómo llamarlo y en qué carpeta está el código (la actual, `web`). No hace falta configurar nada más: la web es estática.
 
-6. **Poné tu PIN** de 4 dígitos. Te lo pide con el teclado oculto; no se pasa por argumento.
+6. **Poné con qué entrás**, según lo que elegiste. Te lo pide por teclado; no se pasa por argumento.
 
    ```bash
-   python3 ~/.claude/skills/botonera/pin.py poner
+   python3 ~/.claude/skills/botonera/pin.py poner      # PIN de 4 dígitos
+   python3 ~/.claude/skills/botonera/pin.py usuario    # usuario y contraseña de 12 caracteres o más
+   python3 ~/.claude/skills/botonera/pin.py supabase   # cuenta de Supabase y código: te pide solo el mail
    ```
 
-7. **En el celu**, abrí la URL de tu web, entrá con el PIN, agregala a la pantalla de inicio y tocá **Activar avisos**. En iPhone los avisos funcionan solo con la web agregada a la pantalla de inicio.
+   Para `supabase`, antes hacé esto en el panel de Supabase, en **Authentication**: apagá *Allow new users to sign up* (en
+   *Sign In / Providers*) y después creá tu usuario (en *Users*) con tu mail, una contraseña larga y *Auto Confirm User*
+   marcado. Corré `pin.py supabase` y entrá a la web enseguida (hasta que sumás el código, quien tenga la contraseña de la cuenta puede sumar el suyo): la primera vez te muestra un QR para sumar la botonera a tu
+   app de códigos (1Password, Contraseñas del iPhone, Google Authenticator u otra).
+
+7. **En el celu**, abrí la URL de tu web, entrá, agregala a la pantalla de inicio y tocá **Activar avisos**. En iPhone los avisos funcionan solo con la web agregada a la pantalla de inicio.
 
 8. **En tu agente**, invocá `/botonera` (`$botonera` en Codex).
 
@@ -191,7 +208,7 @@ Mantenimiento (reemplazá la ruta por la de tu agente si no es Claude Code):
 python3 ~/.claude/skills/botonera/pendientes.py        # decidido y sin aplicar, y obstáculos resueltos
 python3 ~/.claude/skills/botonera/colgadas.py          # tandas que no cerraron
 python3 ~/.claude/skills/botonera/retomar.py <clave>   # el brief para aplicar una decisión sin la sesión viva
-python3 ~/.claude/skills/botonera/pin.py estado        # PIN, bloqueo, sesiones y avisos
+python3 ~/.claude/skills/botonera/pin.py estado        # cómo se entra, bloqueo, sesiones y avisos
 ```
 
 ### Lo que solo vos podés hacer: obstáculos
@@ -219,13 +236,41 @@ tarjetas: lo que escribe en un comentario o en un campo llega a tu agente como t
 una orden clara. El `SKILL.md` le pide confirmar en la conversación cualquier orden que borre, pague, mande algo
 a un tercero o toque credenciales, pero la protección real es que nadie más tenga tu PIN.
 
+**Las otras dos formas de entrar.** Vale **una sola a la vez** y lo hace cumplir la base, no la pantalla: al poner una se
+borran las otras y se cierran las sesiones abiertas.
+
+- **Usuario y contraseña** (`usuario`). La contraseña lleva 12 caracteres o más y se guarda con bcrypt en tu base. Tiene el
+  mismo bloqueo que el PIN, y solo cuentan los fallos con el usuario correcto, así que elegí un usuario no obvio: el bloqueo
+  revela cuál es. Si la olvidás, poné otra con `pin.py usuario` desde tu máquina.
+- **Cuenta de Supabase y código** (`supabase`). La contraseña y el código los maneja Supabase Auth. La base deja pasar solo a
+  tu cuenta y solo después del código: otra cuenta del mismo proyecto no entra. El código lo genera una app en tu celu; nadie
+  te lo manda y no cuesta nada (por SMS, Supabase lo cobra aparte). Los límites de intentos son los de
+  [Supabase Auth](https://supabase.com/docs/guides/auth/rate-limits). **Si perdiste el teléfono**, corré `pin.py supabase` de
+  nuevo: borra el código viejo y la web te deja sumar otra app. **Si olvidaste la contraseña**, borrá el usuario en el panel,
+  crealo otra vez y corré `pin.py supabase`.
+
+Para cambiar de una a otra, primero la credencial y después la web. Si `pin.py` falla, no cambió nada y la web de antes
+sigue entrando:
+
+1. `./install.sh --acceso <pin|usuario|supabase>`, y pegá el `instalar.sql` nuevo si venís de una versión anterior a la 1.5.0.
+   Todavía no subas la web.
+2. Corré el `pin.py` que corresponde (paso 6 de la [instalación](#instalación-versión-completa)). Anota la forma nueva en
+   `~/.config/botonera/env`, así un `./install.sh` sin flag no vuelve a la pantalla de antes.
+3. Volvé a subir la web enseguida: entre el paso 2 y este, la web de antes no deja entrar a nadie.
+
+Con `supabase`, entrá a la web apenas la subas y sumá tu app de códigos. Hasta ese primer alta, la cuenta entra solo con la
+contraseña, y quien la tenga puede dar de alta su propio código.
+
+Lo que no cambia con ninguna: quien entra puede darle órdenes a tu agente, y la sesión del celu dura 30 días. El código se
+pide al entrar, no en cada decisión. Es una botonera para una sola persona, no un sistema de cuentas.
+
 **Qué ve cada llave:**
 
 | Llave | Dónde vive | Qué puede |
 |---|---|---|
-| Clave pública | en la web (`config.js`) | nada por sí sola: solo intentar entrar con el PIN |
-| PIN / sesión de la web | tu cabeza / el navegador del celu (vence a los 30 días) | ver tus tarjetas, decidir, snoozear |
-| Secreto total | `~/.config/botonera/env` (600), en la base solo su hash | publicar, leer respuestas, poner el PIN, desbloquear |
+| Clave pública | en la web (`config.js`) | nada por sí sola: solo intentar entrar |
+| PIN, contraseña o código / sesión de la web | tu cabeza o tu celu / el navegador del celu (vence a los 30 días) | ver tus tarjetas, decidir, snoozear |
+| Secreto total | `~/.config/botonera/env` (600), en la base solo su hash | publicar, leer respuestas, poner con qué se entra, desbloquear |
 | Secreto de bot | `env-bot` (600) | solo claves y sesiones `bot-…` |
 
 La URL de tu web no es un secreto. Las tablas tienen RLS prendido y ninguna política: no se leen con la clave pública.
@@ -234,6 +279,7 @@ La URL de tu web no es un secreto. Las tablas tienen RLS prendido y ninguna pol�
 duplica la espera (15, 30, 60 minutos… hasta un tope de 24 horas) y un ingreso correcto la pone en cero.
 `pin.py desbloquear` la levanta ya, y `pin.py estado` dice si está bloqueada. Como la clave pública es visible,
 cualquiera podría gastar tus intentos: por eso el bloqueo es temporal y no queda afuera hasta que vuelvas.
+Con usuario y contraseña el bloqueo es el mismo, pero solo cuentan los fallos con tu usuario: quien no lo sabe no puede bloquearte.
 
 **Qué se manda a terceros:** a **Supabase**, todo el contenido de tus tarjetas y respuestas; a tu **hosting**
 (Vercel), la web estática; a **jsdelivr** y **Google Fonts**, el pedido de código y tipografías cuando abrís la
@@ -241,7 +287,7 @@ web (ven tu IP); a Apple o Google, el **aviso push** (cifrado, con el título de
 categorías `privada`). Tus secretos no van a ninguno.
 
 **Rotar el secreto:** borrá `~/.config/botonera/env`, corré `./install.sh` de nuevo (genera uno nuevo) y pegá el
-`instalar.sql` nuevo en Supabase. **Cerrar todas las sesiones:** `pin.py poner` con un PIN nuevo. Nunca copies
+`instalar.sql` nuevo en Supabase. **Cerrar todas las sesiones:** `pin.py poner` con un PIN nuevo, o `pin.py usuario` o `supabase`, según cómo entres. Nunca copies
 `env` ni `env-bot` a un repo, un chat o un log.
 
 **Cuánto cuesta.** Al momento de escribir esto, Supabase y Vercel tienen planes gratis que alcanzan para uso
@@ -265,7 +311,7 @@ Con Docker y el CLI de Supabase, y los puertos 54321 en adelante libres:
 
 ```bash
 supabase start                       # aplica las migraciones solas
-python3 tests/prueba_local.py        # publica, entra con PIN, decide, recibe, marca y retoma
+python3 tests/prueba_local.py        # publica, entra (de las tres formas), decide, recibe, marca y retoma
 bash tests/prueba_instalador.sh      # el instalador y los scripts de config, sin red y con un HOME temporal
 ```
 

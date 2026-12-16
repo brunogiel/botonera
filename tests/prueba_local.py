@@ -19,6 +19,8 @@ Qué hace (todo con un HOME temporal: no toca tu ~/.claude ni tu ~/.config):
      respuesta con prefijo malo.
   5. Editar (campos que vuelven en la respuesta), retomar una tanda decidida con `retomar.py`, la fila
      «Con error» (`errores.py`, listar y marcar «Visto») y el secret de bot, que solo sirve para claves `bot-`.
+  6. El bloqueo del PIN, y las otras dos formas de entrar: usuario y contraseña, y cuenta de Supabase con código. Que valga
+     una sola a la vez, y que no se pueda entrar con otra cuenta, sin el código o con una sesión cerrada.
 
 Opciones:
   --url <url>            URL de la API (default: la de `supabase status`)
@@ -30,11 +32,15 @@ Solo corre contra localhost: la prueba pone un PIN y publica datos de ejemplo, n
 Sale con 0 si todo pasa y con 1 si algo falla.
 """
 import argparse
+import base64
 import copy
+import hashlib
+import hmac
 import json
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -89,11 +95,13 @@ def supabase_status(workdir):
     return env, None
 
 
-def http(metodo, url, clave_publica, cuerpo=None):
-    """Devuelve (status, json_o_texto). No levanta por HTTP 4xx/5xx."""
+def http(metodo, url, clave_publica, cuerpo=None, jwt=None):
+    """Devuelve (status, json_o_texto). No levanta por HTTP 4xx/5xx. Con `jwt` va como una cuenta de Supabase logueada."""
     h = {"apikey": clave_publica, "Content-Type": "application/json"}
     if not clave_publica.startswith("sb_"):
         h["Authorization"] = f"Bearer {clave_publica}"
+    if jwt:
+        h["Authorization"] = f"Bearer {jwt}"
     datos = json.dumps(cuerpo).encode("utf-8") if cuerpo is not None else None
     req = urllib.request.Request(url, data=datos, headers=h, method=metodo)
     try:
@@ -109,6 +117,14 @@ def http(metodo, url, clave_publica, cuerpo=None):
 
 def mensaje(cuerpo):
     return (cuerpo.get("message") if isinstance(cuerpo, dict) else str(cuerpo)) or ""
+
+
+def totp(secreto, corrido=0):
+    """El código de 6 dígitos que mostraría la app (RFC 6238: SHA-1, 30 segundos)."""
+    clave = base64.b32decode(secreto + "=" * (-len(secreto) % 8))
+    h = hmac.new(clave, struct.pack(">Q", int(time.time()) // 30 + corrido), hashlib.sha1).digest()
+    i = h[-1] & 15
+    return f"{(struct.unpack('>I', h[i:i + 4])[0] & 0x7FFFFFFF) % 1000000:06d}"
 
 
 # ───────────────────────── la prueba ─────────────────────────
@@ -145,7 +161,8 @@ def main():
     home = tmp / "home"
     home.mkdir()
     env = dict(os.environ, HOME=str(home))
-    for k in ("CLAUDE_CODE_HOST_SESSION_ID", "BM_SECRET", "SUPABASE_URL", "SUPABASE_ANON_KEY"):
+    for k in ("CLAUDE_CODE_HOST_SESSION_ID", "BM_SECRET", "SUPABASE_URL", "SUPABASE_ANON_KEY",
+              "BM_PIN_PRUEBA", "BM_USUARIO_PRUEBA", "BM_CONTRASENA_PRUEBA", "BM_MAIL_PRUEBA"):
         env.pop(k, None)
     skill = home / ".claude" / "skills" / "botonera"
     clave = f"prueba-local-{int(time.time())}"
@@ -258,6 +275,8 @@ def main():
             "bm_avisos_guardar_vapid": {"p_publica": "a", "p_privada": "b"},
             "bm_avisos_resultado": {"p_ok": [], "p_muertos": [], "p_fallidos": [], "p_claves": [], "p_error": "x"},
             "bm_check": {"p_secret": "x"},
+            "bm_acceso_limpiar": {},
+            "bm_entrar_supabase": {},
             "bm_rol": {"p_secret": "x"},
             "bm_es_bot": {"p_texto": "bot-x"},
         }
@@ -505,7 +524,9 @@ def main():
                                ("bm_retomar", {"p_clave": clave})):
             st, res = rpc(nombre, dict(cuerpo, p_secret=bs))
             registrar(st >= 400 and "rol bot: solo claves bot-" in mensaje(res), f"{nombre} con el secret de bot no toca una clave ajena", f"{st} {res}")
-        for nombre, cuerpo in (("bm_poner_pin", {"p_pin": "1111"}), ("bm_desbloquear", {}), ("bm_estado_pin", {}), ("bm_sin_cerrar", {}),
+        for nombre, cuerpo in (("bm_poner_pin", {"p_pin": "1111"}), ("bm_poner_usuario", {"p_usuario": "intruso", "p_contrasena": "una-contrasena-larga"}),
+                               ("bm_poner_supabase", {"p_mail": "x@example.com"}),
+                               ("bm_desbloquear", {}), ("bm_estado_pin", {}), ("bm_sin_cerrar", {}),
                                ("bm_estado_avisos", {})):
             st, res = rpc(nombre, dict(cuerpo, p_secret=bs))
             registrar(st >= 400 and "secret invalido" in mensaje(res), f"{nombre} no acepta el secret de bot", f"{st} {res}")
@@ -906,6 +927,214 @@ def main():
         r = py("pin.py", "poner", entorno={**env, "BM_PIN_PRUEBA": "4321"})
         st, res = rpc("bm_lista", {"p_token": token})
         registrar(r.returncode == 0 and st >= 400 and "token invalido" in mensaje(res), "poner un PIN nuevo cierra las sesiones viejas", f"{st} {res}")
+
+        # 7b. el arreglo del bloqueo: un fallo cuenta aunque la fila pin_fallos esté ocupada
+        print("\nUn fallo cuenta bajo contención (arreglo del pg_sleep)")
+        for fn in ("bm_entrar", "bm_entrar_usuario"):
+            src = sql(f"select prosrc from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = '{fn}';").stdout
+            registrar(src.strip() and "pg_sleep" not in src, f"{fn} ya no llama a pg_sleep dentro de la transacción")
+        sql("update public.bm_config set v = '0' where k in ('pin_fallos', 'pin_escalon'); update public.bm_config set v = 'false' where k = 'pin_bloqueado'; update public.bm_config set v = '' where k = 'pin_bloqueo_hasta';")
+        def tomar_fila():
+            correr(["docker", "exec", "-i", contenedor, "psql", "-U", "postgres", "-q", "-v", "ON_ERROR_STOP=1"],
+                   entrada="begin; select 1 from public.bm_config where k = 'pin_fallos' for update; select pg_sleep(2.6); commit;", timeout=20)
+        hilo = threading.Thread(target=tomar_fila); hilo.start(); time.sleep(0.25)
+        st, res = rpc("bm_entrar", {"p_pin": "0000" if PIN != "0000" else "9999"})
+        hilo.join()
+        cont = sql("select v from public.bm_config where k = 'pin_fallos';").stdout.strip()
+        registrar(st == 200 and isinstance(res, dict) and res.get("motivo") == "pin_incorrecto" and cont == "1",
+                  "un PIN malo con la fila ocupada 2,6 s igual cuenta como fallo (no se deshace por timeout)", f"st={st} res={res} contador={cont}")
+        py("pin.py", "poner", entorno={**env, "BM_PIN_PRUEBA": "4321"})   # la sección siguiente entra con 4321
+
+        # 8. usuario y contraseña en vez del PIN
+        print("\nUsuario y contraseña")
+        USUARIO, CONTRASENA = "ana.prueba", "Añejo-y-seguro-42"
+
+        def entrar(u, c):
+            return rpc("bm_entrar_usuario", {"p_usuario": u, "p_contrasena": c})[1]
+
+        def con_token(t):
+            st, r = rpc("bm_lista", {"p_token": t})
+            return st == 200 and isinstance(r, list)
+
+        def usuario_nuevo(u, c):
+            return py("pin.py", "usuario", entorno={**env, "BM_USUARIO_PRUEBA": u, "BM_CONTRASENA_PRUEBA": c})
+
+        res = entrar(USUARIO, CONTRASENA)
+        registrar(res == {"ok": False, "motivo": "sin_usuario"}, "con un PIN puesto no se entra con usuario", str(res))
+        token_pin = (rpc("bm_entrar", {"p_pin": "4321"})[1] or {}).get("token")
+        registrar(con_token(token_pin), "(control) hay una sesión abierta con el PIN", str(token_pin)[:8])
+
+        st, res = rpc("bm_poner_usuario", {"p_secret": "secreto-falso", "p_usuario": "intruso", "p_contrasena": CONTRASENA})
+        registrar(st >= 400 and "secret invalido" in mensaje(res), "bm_poner_usuario con secreto equivocado se rechaza", f"{st} {res}")
+        for que, u, c, dice in (("una contraseña corta", USUARIO, "corta-12345", "12 caracteres"), ("una contraseña de más de 72 bytes", USUARIO, "ñ" * 37, "72 bytes"),
+                                ("un usuario con espacios", "ana prueba", CONTRASENA, "usuario lleva"), ("el usuario como contraseña", "ana.prueba.larga", "Ana.Prueba.Larga", "no puede ser el usuario")):
+            st, res = rpc("bm_poner_usuario", {"p_secret": secreto, "p_usuario": u, "p_contrasena": c})
+            registrar(st >= 400 and dice in mensaje(res), f"la base rechaza {que}", f"{st} {res}")
+            r = usuario_nuevo(u, c)
+            registrar(r.returncode != 0 and dice in r.stderr, f"pin.py usuario rechaza {que}", r.stdout + r.stderr)
+        registrar(con_token(token_pin) and rpc("bm_entrar", {"p_pin": "4321"})[1].get("ok") is True, "un intento rechazado no toca el PIN ni las sesiones")
+
+        r = usuario_nuevo(" Ana.Prueba ", CONTRASENA)
+        registrar(r.returncode == 0 and "usuario y contraseña puestos" in r.stdout, "pin.py usuario", r.stdout + r.stderr)
+        registrar("--acceso usuario" in r.stdout, "pin.py avisa si la web quedó en la pantalla del PIN", r.stdout)
+        registrar(CONTRASENA not in r.stdout + r.stderr, "pin.py usuario no imprime la contraseña")
+        env_local = home / ".config" / "botonera" / "env"
+        acc = [l for l in env_local.read_text(encoding="utf-8").splitlines() if l.startswith("BM_ACCESO=")]
+        registrar(acc == ["BM_ACCESO=usuario"] and (env_local.stat().st_mode & 0o777) == 0o600,
+                  "pin.py usuario anota BM_ACCESO=usuario en el env (600), y install.sh sin flag ya no vuelve al PIN", str(acc))
+        registrar(not con_token(token_pin), "poner un usuario cierra las sesiones abiertas con el PIN")
+        res = rpc("bm_entrar", {"p_pin": "4321"})[1]
+        registrar(res == {"ok": False, "motivo": "sin_pin"}, "con un usuario puesto, el PIN de antes ya no entra (tampoco por la API)", str(res))
+        filas = sql("select string_agg(k, ',' order by k) from public.bm_config where k in ('usuario', 'usuario_hash', 'pin_sal', 'pin_sha256');").stdout.strip()
+        registrar(filas == "usuario,usuario_hash", "en la base queda una sola credencial", filas)
+        h = sql("select v from public.bm_config where k = 'usuario_hash';").stdout.strip()
+        registrar(h.startswith("$2a$10$") and CONTRASENA not in h, "la contraseña se guarda con bcrypt", h[:7])
+        r = py("pin.py", "estado")
+        registrar(r.returncode == 0 and "puesto=sí acceso=usuario" in r.stdout, "pin.py estado dice acceso=usuario", r.stdout + r.stderr)
+
+        res = entrar(USUARIO, CONTRASENA)
+        token_usr = res.get("token") if isinstance(res, dict) else None
+        registrar(con_token(token_usr), "usuario y contraseña correctos dan un token que sirve", str(res)[:80])
+        registrar(entrar(" ANA.Prueba ", CONTRASENA).get("ok") is True, "el usuario no distingue mayúsculas ni espacios en las puntas")
+        registrar(entrar(USUARIO, "An\u0303ejo-y-seguro-42").get("ok") is True, "la ñ escrita en dos partes es la misma ñ")
+        mal_c, mal_u = entrar(USUARIO, "otra-contrasena"), entrar("otra.persona", CONTRASENA)
+        registrar(mal_c == mal_u == {"ok": False, "motivo": "credenciales"}, "contraseña mal y usuario mal contestan igual", f"{mal_c} {mal_u}")
+        for u, c in ((None, None), ("", ""), (USUARIO, None), (USUARIO, ""), (None, CONTRASENA), (USUARIO, CONTRASENA + "x" * 80)):
+            res = entrar(u, c)
+            if not (isinstance(res, dict) and res.get("ok") is False):
+                registrar(False, "vacíos, nulos y contraseñas larguísimas no entran", f"{u!r} {str(res)[:80]}")
+                break
+        else:
+            registrar(True, "vacíos, nulos y contraseñas larguísimas no entran")
+
+        rpc("bm_desbloquear", {"p_secret": secreto})
+        for _ in range(12):
+            res = entrar("otra.persona", "otra-contrasena")
+        registrar(res.get("motivo") == "credenciales" and entrar(USUARIO, CONTRASENA).get("ok") is True, "12 fallos con un usuario que no es no bloquean la entrada", str(res))
+        for _ in range(10):
+            res = entrar(USUARIO, "otra-contrasena")
+        registrar(res.get("motivo") == "bloqueado" and 880 <= (res.get("espera_seg") or 0) <= 900, "10 fallos con el usuario correcto bloquean 15 minutos", str(res))
+        res = entrar(USUARIO, CONTRASENA)
+        registrar(res.get("motivo") == "bloqueado" and "token" not in res, "bloqueada, ni la contraseña correcta entra", str(res))
+        registrar(con_token(token_usr), "el bloqueo no corta una sesión que ya estaba abierta")
+        vencer_bloqueo()
+        for _ in range(10):
+            res = entrar(USUARIO, "otra-contrasena")
+        registrar(res.get("motivo") == "bloqueado" and 1780 <= (res.get("espera_seg") or 0) <= 1800, "la segunda tanda de fallos bloquea el doble", str(res))
+        r = py("pin.py", "desbloquear")
+        registrar(r.returncode == 0 and entrar(USUARIO, CONTRASENA).get("ok") is True, "pin.py desbloquear también levanta este bloqueo", r.stdout + r.stderr)
+
+        # repetir las migraciones (lo que hace quien actualiza) no cambia cómo se entra
+        # supabase start ya las aplicó como postgres; instalar.sql es lo mismo que pega la persona en el SQL Editor
+        instalar_sql = (home / ".config" / "botonera" / "instalar.sql").read_text(encoding="utf-8")
+        r = correr(["docker", "exec", "-i", contenedor, "psql", "-U", "postgres", "-v", "ON_ERROR_STOP=1", "-q", "-1"], entrada=instalar_sql, timeout=120)
+        registrar(r.returncode == 0, "instalar.sql entero se puede volver a pegar", (r.stderr or r.stdout)[-300:])
+        registrar(entrar(USUARIO, CONTRASENA).get("ok") is True and rpc("bm_entrar", {"p_pin": "4321"})[1].get("motivo") == "sin_pin",
+                  "después de actualizar se sigue entrando con el usuario, y no con el PIN")
+
+        rpc("bm_push_suscribir", {"p_token": token_usr, "p_endpoint": "https://fcm.googleapis.com/dispositivo-viejo", "p_p256dh": "a", "p_auth": "b"})
+        hay_push = sql("select count(*) from public.bm_push;").stdout.strip()
+        r = py("pin.py", "poner", entorno={**env, "BM_PIN_PRUEBA": PIN})
+        registrar(hay_push == "1" and sql("select count(*) from public.bm_push;").stdout.strip() == "0", "cambiar la credencial corta los avisos del dispositivo de antes", hay_push)
+        registrar(r.returncode == 0 and entrar(USUARIO, CONTRASENA) == {"ok": False, "motivo": "sin_usuario"} and not con_token(token_usr)
+                  and rpc("bm_entrar", {"p_pin": PIN})[1].get("ok") is True, "volver al PIN borra el usuario y cierra sus sesiones", r.stdout + r.stderr)
+
+        # 9. cuenta de Supabase y código
+        print("\nCuenta de Supabase y código")
+        ana, intruso, clave_cuenta = f"ana-{int(time.time())}@example.com", f"intruso-{int(time.time())}@example.com", "una-contrasena-larga"
+
+        def cuenta(ruta, cuerpo=None, jwt=None, metodo="POST"):
+            return http(metodo, f"{url}/auth/v1/{ruta}", key, cuerpo if metodo == "POST" else None, jwt)
+
+        def contrasena_ok(mail):
+            return (cuenta("token?grant_type=password", {"email": mail, "password": clave_cuenta})[1] or {}).get("access_token")
+
+        def sumar_app(jwt):
+            st, f = cuenta("factors", {"factor_type": "totp", "friendly_name": "Botonera"}, jwt)
+            return (f["id"], f["totp"]["secret"]) if st == 200 else (None, f)
+
+        def poner_codigo(jwt, factor, codigo):
+            st, d = cuenta(f"factors/{factor}/challenge", {}, jwt)
+            st, v = cuenta(f"factors/{factor}/verify", {"challenge_id": d.get("id"), "code": codigo}, jwt)
+            return v.get("access_token") if st == 200 else None
+
+        def entrar_cuenta(jwt):
+            return http("POST", f"{url}/rest/v1/rpc/bm_entrar_supabase", key, {}, jwt)[1]
+
+        altas = [cuenta("signup", {"email": m, "password": clave_cuenta})[0] for m in (ana, intruso)]
+        if not registrar(altas == [200, 200], "(control) el Supabase local deja crear dos cuentas", f"{altas}: ¿enable_signup y enable_confirmations de config.toml?"):
+            return resumen()
+        j_ana = contrasena_ok(ana)
+        registrar(entrar_cuenta(j_ana) == {"ok": False, "motivo": "sin_supabase"}, "con un PIN puesto no se entra con una cuenta de Supabase")
+        st, res = rpc("bm_poner_supabase", {"p_secret": "secreto-falso", "p_mail": intruso})
+        registrar(st >= 400 and "secret invalido" in mensaje(res), "bm_poner_supabase con secreto equivocado se rechaza", f"{st} {res}")
+        for que, mail in (("un mail sin cuenta", "nadie@example.com"), ("un mail vacío", "")):
+            st, res = rpc("bm_poner_supabase", {"p_secret": secreto, "p_mail": mail})
+            registrar(st >= 400 and "no hay una cuenta" in mensaje(res), f"la base rechaza {que}", f"{st} {res}")
+        sql(f"update auth.users set email_confirmed_at = null where email = '{ana}';")
+        st, res = rpc("bm_poner_supabase", {"p_secret": secreto, "p_mail": ana})
+        registrar(st >= 400 and "no hay una cuenta" in mensaje(res), "la base rechaza una cuenta sin confirmar", f"{st} {res}")
+        sql(f"update auth.users set email_confirmed_at = now() where email = '{ana}';")
+        registrar(rpc("bm_entrar", {"p_pin": PIN})[1].get("ok") is True, "un intento rechazado no toca el PIN")
+
+        # alguien que ya sabía la contraseña sumó su app antes que la dueña
+        f_viejo, s_viejo = sumar_app(j_ana)
+        j_viejo = poner_codigo(j_ana, f_viejo, totp(s_viejo))
+        registrar(bool(j_viejo), "(control) hay un código dado de alta antes de poner la cuenta")
+
+        r = py("pin.py", "supabase", entorno={**env, "BM_MAIL_PRUEBA": f" {ana.upper()} "})
+        registrar(r.returncode == 0 and "cuenta puesta" in r.stdout, "pin.py supabase", r.stdout + r.stderr)
+        registrar("acepta cuentas nuevas" in r.stdout, "pin.py supabase avisa si el proyecto acepta registros", r.stdout)
+        acc = [l for l in env_local.read_text(encoding="utf-8").splitlines() if l.startswith("BM_ACCESO=")]
+        registrar(acc == ["BM_ACCESO=supabase"], "pin.py supabase anota BM_ACCESO=supabase en el env", str(acc))
+        registrar(rpc("bm_entrar", {"p_pin": PIN})[1].get("motivo") == "sin_pin" and entrar(USUARIO, CONTRASENA).get("motivo") == "sin_usuario",
+                  "con una cuenta puesta no se entra ni con PIN ni con usuario (tampoco por la API)")
+        r = py("pin.py", "estado")
+        registrar(r.returncode == 0 and "puesto=sí acceso=supabase" in r.stdout, "pin.py estado dice acceso=supabase", r.stdout + r.stderr)
+        res = entrar_cuenta(j_viejo)
+        registrar("token" not in res and res.get("ok") is False, "la sesión con código de antes de poner la cuenta ya no entra", str(res))
+
+        j1 = contrasena_ok(ana)
+        res = entrar_cuenta(j1)
+        registrar(res == {"ok": False, "motivo": "falta_codigo"}, "con la contraseña sola no se entra", str(res))
+        registrar(cuenta(f"factors/{f_viejo}/challenge", {}, j1)[0] >= 400, "poner la cuenta borró el código que había")
+        f_ana, s_ana = sumar_app(j1)
+        registrar(poner_codigo(j1, f_ana, f"{(int(totp(s_ana)) + 1) % 1000000:06d}") is None and entrar_cuenta(j1).get("motivo") == "falta_codigo", "un código equivocado no entra")
+        j2 = poner_codigo(j1, f_ana, totp(s_ana))
+        res = entrar_cuenta(j2)
+        token_cta = res.get("token") if isinstance(res, dict) else None
+        registrar(con_token(token_cta) and len(token_cta) == 64, "contraseña y código dan un token que sirve con la clave pública", str(res)[:80])
+
+        j3 = contrasena_ok(ana)
+        registrar(entrar_cuenta(j3).get("motivo") == "falta_codigo" and sumar_app(j3)[0] is None, "quien tiene solo la contraseña no puede sumar su propia app", str(sumar_app(j3)[1]))
+        j_int = contrasena_ok(intruso)
+        f_int, s_int = sumar_app(j_int)
+        j_int2 = poner_codigo(j_int, f_int, totp(s_int))
+        registrar(entrar_cuenta(j_int).get("motivo") == "otra_cuenta" and bool(j_int2) and entrar_cuenta(j_int2) == {"ok": False, "motivo": "otra_cuenta"},
+                  "otra cuenta del mismo proyecto no entra, ni con su propio código")
+        for tabla in ("botoneras", "bm_config", "bm_sesiones"):
+            st, res = http("GET", f"{url}/rest/v1/{tabla}?select=*", key, jwt=j_int2)
+            registrar((st in (401, 403)) or (st == 200 and res == []), f"otra cuenta logueada no puede leer {tabla}", f"{st} {str(res)[:120]}")
+        otras = [n for n in ("bm_lista", "bm_estado_pin", "bm_acceso_limpiar", "bm_avisos_datos")
+                 if http("POST", f"{url}/rest/v1/rpc/{n}", key, {"bm_lista": {"p_token": "x"}, "bm_estado_pin": {"p_secret": "x"}}.get(n, {}), j_int2)[0] not in (401, 403, 404)]
+        registrar(not otras, "una cuenta logueada no puede llamar a otra función que bm_entrar_supabase", ", ".join(otras))
+        cabeza, medio, firma = j_int2.split(".")
+        datos_jwt = json.loads(base64.urlsafe_b64decode(medio + "=" * (-len(medio) % 4)))
+        datos_jwt["sub"] = json.loads(base64.urlsafe_b64decode(j2.split(".")[1] + "==="))["sub"]
+        trucho = ".".join((cabeza, base64.urlsafe_b64encode(json.dumps(datos_jwt).encode()).rstrip(b"=").decode(), firma))
+        st, res = http("POST", f"{url}/rest/v1/rpc/bm_entrar_supabase", key, {}, trucho)
+        registrar(st == 401, "un JWT retocado para parecer tu cuenta se rechaza", f"{st} {res}")
+        cuenta("logout?scope=local", {}, j2)
+        registrar("token" not in entrar_cuenta(j2) and con_token(token_cta), "cerrada la sesión de Supabase, su JWT no da otro token; el de la botonera sigue")
+
+        r = py("pin.py", "supabase", entorno={**env, "BM_MAIL_PRUEBA": ana})
+        j4 = contrasena_ok(ana)
+        registrar(r.returncode == 0 and not con_token(token_cta) and sumar_app(j4)[0], "correr pin.py supabase de nuevo cierra las sesiones y deja sumar otra app (perdiste el teléfono)", r.stdout + r.stderr)
+        r = usuario_nuevo(USUARIO, CONTRASENA)
+        registrar(r.returncode == 0 and entrar_cuenta(contrasena_ok(ana)).get("motivo") == "sin_supabase" and entrar(USUARIO, CONTRASENA).get("ok") is True,
+                  "pasar a usuario y contraseña deja afuera la cuenta de Supabase", r.stdout + r.stderr)
+        sql(f"delete from auth.users where email in ('{ana}', '{intruso}');")
+        py("pin.py", "poner", entorno={**env, "BM_PIN_PRUEBA": PIN})
 
     except Exception as ex:  # cualquier error inesperado es un FAIL, no un traceback mudo
         registrar(False, "la prueba terminó sin excepciones", f"{type(ex).__name__}: {ex}")

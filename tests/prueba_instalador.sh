@@ -114,6 +114,11 @@ R="$(cd "$SK" && HOME="$HV" BM_ENV_FILE="$TMP/env-http" python3 -B -c 'import ma
 R="$(cd "$SK" && HOME="$H2" python3 -B pin.py poner 1234 2>&1)"; COD=$?
 [ "$COD" -ne 0 ] && printf '%s' "$R" | grep -q 'no se pasa por argumento'; chequear "pin.py poner 1234 falla con mensaje" $? "$R"
 
+R="$(cd "$SK" && HOME="$H2" python3 -B pin.py usuario ana una-contrasena-larga 2>&1)"; COD=$?
+[ "$COD" -ne 0 ] && printf '%s' "$R" | grep -q 'no se pasan por argumento'; chequear "pin.py usuario con argumentos falla con mensaje" $? "$R"
+R="$(cd "$SK" && HOME="$H2" BM_USUARIO_PRUEBA=ana BM_CONTRASENA_PRUEBA=una-contrasena-larga python3 -B pin.py usuario </dev/null 2>&1)"; COD=$?
+[ "$COD" -ne 0 ] && printf '%s' "$R" | grep -q 'se ignora salvo contra localhost'; chequear "contra una base real, las variables de prueba se ignoran" $? "$R"
+
 # 9. esperar.py
 R="$(cd "$SK" && python3 -B esperar.py --help 2>&1)"
 printf '%s' "$R" | grep -q -- '--una-vez'; chequear "esperar.py --help nombra --una-vez" $?
@@ -121,7 +126,55 @@ sed 's#https://bot.supabase.co#http://127.0.0.1:9#' "$TMP/env-bot" > "$TMP/env-l
 R="$(cd "$SK" && HOME="$HV" BM_ENV_FILE="$TMP/env-local" python3 -B esperar.py una-clave --una-vez 2>&1)"; COD=$?
 [ "$COD" -ne 0 ]; chequear "esperar.py --una-vez sale sin colgarse cuando no llega al servidor" $? "$COD"
 
-# 10. --facil: sin URL ni clave, sin secreto, sin config.js ni SQL
+# 10. --acceso: PIN por defecto, se acuerda de lo elegido, y la pregunta en una instalación nueva
+echo "Cómo se entra"
+acceso_env() { sed -n 's/^BM_ACCESO=//p' "$1/.config/botonera/env"; }
+grep -q 'acceso: "pin"' "$REPO/web/config.js" && [ "$(acceso_env "$H2")" = "pin" ]; chequear "sin --acceso ni terminal queda el PIN" $?
+HA="$TMP/h-acceso"
+instalar "$HA" --acceso usuario --url "$URL_OK" --key "$CLAVE" --sin-probar --yes --zona UTC
+chequear "--acceso usuario termina bien" $COD "$SALIDA"
+grep -q 'acceso: "usuario"' "$REPO/web/config.js"; chequear "--acceso usuario llega a web/config.js" $?
+printf '%s' "$SALIDA" | grep -q 'pin.py usuario' && ! printf '%s' "$SALIDA" | grep -q 'pin.py poner'; chequear "el cierre dice cómo poner el usuario y no el PIN" $?
+instalar "$HA" --url "$URL_OK" --key "$CLAVE" --sin-probar --yes --zona UTC
+[ "$(acceso_env "$HA")" = "usuario" ] && grep -q 'acceso: "usuario"' "$REPO/web/config.js"; chequear "actualizar sin --acceso conserva el usuario" $?
+instalar "$HA" --acceso pin --url "$URL_OK" --key "$CLAVE" --sin-probar --yes --zona UTC
+[ "$(acceso_env "$HA")" = "pin" ] && printf '%s' "$SALIDA" | grep -q 'deja de valer la forma de entrar de antes (usuario)'; chequear "--acceso pin vuelve al PIN y avisa que el usuario deja de valer" $?
+instalar "$HA" --acceso supabase --url "$URL_OK" --key "$CLAVE" --sin-probar --yes --zona UTC
+[ "$(acceso_env "$HA")" = "supabase" ] && grep -q 'acceso: "supabase"' "$REPO/web/config.js" && printf '%s' "$SALIDA" | grep -q 'Allow new users to sign up' && printf '%s' "$SALIDA" | grep -q 'pin.py supabase'; chequear "--acceso supabase llega a la web y el cierre dice qué hacer en el panel" $?
+sed -i.bak '/^BM_ACCESO=/d' "$HA/.config/botonera/env"
+instalar "$HA" --url "$URL_OK" --key "$CLAVE" --sin-probar --yes --zona UTC
+[ "$(acceso_env "$HA")" = "pin" ]; chequear "una instalación anterior a la 1.5.0 sigue con PIN" $?
+instalar "$TMP/h-acceso-mal" --acceso clave --url "$URL_OK" --key "$CLAVE" --sin-probar --yes
+[ "$COD" -ne 0 ] && printf '%s' "$SALIDA" | grep -q 'opciones: pin, usuario, supabase'; chequear "--acceso con otro valor falla con mensaje" $?
+# la pregunta necesita una terminal: python3 le presta una y contesta
+preguntar_acceso() {  # preguntar_acceso <HOME> <respuestas>  -> salida en $SALIDA
+  mkdir -p "$1"
+  SALIDA="$(HOME="$1" python3 - "$2" bash "$REPO/install.sh" --url "$URL_OK" --key "$CLAVE" --sin-probar --zona UTC <<'PTY'
+import os, pty, sys, time
+pid, fd = pty.fork()
+if pid == 0:
+    os.execvp(sys.argv[2], sys.argv[2:])
+time.sleep(1)
+os.write(fd, sys.argv[1].replace(",", "\n").encode())
+while True:
+    try:
+        d = os.read(fd, 4096)
+    except OSError:
+        break
+    if not d:
+        break
+    sys.stdout.write(d.decode("utf-8", "replace"))
+PTY
+)"
+}
+preguntar_acceso "$TMP/h-preg-2" "9,2,"
+printf '%s' "$SALIDA" | grep -q 'Cómo querés entrar' && [ "$(acceso_env "$TMP/h-preg-2")" = "usuario" ]; chequear "en una instalación nueva pregunta; 9 se vuelve a preguntar y 2 es usuario" $? "$SALIDA"
+preguntar_acceso "$TMP/h-preg-3" "3,"
+[ "$(acceso_env "$TMP/h-preg-3")" = "supabase" ]; chequear "3 es la cuenta de Supabase" $?
+preguntar_acceso "$TMP/h-preg-enter" ","
+[ "$(acceso_env "$TMP/h-preg-enter")" = "pin" ]; chequear "Enter solo deja el PIN" $?
+
+# 11. --facil: sin URL ni clave, sin secreto, sin config.js ni SQL
 echo "Versión fácil"
 HF="$TMP/h-facil"
 rm -f "$REPO/web/config.js"

@@ -17,6 +17,7 @@ const WEB = path.join(RAIZ, 'web');
 const CATEGORIAS = JSON.parse(fs.readFileSync(path.join(RAIZ, 'skill', 'categorias.json'), 'utf8'));
 const TOKEN = 'token-falso';
 const PIN = '1234';
+const USUARIO = 'ana.prueba', CONTRASENA = 'una-contrasena-larga', MAIL = 'ana@example.com', CODIGO = '123456';
 
 let chromium;
 try { ({ chromium } = require('playwright')); }
@@ -77,7 +78,8 @@ const cards = (k, n) => Array.from({ length: n }, (_, i) => card(i + 1, `Card ${
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 
 function escenario(nombre, extra) {
-  const base = { filas: [], errores: [], acciones: { items: [] }, seguimiento: { vuelo: [], pedidos: [], escucha_at: null, activos: 0 }, pin: PIN };
+  const base = { filas: [], errores: [], acciones: { items: [] }, seguimiento: { vuelo: [], pedidos: [], escucha_at: null, activos: 0 }, pin: PIN, usuario: USUARIO, contrasena: CONTRASENA,
+    cuenta: { mail: MAIL, codigo: CODIGO, uid: 'ana', dueña: 'ana', app: true } };   // app: ya tiene un código dado de alta
   if (nombre === 'simple') {   // dos mazos de «Trabajo» (3 + 2 cards) y uno de «Casa» (1)
     const casa = fila('e2e-casa', 'Mazo de casa', cards('c', 1), { cat: 'casa' });
     base.filas = [fila('e2e-trabajo-a', 'Mazo de trabajo A', cards('a', 3)), fila('e2e-trabajo-b', 'Mazo de trabajo B', cards('b', 2)), casa];
@@ -135,6 +137,11 @@ function stub(FX, TOKEN) {
       fallos++;
       return ok({ ok: false, motivo: 'pin_incorrecto', fallos });
     }
+    if (nombre === 'bm_entrar_usuario') {
+      if (FX.bloqueo) return ok(FX.bloqueo);
+      if (a.p_usuario === FX.usuario && a.p_contrasena === FX.contrasena) return ok({ ok: true, token: TOKEN });
+      return ok({ ok: false, motivo: FX.usuario ? 'credenciales' : 'sin_usuario' });
+    }
     if (nombre === 'bm_salir') return ok(null);
     if (a.p_token !== TOKEN || window.__arnes.tokenMalo) return err('token inválido');
     if (nombre === 'bm_errores_lista') return ok(clonar(FX.errores));
@@ -186,17 +193,45 @@ function stub(FX, TOKEN) {
     if (nombre === 'bm_push_suscribir') return ok(true);
     return err('rpc desconocida: ' + nombre);
   }
+  // Supabase Auth de mentira: una cuenta, y un código que la sube a aal2. Cada cliente tiene su sesión, como el de verdad.
+  function auth(cli) {
+    const C = FX.cuenta, anotar = (n, x) => window.__rpcs.push({ nombre: 'auth.' + n, params: x || {} });
+    const mal = (code, status) => ({ data: null, error: { code, status: status || 400, message: code } });
+    const lento = f => new Promise(r => setTimeout(() => r(f()), 15));
+    return {
+      signInWithPassword(x) { anotar('signInWithPassword'); return lento(() => {
+        if (C.error) return mal(C.error, C.status);
+        if (x.email !== C.mail || x.password !== FX.contrasena) return mal('invalid_credentials');
+        cli.sesion = { uid: C.uid, aal: 'aal1' }; return { data: {}, error: null }; }); },
+      signOut(x) { anotar('signOut', x); cli.sesion = null; return lento(() => ({ error: null })); },
+      mfa: {
+        listFactors() { const f = [].concat(C.app ? [{ id: 'f1', status: 'verified' }] : [], C.aMedias ? [{ id: 'f0', status: 'unverified' }] : []);
+          return lento(() => ({ data: { all: f, totp: f.filter(x => x.status === 'verified') }, error: null })); },
+        unenroll(x) { anotar('unenroll', x); C.aMedias = false; return lento(() => ({ data: x, error: null })); },
+        enroll(x) { anotar('enroll', x); return lento(() => C.aMedias ? mal('mfa_factor_name_conflict', 422) : C.sinMfa ? mal('mfa_totp_enroll_not_enabled', 422)
+          : { data: { id: 'f2', totp: { qr_code: 'data:image/svg+xml;utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"><path fill="#000" d="M0 0h4v4H0z"/></svg>', secret: 'CLAVEDEPRUEBA', uri: 'otpauth://totp/Botonera:ana?secret=CLAVEDEPRUEBA' } }, error: null }); },
+        challengeAndVerify(x) { anotar('challengeAndVerify', { factorId: x.factorId }); return lento(() => { if (x.code !== C.codigo) return mal('mfa_verification_failed', 422); cli.sesion.aal = 'aal2'; C.app = true; return { data: {}, error: null }; }); },
+      },
+    };
+  }
+  function entrarSupabase(cli) {
+    if (!FX.cuenta.dueña) return ok({ ok: false, motivo: 'sin_supabase' });
+    if (!cli.sesion || cli.sesion.uid !== FX.cuenta.dueña) return ok({ ok: false, motivo: 'otra_cuenta' });
+    return ok(cli.sesion.aal === 'aal2' ? { ok: true, token: TOKEN } : { ok: false, motivo: 'falta_codigo' });
+  }
   window.supabase = { createClient() {
-    return { rpc(nombre, args) {
+    const cli = { sesion: null };
+    return { auth: auth(cli), rpc(nombre, args) {
+      if (cli.sesion && nombre !== 'bm_entrar_supabase') return Promise.resolve(err('permission denied for function ' + nombre));   // authenticated no tiene permiso
       window.__rpcs.push({ nombre, params: JSON.parse(JSON.stringify(args || {})) });
       const demora = 15 + (window.__arnes.retraso[nombre] || 0);
-      return new Promise(res => setTimeout(() => res(manejar(nombre, args)), demora));
+      return new Promise(res => setTimeout(() => res(nombre === 'bm_entrar_supabase' ? entrarSupabase(cli) : manejar(nombre, args)), demora));
     } };
   } };
 }
 
 // ───────────── contexto del navegador ─────────────
-// opciones: ancho, alto, escritorio (sin isMobile), sinTouch (ratón puro: hover y pointer fine; usar click en vez de tap), sinToken (arranca en la pantalla del PIN), userAgent (un celu: para el cartel de instalar), ahora (ISO: fija el reloj de la página)
+// opciones: ancho, alto, escritorio (sin isMobile), sinTouch (ratón puro: hover y pointer fine; usar click en vez de tap), sinToken (arranca en la pantalla de entrada), acceso ('usuario' o 'supabase': la pantalla que pide config.js), userAgent (un celu: para el cartel de instalar), ahora (ISO: fija el reloj de la página)
 async function ctxNuevo(FX, op) {
   op = op || {};
   if (!browser) browser = await chromium.launch();
@@ -211,6 +246,7 @@ async function ctxNuevo(FX, op) {
   await ctx.route(/\/vendor\/confetti\.min\.js/, r => r.fulfill({ contentType: 'text/javascript', body: 'window.confetti = function(){}; window.confetti.create = function(){ var f = function(){}; f.reset = function(){}; return f; };' }));
   await ctx.route(/\/vendor\/supabase\.min\.js/, r => r.fulfill({ contentType: 'text/javascript',
     body: `(${stub.toString()})(${JSON.stringify(FX).replace(/</g, '\\u003c')}, ${JSON.stringify(TOKEN)});` }));
+  if (op.acceso) await ctx.route(/\/config\.js/, r => r.fulfill({ contentType: 'text/javascript', body: CONFIG_JS.replace(' };', `, acceso: ${JSON.stringify(op.acceso)} };`) }));
   if (!op.sinToken) await ctx.addInitScript(t => { try { localStorage.setItem('bm-token', t); } catch (e) {} }, TOKEN);
   const page = await ctx.newPage();
   page.errores = []; page.consola = [];
@@ -259,4 +295,4 @@ function nuevoReporte(nombre) {
 }
 
 module.exports = { levantar, cerrar, url, sleep, escenario, fila, card, cards, CAT, ctxNuevo, libre, tap, textos, entrarAlMazo, frente, enviar, sinScrollHorizontal, barraVisible,
-  nuevoReporte, rpcPermitidas, TOKEN, PIN, iso, ahora };
+  nuevoReporte, rpcPermitidas, TOKEN, PIN, USUARIO, CONTRASENA, MAIL, CODIGO, iso, ahora };

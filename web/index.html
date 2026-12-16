@@ -71,6 +71,18 @@
   }
   .pin:focus{outline:2px solid var(--brand);outline-offset:1px}
   .pin[disabled]{opacity:.6}
+  .ent-campo{
+    display:block;width:100%;margin:0 0 12px;padding:13px 14px;font:inherit;font-size:16px;   /* 16px: con menos, el iPhone hace zoom */
+    border:.5px solid var(--line-strong);border-radius:var(--r-m);background:var(--surface);color:inherit;
+  }
+  .ent-campo:focus{outline:2px solid var(--brand);outline-offset:1px}
+  .ent-campo[disabled]{opacity:.6}
+  .ent-cod{font-size:28px;letter-spacing:.3em;padding-left:calc(8px + .3em);-webkit-text-security:none}
+  .ent-qr{display:block;margin:0 auto 14px;padding:10px;background:#fff;border-radius:var(--r-m)}   /* blanco siempre: la camara lo necesita */
+  .entrada p.ent-chico{font-size:13px;margin:0 0 8px}
+  .ent-clave{display:block;margin:0 0 20px;padding:10px;border:.5px solid var(--line-strong);border-radius:var(--r-m);background:var(--surface);
+    font-size:13px;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
+  .entrada #b-otra{margin-top:12px}
   .aviso{margin-top:12px;font-size:13px;color:var(--muted);min-height:1.4em}
   .aviso.err{color:var(--no)}
   .aviso.ok{color:var(--go)}
@@ -1217,9 +1229,15 @@ function bloqueoTxt(d){
   var cuando = m > 0 ? (m < 60 ? 'en ' + m + (m === 1 ? ' minuto' : ' minutos') : 'en ' + Math.ceil(m / 60) + (Math.ceil(m / 60) === 1 ? ' hora' : ' horas')) : 'más tarde';
   return 'Demasiados intentos. Probá de nuevo ' + cuando + '. Se puede levantar antes con pin.py desbloquear desde la compu.';
 }
+// con que se entra: lo elige el instalador y llega por config.js. Es solo que pantalla mostrar: lo hace cumplir la base, que acepta una sola credencial
+var ACCESO = CFG.acceso === 'usuario' || CFG.acceso === 'supabase' ? CFG.acceso : 'pin';
 function vistaEntrada(msg, esErr){
   swipeDesmontar(); estado.swd = null; estado.hd = {}; estado.listaCargada = false; estado.homeVisto = false; estado.homeEnvs = {}; estado.homeEnviando = false; estado.festejo = null;
   document.body.classList.remove('con-barra');
+  if(ACCESO === 'pin') entradaPin(msg, esErr); else entradaCuenta(msg, esErr);
+}
+function entrarCon(token){ guardarToken(token); estado.token = token; vistaApp(); }
+function entradaPin(msg, esErr){
   raiz.innerHTML =
     '<div class="entrada">' +
       '<h1>Botonera</h1>' +
@@ -1246,19 +1264,14 @@ function vistaEntrada(msg, esErr){
     sb.rpc('bm_entrar', {p_pin: pin}).then(function(r){
       if(r.error || !r.data){ di('No pude conectar. Probá de nuevo.', 'err'); libre(); return; }
       var d = r.data;
-      if(d.ok && d.token){
-        guardarToken(d.token);
-        estado.token = d.token;
-        vistaApp();
-        return;
-      }
+      if(d.ok && d.token){ entrarCon(d.token); return; }
       if(d.motivo === 'pin_incorrecto'){
         var n = Math.max(0, MAX_FALLOS - (Number(d.fallos) || 0));
         di('PIN incorrecto. ' + (n === 1 ? 'Te queda 1 intento.' : 'Te quedan ' + n + ' intentos.'), 'err');
       } else if(d.motivo === 'bloqueado'){
         di(bloqueoTxt(d), 'err');
       } else if(d.motivo === 'sin_pin'){
-        di('Todavía no hay PIN puesto.', 'err');
+        di('Todavía no hay PIN puesto. Si elegiste otra forma de entrar, corré ./install.sh --acceso con esa forma y volvé a subir la web.', 'err');
       } else {
         di('No pude entrar. Probá de nuevo.', 'err');
       }
@@ -1272,6 +1285,149 @@ function vistaEntrada(msg, esErr){
   });
   document.getElementById('f-pin').onsubmit = function(e){ e.preventDefault(); enviar(); };
   inp.focus();
+}
+// el formulario de 'usuario' (usuario y contraseña de la base) y de 'supabase' (mail y contraseña de la cuenta, y despues el codigo)
+// name y autocomplete van asi para que el gestor de contraseñas (iCloud, 1Password, Google) lo reconozca y lo complete
+function entradaCuenta(msg, esErr){
+  var conMail = ACCESO === 'supabase', quien = conMail ? 'Mail' : 'Usuario';
+  raiz.innerHTML =
+    '<div class="entrada">' +
+      '<h1>Botonera</h1>' +
+      '<p>Entrá con tu ' + quien.toLowerCase() + '.</p>' +
+      '<form id="f-usr" novalidate>' +
+        '<input class="ent-campo" id="i-usr" name="username" type="' + (conMail ? 'email' : 'text') + '" autocomplete="username" autocapitalize="none" ' +
+          'autocorrect="off" spellcheck="false" placeholder="' + quien + '" aria-label="' + quien + '" autofocus>' +
+        '<input class="ent-campo" id="i-con" name="password" type="password" autocomplete="current-password" ' +
+          'placeholder="Contraseña" aria-label="Contraseña">' +
+        '<button class="btn primario" type="submit" id="b-usr">Entrar</button>' +
+      '</form>' +
+      '<div class="aviso' + (esErr ? ' err' : '') + '" id="aviso" role="status">' + esc(msg || '') + '</div>' +
+    '</div>';
+  var aviso = document.getElementById('aviso');
+  var usr = document.getElementById('i-usr'), con = document.getElementById('i-con'), btn = document.getElementById('b-usr');
+  var enviando = false;
+  function di(t, cls){ aviso.className = 'aviso' + (cls ? ' ' + cls : ''); aviso.textContent = t; }
+  function ocupado(si){ enviando = si; usr.disabled = con.disabled = btn.disabled = si; }
+  function falla(t){ di(t, 'err'); ocupado(false); con.value = ''; con.focus(); }
+  document.getElementById('f-usr').onsubmit = function(e){
+    e.preventDefault();
+    if(enviando) return;
+    if(!usr.value.trim()){ di('Falta el ' + quien.toLowerCase() + '.', 'err'); usr.focus(); return; }
+    if(!con.value){ di('Falta la contraseña.', 'err'); con.focus(); return; }
+    var entrar = conMail ? cuentaEntrar : usuarioEntrar;
+    ocupado(true); di('');
+    entrar(usr.value, con.value).then(function(r){
+      if(r.token) entrarCon(r.token);
+      else if(r.aut) entradaCodigo(r.aut);
+      else falla(r.error);
+    }).catch(function(){ falla(SIN_RED); });
+  };
+  usr.focus();
+}
+var SIN_RED = 'No pude conectar. Probá de nuevo.';
+function usuarioEntrar(usuario, contrasena){
+  return sb.rpc('bm_entrar_usuario', {p_usuario: usuario, p_contrasena: contrasena}).then(function(r){
+    var d = r.data;
+    if(r.error || !d) return {error: SIN_RED};
+    if(d.ok && d.token) return {token: d.token};
+    if(d.motivo === 'credenciales') return {error: 'Usuario o contraseña incorrectos.'};
+    if(d.motivo === 'bloqueado') return {error: bloqueoTxt(d)};
+    if(d.motivo === 'sin_usuario') return {error: 'Todavía no hay usuario puesto. Corré pin.py usuario desde la compu.'};
+    return {error: 'No pude entrar. Probá de nuevo.'};
+  });
+}
+
+/* la cuenta de Supabase: contraseña -> codigo de la app -> bm_entrar_supabase da el mismo token que el PIN, y la cuenta se cierra.
+   Va con un cliente aparte: si entrara con `sb`, las demas RPC saldrian con el JWT de la cuenta y la base solo se las deja a la clave publica. */
+function cuentaError(err){
+  var c = String(err && err.code || ''), st = Number(err && err.status) || 0;
+  if(st === 429 || /rate_limit/.test(c)) return 'Demasiados intentos. Probá de nuevo en unos minutos.';
+  if(c === 'invalid_credentials') return 'Mail o contraseña incorrectos.';
+  if(c === 'email_not_confirmed') return 'Esa cuenta está sin confirmar. Confirmala en el panel de Supabase, en Authentication.';
+  if(c === 'mfa_verification_failed') return 'Ese código no es. Probá con el siguiente.';
+  if(/^mfa_.*_not_enabled$/.test(c)) return 'Tu proyecto de Supabase tiene apagados los códigos. Prendelos en Authentication, Multi-Factor (TOTP).';
+  return st >= 400 && st < 500 ? 'No pude entrar. Probá de nuevo.' : SIN_RED;
+}
+function cuentaCerrar(aut){ aut.auth.signOut({scope: 'local'}).catch(function(){}); }
+function cuentaToken(aut){
+  return aut.rpc('bm_entrar_supabase').then(function(r){
+    var d = r.data;
+    if(!r.error && d && d.motivo === 'falta_codigo') return {aut: aut};
+    cuentaCerrar(aut);
+    if(r.error || !d) return {error: SIN_RED};
+    if(d.ok && d.token) return {token: d.token};
+    if(d.motivo === 'sin_supabase') return {error: 'Todavía no hay una cuenta puesta. Corré pin.py supabase desde la compu.'};
+    if(d.motivo === 'otra_cuenta') return {error: 'Esa cuenta no es la de esta botonera.'};
+    return {error: 'No pude entrar. Probá de nuevo.'};
+  });
+}
+function cuentaEntrar(mail, contrasena){
+  var aut = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: {persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'bm-cuenta'}
+  });
+  return aut.auth.signInWithPassword({email: mail.trim(), password: contrasena}).then(function(r){
+    return r.error ? {error: cuentaError(r.error)} : cuentaToken(aut);
+  });
+}
+// el segundo paso: el codigo de 6 digitos. La primera vez, ademas, da de alta la app que los genera
+function entradaCodigo(aut){
+  raiz.innerHTML = '<div class="entrada"><h1>Botonera</h1><p>Un momento…</p></div>';
+  function afuera(err){ cuentaCerrar(aut); vistaEntrada(err ? cuentaError(err) : SIN_RED, true); }
+  aut.auth.mfa.listFactors().then(function(r){
+    if(r.error){ afuera(r.error); return; }
+    if(r.data.totp.length){ codigoPintar(aut, r.data.totp[0].id, null); return; }   // totp trae solo los verificados
+    var aMedias = r.data.all.filter(function(f){ return f.status !== 'verified'; });   // un alta que quedo sin terminar
+    return Promise.all(aMedias.map(function(f){ return aut.auth.mfa.unenroll({factorId: f.id}); })).then(function(){
+      return aut.auth.mfa.enroll({factorType: 'totp', friendlyName: 'Botonera', issuer: 'Botonera'});
+    }).then(function(a){ if(a.error) afuera(a.error); else codigoPintar(aut, a.data.id, a.data.totp); });
+  }).catch(function(){ afuera(null); });
+}
+function codigoPintar(aut, factorId, alta){
+  raiz.innerHTML =
+    '<div class="entrada">' +
+      '<h1>Botonera</h1>' +
+      (alta ?
+        '<p>Falta un paso, por única vez. Sumá Botonera a tu app de códigos: 1Password, Contraseñas del iPhone, Google Authenticator u otra.</p>' +
+        '<img class="ent-qr" id="qr" width="180" height="180" alt="QR para tu app de códigos">' +
+        '<p class="ent-chico">¿Estás en el celu? <a id="a-otp">Abrila en tu app</a>, o copiá esta clave:</p>' +
+        '<code class="ent-clave" id="clave"></code>' +
+        '<p>Después, poné el código de 6 dígitos que te muestra.</p>'
+      : '<p>Poné el código de 6 dígitos de tu app.</p>') +
+      '<form id="f-cod" autocomplete="off">' +
+        '<input class="pin ent-cod" id="i-cod" name="code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" ' +
+          'autocomplete="one-time-code" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Código de 6 dígitos">' +
+        '<button class="btn primario" type="submit" id="b-cod">Entrar</button>' +
+      '</form>' +
+      '<div class="aviso" id="aviso" role="status"></div>' +
+      '<button class="btn" type="button" id="b-otra">Empezar de nuevo</button>' +
+    '</div>';
+  if(alta){
+    // el QR llega como svg suelto detras de «data:»: se codifica entero, para que ningun caracter corte la URL
+    document.getElementById('qr').src = 'data:image/svg+xml;utf-8,' + encodeURIComponent(String(alta.qr_code).replace(/^data:image\/svg\+xml;utf-8,/, ''));
+    document.getElementById('clave').textContent = alta.secret;
+    if(/^otpauth:\/\//.test(alta.uri)) document.getElementById('a-otp').href = alta.uri;
+  }
+  var aviso = document.getElementById('aviso'), inp = document.getElementById('i-cod'), btn = document.getElementById('b-cod');
+  var enviando = false;
+  function di(t, cls){ aviso.className = 'aviso' + (cls ? ' ' + cls : ''); aviso.textContent = t; }
+  function falla(t){ di(t, 'err'); enviando = false; inp.disabled = btn.disabled = false; inp.value = ''; inp.focus(); }
+  function enviar(){
+    if(enviando) return;
+    if(!/^[0-9]{6}$/.test(inp.value)){ di('Son 6 dígitos.', 'err'); inp.focus(); return; }
+    enviando = true; inp.disabled = btn.disabled = true; di('');
+    aut.auth.mfa.challengeAndVerify({factorId: factorId, code: inp.value}).then(function(r){
+      if(r.error){ falla(cuentaError(r.error)); return; }
+      return cuentaToken(aut).then(function(t){ if(t.token) entrarCon(t.token); else vistaEntrada(t.error || SIN_RED, true); });
+    }).catch(function(){ falla(SIN_RED); });
+  }
+  inp.addEventListener('input', function(){
+    var limpio = inp.value.replace(/[^0-9]/g, '').slice(0, 6);
+    if(limpio !== inp.value) inp.value = limpio;
+    if(limpio.length === 6) enviar();
+  });
+  document.getElementById('f-cod').onsubmit = function(e){ e.preventDefault(); enviar(); };
+  document.getElementById('b-otra').onclick = function(){ cuentaCerrar(aut); vistaEntrada(); };
+  if(!alta) inp.focus();
 }
 
 function salir(){
@@ -5186,7 +5342,7 @@ function init(){
     raiz.innerHTML = '<div class="entrada"><h1>No cargó</h1><p>No pude cargar la librería de acceso. Probá recargar.</p></div>';
     return;
   }
-  // sin Supabase Auth: el acceso es el PIN (RPC bm_entrar) y el token vive en localStorage
+  // este cliente va siempre con la clave publica, entres como entres: lo que abre la base es el token, que vive en localStorage
   sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: {persistSession: false, autoRefreshToken: false, detectSessionInUrl: false}
   });
