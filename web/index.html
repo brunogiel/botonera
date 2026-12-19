@@ -706,6 +706,15 @@
   .hoy-tarea{padding:6px 0;border-top:.5px solid var(--line);font-size:14px}
   .hoy-preg{margin-top:2px;font-size:13px;color:var(--muted)}
   .hoy-lnk{font-size:12.5px;margin-left:6px;color:var(--ink);font-weight:600}
+  .hoy-urg .hoy-u{display:flex;align-items:flex-start;gap:10px;width:100%;padding:9px 0;border:0;border-top:.5px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+  .hoy-urg .hoy-h + .hoy-u{border-top:0}
+  .hoy-ut{display:flex;flex-direction:column;min-width:0}
+  .hoy-ut b{font-size:14.5px;font-weight:600;overflow-wrap:anywhere}
+  .hoy-ut span{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+  .hoy-d{flex:none;width:12px;height:12px;margin-top:4px;border-radius:50%;border:1.5px solid #1C1B1B;display:inline-block}
+  .hoy-bor{list-style:none;padding-left:0}
+  .hoy-bor li{padding:6px 0;border-top:.5px solid var(--line)}
+  .hoy-bor .hoy-d{margin:0 8px 0 0}
   .hoy-mas{margin-top:10px;padding:0;border:0;background:none;color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 
   /* ---------- Seguimiento: la fila del final del home, con sus grupos apilados ---------- */
@@ -4966,12 +4975,49 @@ function hoyLista(items, vacio){
   if(!items.length) return '<p class="hoy-nd">' + esc(vacio) + '</p>';
   return '<ul class="hoy-ul">' + items.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>';
 }
+// «Lo urgente»: lo que necesita a Piotr hoy, en este orden y hasta 5. Sale de lo que la web ya lee (decisiones, Bloqueos) y del documento de Vada.
+var HOY_URGENTE_MAX = 5, HOY_PRONTO = 3 * 3600000;
+function hoyColor(c){ return c && typeof c.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(c.color) ? c.color : ''; }
+function hoyPunto(c){ var k = hoyColor(c); return k ? '<i class="hoy-d" style="background:' + k + '" title="' + esc(c.nombre || '') + '"></i>' : ''; }
+function hoyHttps(u){ return typeof u === 'string' && /^https:\/\//.test(u) ? u : ''; }
+function hoyUrgente(d, H, bloqueos, ahora){
+  var u = [], iso = ahora.getFullYear() + '-' + ('0' + (ahora.getMonth() + 1)).slice(-2) + '-' + ('0' + ahora.getDate()).slice(-2);
+  var m = d && d.manana && d.manana.dia === iso ? d.manana : null;
+  (d && Array.isArray(d.tareas) ? d.tareas : []).forEach(function(t){
+    if(t && t.estado === 'espera') u.push({k: 'tarea', txt: String(t.titulo || 'Tarea'), sub: t.pregunta ? String(t.pregunta) : 'Necesita tu respuesta', cat: t.cat, href: hoyHttps(t.link), go: 'sesiones'});
+  });
+  (m && Array.isArray(m.agenda) ? m.agenda : []).forEach(function(e){
+    var hm = e && /^(\d{1,2}):(\d{2})$/.exec(String(e.hora || '')); if(!hm) return;   // «Todo el día» no es un evento que empieza
+    var falta = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate(), +hm[1], +hm[2]).getTime() - ahora.getTime();
+    if(falta >= 0 && falta <= HOY_PRONTO) u.push({k: 'evento', txt: e.hora + ' ' + String(e.titulo || ''), sub: falta < 3600000 ? 'en ' + Math.max(1, Math.round(falta / 60000)) + ' min' : 'en ' + Math.round(falta / 360000) / 10 + ' h', cat: e.cat, href: '', go: ''});
+  });
+  if(H && H.hoy > 0) u.push({k: 'vence', txt: pl(H.hoy, 'decisión vence hoy', 'decisiones vencen hoy'), sub: 'En Decidir', cat: null, href: '', go: 'decisiones'});
+  (bloqueos || []).forEach(function(b){ u.push({k: 'bloqueo', txt: String(b.titulo || b.title || 'Bloqueo'), sub: 'Bloqueo', cat: b.categoria, href: '', go: 'bloqueos'}); });
+  (d && Array.isArray(d.borradores) ? d.borradores : []).forEach(function(b){
+    if(b && typeof b.asunto === 'string') u.push({k: 'borrador', txt: b.asunto, sub: 'Borrador listo' + (b.para ? ' para ' + b.para : ''), cat: b.cat, href: hoyHttps(b.link), go: ''});
+  });
+  (m && Array.isArray(m.mails) ? m.mails : []).forEach(function(x){ u.push({k: 'mail', txt: String(x), sub: 'Mail sin contestar', cat: null, href: 'https://mail.google.com/mail/#inbox', go: ''}); });
+  return u.slice(0, HOY_URGENTE_MAX);
+}
+function hoyUrgenteHTML(u){
+  var cuerpo = u.length ? u.map(function(x){
+    var in_ = hoyPunto(x.cat) + '<span class="hoy-ut"><b>' + esc(x.txt) + '</b><span>' + esc(x.sub) + '</span></span>';
+    if(x.href) return '<a class="hoy-u" href="' + esc(x.href) + '" target="_blank" rel="noopener">' + in_ + '</a>';
+    if(x.go) return '<button type="button" class="hoy-u" data-home="hoy-ir-' + x.go + '">' + in_ + '</button>';
+    return '<div class="hoy-u">' + in_ + '</div>';
+  }).join('') : '<p class="hoy-nd">Nada urgente</p>';
+  return '<section class="hoy-sec hoy-urg"><h3 class="hoy-h">Lo urgente</h3>' + cuerpo + '</section>';
+}
 function hoyHTML(){
   var X = estado.hoy || {}, d = X.d, h = '';
   var viejo = !X.upd || Date.now() - ms(X.upd) > HOY_VIEJO;
   // cuándo se actualizó: si el documento está viejo (o no hay) se dice, y no se muestra como actual
   if(d && X.upd) h += '<div class="hoy-act' + (viejo ? ' viejo' : '') + '">' + (viejo ? 'Vada no actualiza hace ' + esc(segDur(ms(X.upd))) + ' · puede estar caída' : 'actualizado ' + esc(segVueloCuando(X.upd))) + '</div>';
   var m = d && d.manana;
+  // decisiones y bloqueos: los conteos salen de lo que la web ya leyó, no del documento
+  var H = estado.listaCargada ? homeCalc() : null, A = estado.acc && estado.acc.d ? accAbiertos().length : null;
+  if(H && H.cargando) H = null;   // todavía leyendo los mazos: «–» en vez de un número a medias
+  if(H) estado.homeVisto = true;
   h += '<section class="hoy-sec hoy-cab"><div class="home-k">Hoy</div><h2 class="hoy-t">' + esc(hoyFecha(d && d.dia)) + '</h2>';
   if(m && m.clima) h += '<p class="hoy-clima">' + esc(m.clima.resumen) + (m.clima.lluvia >= 50 ? ' · llevá paraguas' : '') + '</p>';
   else h += '<p class="hoy-nd">' + (d ? 'sin clima' : (X.err ? 'sin datos de Vada' : estado.hoy && X.t ? 'sin datos todavía' : 'Cargando…')) + '</p>';
@@ -4980,13 +5026,15 @@ function hoyHTML(){
     if(m.cumples && m.cumples.length) h += '<h3 class="hoy-h">Cumpleaños</h3>' + hoyLista(m.cumples.map(esc), '');
   } else if(d) h += '<p class="hoy-nd">La mañana de hoy todavía no está.</p>';
   h += '</section>';
+  h += hoyUrgenteHTML(hoyUrgente(d, H, accAbiertos(), new Date()));
+  var B = d && Array.isArray(d.borradores) ? d.borradores.filter(function(b){ return b && typeof b.asunto === 'string'; }) : [];
+  if(B.length) h += '<section class="hoy-sec"><h3 class="hoy-h">Borradores listos · ' + B.length + '</h3><ul class="hoy-ul hoy-bor">' + B.slice(0, 10).map(function(b){
+    var l = typeof b.link === 'string' && /^https:\/\//.test(b.link) ? ' <a class="hoy-lnk" href="' + esc(b.link) + '" target="_blank" rel="noopener">abrir</a>' : '';
+    return '<li>' + hoyPunto(b.cat) + esc(b.asunto) + (b.para ? ' <span class="hoy-nd">para ' + esc(b.para) + '</span>' : '') + l + '</li>';
+  }).join('') + '</ul></section>';
   if(m){
     h += '<section class="hoy-sec"><h3 class="hoy-h">Mail de personas sin contestar</h3>' + hoyLista(m.mails && m.mails.map(esc), 'Ninguno.') + '</section>';
   }
-  // decisiones y bloqueos: los conteos salen de lo que la web ya leyó, no del documento
-  var H = estado.listaCargada ? homeCalc() : null, A = estado.acc && estado.acc.d ? accAbiertos().length : null;
-  if(H && H.cargando) H = null;   // todavía leyendo los mazos: «–» en vez de un número a medias
-  if(H) estado.homeVisto = true;
   h += '<section class="hoy-sec"><h3 class="hoy-h">Para hoy</h3><div class="hoy-fila">' +
     '<button type="button" class="hoy-btn" data-home="hoy-ir-decisiones"><b>' + (H ? H.pend : '–') + '</b><span>por decidir' + (H && H.hoy ? ' · ' + pl(H.hoy, 'vence hoy', 'vencen hoy') : '') + '</span></button>' +
     '<button type="button" class="hoy-btn" data-home="hoy-ir-bloqueos"><b>' + (A === null ? '–' : A) + '</b><span>' + (A === 1 ? 'te espera' : 'te esperan') + ' en Bloqueos</span></button></div></section>';
@@ -5093,6 +5141,8 @@ window.__pestanas = function(){
   var n = tabsNums(), nav = document.getElementById('tabs');
   return {tab: estado.tab, badges: n, barra: !!(nav && nav.getBoundingClientRect().height > 0 && getComputedStyle(nav).display !== 'none'), rojo: accRojo(), regRojo: regRojo(), regN: regN(), decPunto: n.decisiones > 0};
 };
+window.__hoyUrgente = function(d, H, b, ahora){ return hoyUrgente(d, H, b, ahora); };   // solo para pruebas: «Lo urgente» es una función pura
+window.__hoyUrgenteHTML = function(u){ return hoyUrgenteHTML(u); };
 window.__pestanas.ir = function(id){ tabIr(id); };   // solo para pruebas: abre una pestaña por id
 function lecFecha(iso){   // «10-nov»
   var t = ms(iso); if(!t) return '';

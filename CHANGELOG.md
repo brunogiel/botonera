@@ -8,6 +8,11 @@
 - **`bm_hoy`** (migración `20261217000000_bm_hoy.sql`): una fila con un documento JSON. `bm_hoy_publicar(p_secret, p_datos)` lo reescribe (secret total o de bot; pide `v` numérico y menos de 64 KB) y `bm_hoy(p_token)` lo lee la web. Sin la migración la pestaña dice «sin datos» y sigue con los conteos.
 - Una versión del documento que la web no conoce (`v` distinto de 1) se trata como «sin datos».
 - **Pruebas:** `tests/e2e-hoy.js`. Las demás pruebas que miran el mazo fijan la pestaña inicial con `window.__tabInicial`.
+- **Hoy se lee también en modo oscuro.** El home es crema con tinta oscura en los dos modos; Hoy usa esa paleta fija en vez de las variables del tema.
+- **«Lo urgente»** debajo de la fecha y el clima: hasta 5 cosas en este orden (tarea que espera tu respuesta, evento en las próximas 3 h, decisiones que vencen hoy, Bloqueos, borradores listos, mail sin contestar), cada una con el punto del color de su categoría y un toque para ir. Sin nada, dice «Nada urgente».
+- **«Borradores listos»**: lista del documento (`borradores: [{asunto, para, link, desde, cat}]`; sigue `v` = 1, un documento sin el campo anda igual). Solo se pinta un link https y un color que sea `#rrggbb`.
+- **Categoría `musica`** en `skill/categorias.json`.
+- **`bm_retirar(p_secret, p_clave)`** (migración `20261219000000_bm_retirar.sql`): archiva una tanda abierta cuyas cards son todas `revision`, en un solo UPDATE; si ya la contestaron devuelve el estado y no toca nada. El secret de bot solo sobre claves `bot-`.
 
 ## 1.4.1 · 2026-12-09
 

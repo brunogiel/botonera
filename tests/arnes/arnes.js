@@ -121,6 +121,8 @@ function escenario(nombre, extra) {
       tareas: [{ codigo: 1, tipo: 'investigar', titulo: 'Competencia de Fudo', estado: 'en curso', pregunta: '', link: 'https://claude.ai/code/x', desde: iso(3600e3) },
         { codigo: 2, tipo: 'investigar', titulo: 'Precios de envíos', estado: 'espera', pregunta: '¿Para qué fecha?', link: '', desde: iso(7200e3) },
         { codigo: 3, tipo: 'borrador', titulo: 'Mail a Bruno', estado: 'lista', pregunta: '', link: '', desde: iso(86400e3) }],
+      borradores: [{ asunto: 'Re: Proofpoint | Next Steps', para: 'Maria', link: 'https://mail.google.com/mail/#drafts', desde: iso(3600e3), cat: { id: 'trabajo', nombre: 'Trabajo', color: '#8ECAC8' } },
+        { asunto: 'Re: Salpa: presupuesto', para: '', link: 'javascript:alert(1)', desde: iso(7200e3), cat: { id: 'trabajo', nombre: 'Trabajo', color: 'red;background:url(x)' } }],
       salud: { tick_at: iso(60e3), ok: true, avisos: [] } } };
   } else if (nombre !== 'vacio') throw new Error('escenario desconocido: ' + nombre);
   return Object.assign(base, extra || {});

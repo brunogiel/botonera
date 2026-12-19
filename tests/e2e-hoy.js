@@ -26,12 +26,40 @@ async function abrir(page, esperar) { await page.goto(A.url()); await page.waitF
       const tab = await page.evaluate(() => window.__pestanas().tab);
       R.reg('abre-en-hoy', 'La pestaña activa es Hoy', tab === 'hoy', tab);
       // el link de una tarea es https y se abre afuera
-      const href = await page.locator('.hoy-lnk').first().getAttribute('href');
+      const href = await page.locator('.hoy-tarea .hoy-lnk').first().getAttribute('href');
       R.reg('link', 'El link de la tarea corriendo es https', href === 'https://claude.ai/code/x', href);
       // los botones llevan a su pestaña
-      await page.locator('[data-home="hoy-ir-bloqueos"]').tap(); await A.sleep(300);
+      await page.locator('.hoy-btn[data-home="hoy-ir-bloqueos"]').tap(); await A.sleep(300);
       R.reg('ir-bloqueos', 'Tocar el conteo de Bloqueos abre Bloqueos', (await page.evaluate(() => window.__pestanas().tab)) === 'bloqueos');
       cierre(page, 'hoy-1');
+    } finally { await ctx.close(); }
+
+    // 1a. Lo urgente, Borradores y los colores por objetivo
+    ({ ctx, page } = await A.ctxNuevo(A.escenario('hoy'), { tab: 'hoy' }));
+    try {
+      await abrir(page, '.hoy-urg');
+      const filas = await page.evaluate(() => Array.from(document.querySelectorAll('.hoy-urg .hoy-u')).map(e => e.innerText.replace(/\s+/g, ' ').trim()));
+      R.reg('urgente-hay', 'Lo urgente aparece, con 5 como máximo, y la tarea que espera respuesta va primero', filas.length >= 1 && filas.length <= 5 && /Precios de envíos/.test(filas[0]), filas.join(' | '));
+      const orden = await page.evaluate(() => document.querySelector('.hoy-cab').nextElementSibling.className);
+      R.reg('urgente-lugar', 'Va justo debajo de la fecha y el clima', /hoy-urg/.test(orden), orden);
+      const bor = await page.evaluate(() => Array.from(document.querySelectorAll('.hoy-bor li')).map(e => e.innerText.replace(/\s+/g, ' ').trim()));
+      R.reg('borradores', 'Borradores listos lista los dos, con su destinatario', bor.length === 2 && /Proofpoint/.test(bor[0]) && /para Maria/.test(bor[0]), bor.join(' | '));
+      const links = await page.evaluate(() => Array.from(document.querySelectorAll('.hoy-bor a')).map(a => a.getAttribute('href')));
+      R.reg('borrador-https', 'Solo el link https se pinta; javascript: no', links.length === 1 && links[0].startsWith('https://'), links.join(','));
+      const puntos = await page.evaluate(() => Array.from(document.querySelectorAll('.hoy-d')).map(e => e.getAttribute('style')));
+      R.reg('puntos', 'El color del objetivo sale como punto; un color que no es #hex no se pinta', puntos.some(x => /#8ECAC8/i.test(x)) && !puntos.some(x => /url\(|red/.test(x)), puntos.join(' | '));
+      // el orden y el tope, con un reloj controlado: la función es pura
+      const r = await page.evaluate(() => {
+        const ahora = new Date(2026, 10, 16, 8, 0);
+        const d = { dia: '2026-11-16', manana: { dia: '2026-11-16', agenda: [{ hora: 'Todo el día', titulo: 'Navidad' }, { hora: '09:30', titulo: 'Bruno' }, { hora: '14:00', titulo: 'Tarde' }], mails: ['A: uno', 'B: dos'] },
+          tareas: [{ estado: 'espera', titulo: 'T1', pregunta: '¿cuándo?' }, { estado: 'lista', titulo: 'T2' }],
+          borradores: [{ asunto: 'Borrador 1', link: 'https://x.y/z', cat: { color: '#8ECAC8' } }] };
+        return { todo: window.__hoyUrgente(d, { hoy: 2 }, [{ titulo: 'Bloq' }], ahora).map(x => x.k), solo: window.__hoyUrgente(null, null, [], ahora).length,
+          viejo: window.__hoyUrgente({ dia: '2026-11-15', manana: { dia: '2026-11-15', agenda: [{ hora: '09:30', titulo: 'Ayer' }] } }, null, [], ahora).length };
+      });
+      R.reg('urgente-orden', 'Orden: tarea, evento en 3 h, vence hoy, bloqueo, borrador; el mail queda afuera por el tope de 5; «Todo el día» y las 14:00 no cuentan', JSON.stringify(r.todo) === JSON.stringify(['tarea', 'evento', 'vence', 'bloqueo', 'borrador']), JSON.stringify(r.todo));
+      R.reg('urgente-vacio', 'Sin nada urgente dice «Nada urgente»; un documento de otro día no aporta eventos', r.solo === 0 && r.viejo === 0 && /Nada urgente/.test(await page.evaluate(() => window.__hoyUrgenteHTML([]))));
+      cierre(page, 'hoy-1a');
     } finally { await ctx.close(); }
 
     // 1b. contraste: el home es crema con tinta oscura también en modo oscuro; Hoy no puede quedar oscuro sobre oscuro
@@ -81,7 +109,7 @@ async function abrir(page, esperar) { await page.goto(A.url()); await page.waitF
     ({ ctx, page } = await A.ctxNuevo(mal, { tab: 'hoy' }));
     try {
       await abrir(page);
-      R.reg('link-malo', 'Un link que no es https no se pinta', (await page.locator('.hoy-lnk').count()) === 0);
+      R.reg('link-malo', 'Un link que no es https no se pinta', (await page.locator('.hoy-tarea .hoy-lnk').count()) === 0);
     } finally { await ctx.close(); }
 
     // 5. sin pedir nada abre en Hoy; con ?c= abre Decidir
