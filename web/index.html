@@ -683,7 +683,8 @@
   .home > .hrows:first-child{margin-top:0}
   .home-carga{margin-top:12px;font-size:13px;font-weight:600;color:#6B6862}
   /* ---------- Hoy ---------- */
-  .hoy{display:flex;flex-direction:column;gap:12px}
+  /* el home es siempre crema con tinta oscura, también en modo oscuro: Hoy usa esa paleta fija, no las variables del tema */
+  .hoy{display:flex;flex-direction:column;gap:12px;--surface:#fff;--surface-2:#F5F0E8;--ink:#1C1B1B;--muted:#6B6862;--faint:#8a857d;--line:#E5E0D6;--line-strong:#1C1B1B;--go:#2E7D4F;color:var(--ink)}
   .hoy-act{font-size:12px;color:var(--muted)}
   .hoy-act.viejo{color:#8a3b2a;font-weight:700}
   .hoy-sec{background:var(--surface);border:.5px solid var(--line-strong);border-radius:var(--r-m);padding:14px}
@@ -704,7 +705,7 @@
   .hoy-gt.espera,.hoy-gt.fallo{color:#8a3b2a}
   .hoy-tarea{padding:6px 0;border-top:.5px solid var(--line);font-size:14px}
   .hoy-preg{margin-top:2px;font-size:13px;color:var(--muted)}
-  .hoy-lnk{font-size:12.5px;margin-left:6px}
+  .hoy-lnk{font-size:12.5px;margin-left:6px;color:var(--ink);font-weight:600}
   .hoy-mas{margin-top:10px;padding:0;border:0;background:none;color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 
   /* ---------- Seguimiento: la fila del final del home, con sus grupos apilados ---------- */

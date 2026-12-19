@@ -34,6 +34,24 @@ async function abrir(page, esperar) { await page.goto(A.url()); await page.waitF
       cierre(page, 'hoy-1');
     } finally { await ctx.close(); }
 
+    // 1b. contraste: el home es crema con tinta oscura también en modo oscuro; Hoy no puede quedar oscuro sobre oscuro
+    for (const esquema of ['dark', 'light']) {
+      ({ ctx, page } = await A.ctxNuevo(A.escenario('hoy'), { tab: 'hoy', colorScheme: esquema }));
+      try {
+        await abrir(page);
+        const c = await page.evaluate(() => {
+          const lum = rgb => { const v = rgb.match(/[\d.]+/g).slice(0, 3).map(Number).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+          const fondo = el => { for (; el; el = el.parentElement) { const b = getComputedStyle(el).backgroundColor; if (!/rgba\(0, 0, 0, 0\)|transparent/.test(b)) return b; } return 'rgb(255,255,255)'; };
+          return Array.from(document.querySelectorAll('.hoy-t, .hoy-ul li, .hoy-tarea b, .hoy-clima, .hoy-btn b, .hoy-lnk')).map(e => {
+            const a = lum(getComputedStyle(e).color), b = lum(fondo(e)), hi = Math.max(a, b), lo = Math.min(a, b);
+            return { t: e.className || e.tagName, r: Math.round((hi + .05) / (lo + .05) * 10) / 10 };
+          });
+        });
+        const peor = c.reduce((m, x) => x.r < m.r ? x : m, { r: 99 });
+        R.reg('contraste-' + esquema, 'En modo ' + esquema + ' el texto de Hoy se lee (contraste >= 4.5)', c.length > 5 && peor.r >= 4.5, JSON.stringify(peor) + ' de ' + c.length);
+      } finally { await ctx.close(); }
+    }
+
     // 2. sin el documento (migración sin aplicar): la pestaña anda y dice «sin datos»
     ({ ctx, page } = await A.ctxNuevo(A.escenario('completo'), { tab: 'hoy' }));
     try {

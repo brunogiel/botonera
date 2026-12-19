@@ -211,7 +211,7 @@ function stub(FX, TOKEN) {
 async function ctxNuevo(FX, op) {
   op = op || {};
   if (!browser) browser = await chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width: op.ancho || 390, height: op.alto || 844 }, hasTouch: !op.sinTouch, isMobile: !op.escritorio, deviceScaleFactor: 1, userAgent: op.userAgent });
+  const ctx = await browser.newContext({ viewport: { width: op.ancho || 390, height: op.alto || 844 }, hasTouch: !op.sinTouch, isMobile: !op.escritorio, deviceScaleFactor: 1, userAgent: op.userAgent, colorScheme: op.colorScheme });
   // terceros: las fuentes de Google se contestan vacías (lo único que la web pide afuera); cualquier otro host se corta y queda anotado
   await ctx.route(u => !['127.0.0.1', 'localhost'].includes(u.hostname), r => {
     const h = new URL(r.request().url()).hostname; ctx.terceros = ctx.terceros || new Set(); ctx.terceros.add(h);
