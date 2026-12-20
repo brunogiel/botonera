@@ -24,6 +24,10 @@ Salida de la espera normal:
                            La sesión relanza esta misma espera (SKILL.md). Relanzado con el mismo snooze, sigue esperando.
                            Lo avisado se guarda en un archivo por clave (`ruta_snooze`). Si no se puede guardar,
                            avisa por stderr una vez y sigue esperando: sin ese archivo el relanzado volvería a avisar.
+  - abierta y guardada para la compu -> si la persona la guardó «para la compu» (bm_recibir trae `para_compu: true`, con un
+                           `snooze_hasta` de 100 años que NUNCA se imprime), imprime UNA vez por clave
+                           `maestro: <clave> guardada para la compu` y sale 0. Igual que el snooze: la sesión relanza esta
+                           misma espera, sin marcar.py. Usa el mismo estado local por clave (hasta = «para_compu:<snooze_hasta>»: guardarla de nuevo tras Deshacer se anuncia otra vez).
   - abierta             -> duerme N segundos y vuelve a preguntar
 Un corte de red o un 5xx no matan la espera: reintenta con el mismo intervalo. Un 4xx (salvo 408 y 429)
 3 veces seguidas sí: imprime `maestro: esperar.py se rindió: <motivo>` y sale 1. Tope de 8 días
@@ -43,6 +47,7 @@ import maestro
 
 TOPE_SEGUNDOS = 8 * 24 * 3600  # bm_snoozear acepta hasta 8 días; con 7 una botonera snoozeada al máximo se quedaba sin espera
 OLVIDAR_SNOOZE_TRAS = 30 * 24 * 3600  # entradas del estado local más viejas que esto se sacan
+PARA_COMPU = "para_compu"  # prefijo de lo que se anota en el estado local cuando la guardaron para la compu: `para_compu:<snooze_hasta>` (la fecha nunca se imprime)
 MESES = ("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
 MAX_4XX = 3  # 4xx seguidos (salvo 408/429) antes de rendirse: no se arreglan solos
 
@@ -222,7 +227,14 @@ def main():
             print(f"maestro: {clave} no existe en la botonera")
             sys.exit(1)
         hasta = res.get("snooze_hasta") if estado == "abierta" else None
-        if hasta:
+        if hasta and res.get("para_compu"):
+            # Guardada para la compu: snooze_hasta es de 100 años y NO se imprime nunca. Se anota `para_compu:<snooze_hasta>`
+            # en el mismo estado por clave del snooze: el relanzado no vuelve a avisar, y guardar → Deshacer → guardar
+            # de nuevo sí (cada guardada trae un snooze_hasta distinto, now()+100 años).
+            if snooze_nuevo(clave, PARA_COMPU + ":" + hasta, ya_avisadas):
+                print(f"maestro: {clave} guardada para la compu", flush=True)
+                return
+        elif hasta:
             try:
                 cuando = cuando_local(hasta)
             except ValueError as ex:

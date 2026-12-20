@@ -66,7 +66,7 @@ function fila(clave, titulo, items, extra) {
   const e = Object.assign({ estado: 'abierta', created_at: iso(600000), updated_at: iso(300000), session_id: 'local_sesion-e2e', sesion_titulo: 'Sesión de prueba' }, extra || {});
   const row = { clave, titulo, estado: e.estado, session_id: e.session_id, sesion_titulo: e.sesion_titulo, skill: 'botonera', proyecto: null, n_items: items.length,
     created_at: e.created_at, updated_at: e.updated_at, decided_at: e.decided_at || null, received_at: e.received_at || null, applied_at: e.applied_at || null,
-    esperando_at: e.esperando_at || null, espera_motivo: e.espera_motivo || null, snooze_hasta: e.snooze_hasta || null };
+    esperando_at: e.esperando_at || null, espera_motivo: e.espera_motivo || null, snooze_hasta: e.snooze_hasta || null, para_compu_at: e.para_compu_at || null };
   if (e.trab_desde) { row.trab_desde = e.trab_desde; row.trab_recibida = !!e.trab_recibida; }
   return { row, html: '<html></html>', respuesta_texto: e.respuesta_texto || null, datos: { titulo, clave, categoria: CAT(e.cat || 'trabajo'), items } };
 }
@@ -92,6 +92,12 @@ function escenario(nombre, extra) {
   } else if (nombre === 'snooze') {   // A (3 cards, la más vieja), B (2 cards) y una dormida
     base.filas = [fila('e2e-snz-a', 'Botonera A', cards('a', 3), { created_at: iso(7200000) }), fila('e2e-snz-b', 'Botonera B', cards('b', 2), { created_at: iso(3600000) }),
       fila('e2e-snz-d', 'Botonera dormida', cards('d', 2), { snooze_hasta: new Date(ahora + 6 * 3600e3).toISOString() })];
+  } else if (nombre === 'compu') {   // A y D1 guardadas para la compu (A hace 1 h, D1 hace 30 min; D1 se creó antes, pero la fila va por quién se guardó primero), B abierta y una dormida
+    const cien = new Date(ahora + 100 * 365.25 * 86400000).toISOString();
+    base.filas = [fila('e2e-compu-a', 'Botonera A', cards('a', 3), { created_at: iso(7200000), snooze_hasta: cien, para_compu_at: iso(3600e3) }),
+      fila('e2e-compu-d1', 'Botonera D1', cards('e', 2), { created_at: iso(10800000), snooze_hasta: cien, para_compu_at: iso(1800e3) }),
+      fila('e2e-compu-b', 'Botonera B', cards('b', 2), { created_at: iso(3600000) }),
+      fila('e2e-compu-d', 'Botonera dormida', cards('d', 2), { snooze_hasta: new Date(ahora + 6 * 3600e3).toISOString() })];
   } else if (nombre === 'sesiones') {   // tandas ya mandadas en varios estados + «En vuelo»
     const H = 3600e3;
     base.filas = [
@@ -155,18 +161,23 @@ function stub(FX, TOKEN) {
       window.__envios.push(clonar(a));
       const g = buscar(a.p_clave); if (!g) return err('no existe');
       if (g.row.estado !== 'abierta') return ok('ya estaba ' + g.row.estado);
-      g.row.estado = 'decidida'; g.row.decided_at = g.row.updated_at = new Date().toISOString(); g.respuesta_texto = a.p_respuesta;
+      g.row.estado = 'decidida'; g.row.decided_at = g.row.updated_at = new Date().toISOString(); g.respuesta_texto = a.p_respuesta; g.row.para_compu_at = null;
       return ok('decidida');
     }
     if (nombre === 'bm_snoozear') {
       const g = buscar(a.p_clave); if (!g) return ok('no_existe');
       if (g.row.estado !== 'abierta') return ok(g.row.estado);
-      g.row.snooze_hasta = a.p_hasta; return ok('abierta');
+      g.row.snooze_hasta = a.p_hasta; g.row.para_compu_at = null; return ok('abierta');
+    }
+    if (nombre === 'bm_para_compu') {   // 100 años de snooze y la marca de «para la compu»
+      const g = buscar(a.p_clave); if (!g) return ok('no_existe');
+      if (g.row.estado !== 'abierta') return ok(g.row.estado);
+      g.row.para_compu_at = new Date().toISOString(); g.row.snooze_hasta = new Date(Date.now() + 100 * 365.25 * 86400000).toISOString(); return ok('abierta');
     }
     if (nombre === 'bm_despertar') {
       const g = buscar(a.p_clave); if (!g) return ok('no_existe');
       if (g.row.estado !== 'abierta') return ok(g.row.estado);
-      g.row.snooze_hasta = new Date().toISOString(); return ok('abierta');
+      g.row.snooze_hasta = new Date().toISOString(); g.row.para_compu_at = null; return ok('abierta');
     }
     if (nombre === 'bm_seguimiento') return ok(clonar(FX.seguimiento));
     if (nombre === 'bm_archivar_pin') {
