@@ -184,7 +184,11 @@
   .lec-in{max-width:640px;margin:0 auto;padding:16px 18px 40px}
   .lec-in h2{margin:6px 0 10px;font:600 24px/1.2 "Noto Serif",Georgia,"Times New Roman",serif}
   .lec-v{border:1.5px solid #1C1B1B;border-radius:10px;background:#fff;color:#1C1B1B;font-size:13px;font-weight:700;padding:7px 12px;margin-bottom:12px}
-  .lec-claude{margin-top:18px}
+  .lec-acc{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:20px}
+  .lec-acc .btn-mail{margin:0}
+  .lec-claude{white-space:nowrap}
+  .lec-hecho{font-size:14px;font-weight:800;color:#1F6F4B}
+  .lec-ok[disabled]{opacity:.6}
   body.con-lector{overflow:hidden}
   .lnk-ses{color:var(--brand);text-decoration:none;font-size:13px;white-space:nowrap}
   .lnk-ses:hover{text-decoration:underline}
@@ -4836,12 +4840,32 @@ function resAbrir(clave){
       '<div class="sw-rev-k">RESULTADO' + (f ? ' · ' + esc(haceCuanto(f.created_at) || '') : '') + '</div><h2>' + esc(dat.titulo || (f && f.titulo) || clave) + '</h2>' +
       fila('Qué hice', it.hice) + fila('Qué verifiqué', it.verifique) + fila('Qué te queda mirar', it.mirar) +
       informeHTML(dat.intro) +
-      (url ? '<a class="btn-mail lec-claude" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Seguir en Claude ↗</a>' : '') + '</div>';
+      '<div class="lec-acc">' +
+      (f && f.estado === 'abierta' && esRev(it) ? '<button type="button" class="btn-mail lec-ok" data-lec="revisado" data-clave="' + esc(clave) + '" data-n="' + esc(it.n) + '">Marcar revisado</button>' : '<span class="lec-hecho">' + (f && f.estado !== 'abierta' ? 'Revisado ✓' : '') + '</span>') +
+      (url ? '<a class="btn-mail alt lec-claude" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Seguir en Claude ↗</a>' : '') + '</div></div>';
     try{ ov.scrollTop = 0; }catch(e){}
   });
   if(!resDatos(clave) && (estado.res[clave] || {}).error) ov.innerHTML = '<div class="lec-in"><button type="button" class="lec-v" data-lec="cerrar">‹ Volver</button><p class="hoy-nd">No se pudo leer el resultado.</p></div>';
 }
+// «Marcar revisado» desde el lector: la misma marca «revisado» y el mismo envío (bm_decidir_pin) que el botón Revisado del mazo
+function resMarcarRevisado(btn){
+  var clave = btn.getAttribute('data-clave'), n = btn.getAttribute('data-n'), hd = estado.hd && estado.hd[clave];
+  function aviso(t){ var sp = document.createElement('span'); sp.className = 'lec-hecho'; sp.textContent = t; btn.replaceWith(sp); }
+  if(!hd || !hd.listo || !hd.items || !hd.items.length){ aviso('No se pudo marcar ahora; hacelo desde Decidir.'); return; }
+  btn.disabled = true; btn.textContent = 'Marcando…';
+  setMarca(clave, n, 'm', 'rv');
+  if(!homeCalc().listas.some(function(r){ return r.clave === clave; })){ aviso('No se pudo marcar ahora; hacelo desde Decidir.'); return; }
+  homeEnviar([clave]);
+  var t0 = Date.now(), iv = setInterval(function(){
+    var env = (estado.homeEnvs || {})[clave];
+    if(env && env.st === 'ok'){ clearInterval(iv); aviso('Revisado ✓'); }
+    else if(env && env.st !== 'enviando'){ clearInterval(iv); aviso(env.st === 'cambio' ? 'Cambió mientras tanto; abrilo de nuevo.' : env.st === 'ya' ? (env.msg || 'Ya estaba revisado.') : 'No se pudo marcar: ' + (env.msg || 'probá de nuevo.')); }
+    else if(Date.now() - t0 > 10000){ clearInterval(iv); aviso('Sigue enviándose; revisá en un rato.'); }
+  }, 300);
+}
 document.addEventListener('click', function(e){
+  var ok = e.target && e.target.closest ? e.target.closest('[data-lec="revisado"]') : null;
+  if(ok){ e.preventDefault(); resMarcarRevisado(ok); return; }
   var c = e.target && e.target.closest ? e.target.closest('[data-lec="cerrar"]') : null; if(!c) return;
   var ov = document.getElementById('lector'); if(ov) ov.remove();
   document.body.classList.remove('con-lector');
