@@ -109,6 +109,17 @@ function escenario(nombre, extra) {
       { origen: 'item', ref: '8', titulo: 'Correr la migración', por_que: 'La base no tiene la tabla.', de: 'Sesión de prueba', fecha: iso(3 * 3600e3), frena: '', link: '', comando: 'supabase db push', estado: 'abierta', comentario: '' }] };
     base.errores = [{ id: 1, tipo: 'tarea', origen_id: 'tarea-1', titulo: 'Reporte semanal', motivo: 'Límite de uso alcanzado', ocurrio_at: iso(13 * 3600e3) },
       { id: 2, tipo: 'sesion', origen_id: 'e2e-vieja', titulo: 'Tanda archivada con respuesta sin aplicar', motivo: 'La sesión ya no está', ocurrio_at: iso(3 * 3600e3) }];
+  } else if (nombre === 'resultados') {   // Hoy + un resultado de tarea (revisión con informe) ya revisado y otro por revisar
+    const h = escenario('hoy');
+    base.filas = h.filas; base.acciones = h.acciones; base.errores = h.errores; base.seguimiento = h.seguimiento; base.hoy = h.hoy;
+    const rev = { n: 1, tipo: 'revision', titulo: 'Investigación LLM Wiki', hice: 'Leí el gist y armé un resumen.', verifique: 'Solo el gist primario.', mirar: 'Revisá las limitaciones.', link: 'https://claude.ai/code/session_e2e' };
+    const mk = (clave, titulo, estado, atras) => {
+      const f = fila(clave, titulo, [rev], { estado, created_at: iso(atras), updated_at: iso(atras), cat: 'trabajo' });
+      f.row.proyecto = 'tareas'; f.row.skill = 'vada-tareas';
+      f.datos.intro = [{ titulo: 'Qué es', texto: 'El LLM Wiki es un gist de Karpathy. Un LLM mantiene una wiki en markdown.', items: [] }, { titulo: 'Fuentes', texto: 'Primaria: https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f', items: [] }];
+      return f;
+    };
+    base.filas = base.filas.concat([mk('bot-tarea-t1-r1', 'Investigación LLM Wiki', 'aplicada', 5 * 3600e3), mk('bot-tarea-t2-r1', 'Mercado gastronómico', 'abierta', 3600e3)]);
   } else if (nombre === 'completo') {   // todo junto: mazos abiertos + sesiones + bloqueos + errores + vuelo
     const s = escenario('simple'), b = escenario('bloqueos'), g = escenario('sesiones');
     base.filas = s.filas.concat(b.filas); base.acciones = b.acciones; base.errores = b.errores; base.seguimiento = g.seguimiento;
