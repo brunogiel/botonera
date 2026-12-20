@@ -497,6 +497,7 @@
     border:1px solid #E0DACE;border-radius:16px;box-shadow:0 1px 2px rgba(28,27,27,.06);
   }
   .hrow:active{background:#FAF7F1}
+  @media (prefers-color-scheme: dark){.home{background:#E8E2D6;border-color:transparent;box-shadow:none}}
   .hic{width:46px;height:46px;flex:none;display:grid;place-items:center;border:0;border-radius:14px}
   .home-go{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:12px;padding:16px 16px 16px 20px;border:0;border-radius:18px;background:#1C1B1B;color:#fff;text-align:left}
   .home-go b{display:block;font-size:18px;font-weight:800}
@@ -4148,7 +4149,8 @@ function homeHTMLBase(){
   var h, nl = H.listas.length, enviando = !!estado.homeEnviando, enCat = false;
   var urg = '';
   try{
-    var XU = estado.hoy || {}, UU = hoyUrgente(XU.d, H, accAbiertos(), new Date()).filter(function(x){ return x.k !== 'vence'; }).slice(0, 3);
+    var XU = estado.hoy || {}, NB = accAbiertos().length, UU = hoyUrgente(XU.d, H, [], new Date()).filter(function(x){ return x.k !== 'vence'; }).slice(0, 3);
+    if(NB) UU.unshift({k: 'bloqueo', txt: pl(NB, 'bloqueo te espera', 'bloqueos te esperan'), sub: 'Ver en Bloqueos ›', cat: null, href: '', go: 'bloqueos'});   // los bloqueos van en una sola línea: tienen su pestaña
     if(UU.length) urg = '<div class="hoy hoy-mini">' + hoyUrgenteHTML(UU) + '</div>';
   }catch(e){}
   if(!H.pend){
@@ -4161,7 +4163,7 @@ function homeHTMLBase(){
     var btnL = nl ? '<button type="button" class="home-env" data-home="enviar"' + (enviando ? ' disabled' : '') + '>' + (enviando ? 'Enviando…' : 'Enviar ' + nl) + '</button>' : '';
     h =(nl ? '<div class="home-hero hcat-env">' + lineaL + '<div class="home-acts">' + btnL + '</div></div>' : '') + homeTandasHTML(H.todasCats[estado.homeCat], 'data-home');
   } else {
-    h = '<button type="button" class="home-go" data-home="todo"><span><b>Decidir ahora</b><span>' + esc(H.pend + (H.pend === 1 ? ' pendiente' : ' pendientes') + (H.hoy ? ' · ' + venceTxt(H.hoy) : '') + ' · lo que vence y lo más viejo primero') + '</span></span><span class="hpl">' + HOME_ICO_PLAY + '</span></button>' +
+    h = (H.cats.length > 1 ? '<button type="button" class="home-go" data-home="todo"><span><b>Decidir ahora</b><span>' + esc(H.pend + (H.pend === 1 ? ' pendiente' : ' pendientes') + (H.hoy ? ' · ' + venceTxt(H.hoy) : '') + ' · lo que vence y lo más viejo primero') + '</span></span><span class="hpl">' + HOME_ICO_PLAY + '</span></button>' : '') +
       '<div class="hrows">' + H.cats.map(function(c){ return catFilaHTML(c, 'data-home="cat"'); }).join('') + '</div>';
   }
   if(!enCat) h = urg + h;
