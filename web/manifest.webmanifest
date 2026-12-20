@@ -1,6 +1,6 @@
 {
-  "name": "VADA · Botonera",
-  "short_name": "VADA decide",
+  "name": "VADA",
+  "short_name": "VADA",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
