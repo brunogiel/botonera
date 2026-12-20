@@ -13,19 +13,19 @@ async function vista(ancho, alto, esc) {
   try {
     await page.goto(A.url()); await page.waitForSelector('.hrow', { timeout: 10000 }); await A.sleep(500);
     const tabs = await page.evaluate(() => [...document.querySelectorAll('#tabs .tab')].map(b => ({ id: b.getAttribute('data-tab'), on: b.classList.contains('on'), dec: b.classList.contains('tab-dec') })));
-    R.reg(`${esc}-tabs`, `${ancho}px: 4 pestañas en orden hoy · sesiones · decisiones · bloqueos, con Decidir abierta`, tabs.map(t => t.id).join(',') === 'hoy,sesiones,decisiones,bloqueos' && tabs[2].dec && tabs[2].on && tabs.filter(t => t.on).length === 1, JSON.stringify(tabs));
+    R.reg(`${esc}-tabs`, `${ancho}px: 3 pestañas en orden hoy · decisiones · bloqueos, con Decidir abierta`, tabs.map(t => t.id).join(',') === 'hoy,decisiones,bloqueos' && tabs[1].dec && tabs[1].on && tabs.filter(t => t.on).length === 1, JSON.stringify(tabs));
     R.reg(`${esc}-barra`, `${ancho}px: el menú de abajo se ve y no hay scroll horizontal`, (await A.barraVisible(page)) && (await A.sinScrollHorizontal(page)));
     const cols = await page.evaluate(() => ({ tres: document.body.classList.contains('tres'), colNt: !!document.querySelector('.col-nt'), home: document.getElementById('home').getBoundingClientRect().width }));
     R.reg(`${esc}-columnas`, `${ancho}px: una vista por vez, sin columnas`, !cols.tres && !cols.colNt && cols.home <= 800, JSON.stringify(cols));
     const vistos = {};
-    for (const t of ['sesiones', 'decisiones', 'bloqueos']) {
+    for (const t of ['decisiones', 'bloqueos']) {
       await page.tap(`[data-tab="${t}"]`); await A.sleep(500);
       const txt = await page.evaluate(() => document.getElementById('home').innerText);
       vistos[t] = txt;
       const ok = !PROHIBIDO.test(txt) && (await A.barraVisible(page)) && (await A.sinScrollHorizontal(page));
       R.reg(`${esc}-${t}`, `${ancho}px: pestaña ${t} sin restos de lo que no va, menú visible, sin scroll horizontal`, ok, ok ? '' : txt.slice(0, 200));
     }
-    const unaPorVez = /Trabajo/.test(vistos.decisiones) && !/Trabajando ahora|Bloqueos ·/i.test(vistos.decisiones) && /Trabajando ahora/i.test(vistos.sesiones) && !/Mazo de|Trabajo\n/.test(vistos.sesiones) && /Bloqueos · /.test(vistos.bloqueos);
+    const unaPorVez = /Trabajo/.test(vistos.decisiones) && !/Trabajando ahora|Bloqueos ·/i.test(vistos.decisiones) && /Trabajando ahora/i.test(vistos.bloqueos) && !/Mazo de/.test(vistos.bloqueos) && /Bloqueos · /.test(vistos.bloqueos);
     R.reg(`${esc}-una-vez`, `${ancho}px: cada pestaña muestra solo lo suyo`, unaPorVez, unaPorVez ? '' : JSON.stringify(vistos).slice(0, 700));
     const body = await page.evaluate(() => document.body.innerText);
     R.reg(`${esc}-chip`, `${ancho}px: sin botón «+ Nueva tarea», sin pestaña Input`, !(await page.locator('#b-nt,[data-pt="nt-abrir"],[data-pt="nt-preset"],[data-tab="leer"]').count()) && !/Nueva tarea/.test(body));

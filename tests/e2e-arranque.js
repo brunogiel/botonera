@@ -20,7 +20,7 @@ async function flujo() {
     await pin(page, '1234');
     await page.waitForSelector('.hrow', { timeout: 10000 });
     R.reg('home', 'Con el PIN bueno entra al home en Decisiones', (await page.evaluate(() => window.__pestanas().tab)) === 'decisiones');
-    for (const t of ['sesiones', 'bloqueos', 'decisiones']) {
+    for (const t of ['bloqueos', 'decisiones']) {
       await page.tap(`[data-tab="${t}"]`); await A.sleep(450);
       R.reg('tab-' + t, `Pestaña ${t} abre`, (await page.evaluate(() => window.__pestanas().tab)) === t);
     }

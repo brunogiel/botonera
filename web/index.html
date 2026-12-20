@@ -497,6 +497,9 @@
     border:1px solid #E0DACE;border-radius:16px;box-shadow:0 1px 2px rgba(28,27,27,.06);
   }
   .hrow:active{background:#FAF7F1}
+  .home-posp{display:block;width:100%;margin-top:12px;padding:12px 14px;border:1px dashed #B9B2A3;border-radius:14px;background:transparent;color:#5b5750;font-size:13px;font-weight:700;text-align:center}
+  .home-posp[disabled]{opacity:.6}
+  .bl-ses{margin-top:22px}
   @media (prefers-color-scheme: dark){.home{background:#E8E2D6;border-color:transparent;box-shadow:none}}
   .hic{width:46px;height:46px;flex:none;display:grid;place-items:center;border:0;border-radius:14px}
   .home-go{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:12px;padding:16px 16px 16px 20px;border:0;border-radius:18px;background:#1C1B1B;color:#fff;text-align:left}
@@ -4168,7 +4171,11 @@ function homeHTMLBase(){
   }
   if(!enCat) h = urg + h;
   // adentro de una categoria se ve solo esa categoria: Snoozeadas y avisos quedan en el home
-  if(!enCat) h += snoozeadasHTML(H);   // Seguimiento vive en Sesiones y Bloqueos, no en Decidir
+  if(!enCat){
+    var viejas = viejasPend(H);
+    if(viejas.length) h += '<button type="button" class="home-posp" data-home="posponer"' + (estado.homePosp ? ' disabled' : '') + '>' + (estado.homePosp ? 'Posponiendo…' : esc('Posponer lo de hace más de ' + POSP_DIAS + ' días · ' + pl(viejas.length, 'mazo', 'mazos'))) + '</button>';
+    h += snoozeadasHTML(H);
+  }   // Seguimiento vive en Sesiones y Bloqueos, no en Decidir
   var envs = estado.homeEnvs || {}, claves = Object.keys(envs);
   if(claves.length){
     h += '<div class="home-res" role="status">' + claves.map(function(c){
@@ -4180,6 +4187,31 @@ function homeHTMLBase(){
   avisosIcono(H.pend);
   if(H.fallan) h += '<div class="home-err" role="status">' + esc('No pude cargar ' + pl(H.fallan, 'botonera', 'botoneras') + '. Se reintenta solo.') + '</div>';
   return h;
+}
+var POSP_DIAS = 3;
+function viejasPend(H){ var lim = Date.now() - POSP_DIAS * 86400000; return H.bots.filter(function(r){ return r.pend > 0 && r.llega && r.llega < lim; }); }
+// pospone (snooze, se deshace desde «Snoozeadas») las botoneras que llevan más de POSP_DIAS días esperando: vuelven solas en POSP_DIAS días
+function homePosponerViejo(){
+  if(estado.homePosp || estado.sw) return;
+  var token = estado.token, cola = viejasPend(homeCalc()); if(!token || !cola.length) return;
+  if(!window.confirm('¿Posponer ' + cola.length + (cola.length === 1 ? ' mazo' : ' mazos') + ' con más de ' + POSP_DIAS + ' días? Salen de Decidir y vuelven solos en ' + POSP_DIAS + ' días; no se marca ninguna respuesta.')) return;
+  estado.homePosp = true; homePintar();
+  var hasta = new Date(Date.now() + POSP_DIAS * 86400000).toISOString(), i = 0, mal = 0;
+  function fin(){
+    estado.homePosp = false; estado.tandasDe = null; homeCargar(); homePintar(); cargarLista();
+    if(mal) alert('No pude posponer ' + mal + (mal === 1 ? ' mazo' : ' mazos') + '.');
+  }
+  function sig(){
+    if(i >= cola.length){ fin(); return; }
+    var clave = cola[i++].clave;
+    sb.rpc('bm_snoozear', {p_token: token, p_clave: clave, p_hasta: hasta}).then(function(r){
+      if(token !== estado.token) return;
+      if(r.error && tokenMalo(r.error)){ sesionVencida(); return; }
+      if(r.error || r.data !== 'abierta') mal++; else { snzFijarLocal(clave, hasta); var f = snzFila(clave); if(f) f.snooze_hasta = hasta; }
+      sig();
+    }, function(){ mal++; sig(); });
+  }
+  sig();
 }
 // la categoria abierta en el home (estado.homeCat) sigue abierta mientras le queden botoneras por decidir
 function homeCatAbierta(H){
@@ -4266,6 +4298,7 @@ function alClickHome(e){
   else if(a === 'volver'){ estado.homeCat = null; homePintar(); }
   else if(a === 'tanda') homeSwipear(null, b.getAttribute('data-clave'));
   else if(a === 'todo') homeSwipear(null);
+  else if(a === 'posponer') homePosponerViejo();
   else homeSwipear(null);
 }
 // manda las botoneras listas (todas sus cards marcadas): una por una, con su propio bm_decidir_pin; una que falle no frena a las otras
@@ -4482,7 +4515,12 @@ function sesionesHTML(){
   return h;
 }
 // Bloqueos: todo lo que solo vos podés destrabar, sin tope: lo que falló («Con error»), obstáculos (Listo / No puedo / Comentar) y trabadas (Archivar)
+// Bloqueos + Sesiones en una sola pestaña: arriba lo que te espera, abajo lo que Vada está haciendo
 function bloqueosHTML(){
+  var base = bloqueosBase(), G = segGrupos(), seg = segHTML(G);
+  return base + (seg ? '<h2 class="h2 bl-h bl-ses">Sesiones</h2>' + seg : '');
+}
+function bloqueosBase(){
   var A = estado.acc, G = segGrupos(), h = '';
   var items = A && A.d ? accOrden(accItems()) : [], trab = G.trabadas, er = erroresHTML();
   if(A && A.err) h += '<div class="hl-err" role="status">No se pudo leer la lista' + (A.d ? ' · se ve la última que llegó' : '. Se reintenta solo') + '</div>';
@@ -5087,7 +5125,6 @@ function hoyHTML(){
 }
 var TABS = [
   {id: 'hoy', nom: 'Hoy', cls: '', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/></svg>'},
-  {id: 'sesiones', nom: 'Sesiones', cls: '', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>'},
   {id: 'decisiones', nom: 'Decidir', cls: 'rj', dec: true, ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg>'},
   {id: 'bloqueos', nom: 'Bloqueos', cls: 'rj', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3h7L21 8.5v7L15.5 21h-7L3 15.5v-7z"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg>'}
 ];
@@ -5144,9 +5181,10 @@ function tabsPintar(){
 function tabInicial(){
   var q = new URLSearchParams(location.search), t = q.get('tab') || window.__tabInicial || '';
   if(q.get('c')) return 'decisiones';
-  return /^(hoy|sesiones|bloqueos|decisiones)$/.test(t) ? t : 'decisiones';
+  return t === 'sesiones' ? 'bloqueos' : /^(hoy|bloqueos|decisiones)$/.test(t) ? t : 'decisiones';
 }
 function tabIr(id){
+  if(id === 'sesiones') id = 'bloqueos';   // Sesiones ya no tiene pestaña: vive debajo de Bloqueos
   if(!estado.token || !/^(hoy|sesiones|bloqueos|decisiones)$/.test(id)) return;
   if(id === 'decisiones') estado.homeCat = null;   // tocar Decidir deja el home de decisiones, tambien estando ya ahi
   if(estado.tab === id){ if(id === 'decisiones'){ estado.homeSig = null; homePintar(); } try{ window.scrollTo(0, 0); }catch(e){} return; }
