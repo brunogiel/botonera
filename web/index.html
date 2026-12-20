@@ -4215,7 +4215,7 @@ function homeHTMLBase(){
   var h, nl = H.listas.length, enviando = !!estado.homeEnviando, enCat = false;
   var urg = '';
   try{
-    var XU = estado.hoy || {}, NB = accAbiertos().length, UU = hoyUrgente(XU.d, H, [], new Date()).filter(function(x){ return x.k !== 'vence' && x.k !== 'borrador'; }).slice(0, 3);   // los borradores listos tienen su bloque más abajo
+    var XU = estado.hoy || {}, NB = accAbiertos().length, UU = hoyUrgente(XU.d, H, [], new Date()).filter(function(x){ return x.k !== 'vence' && x.k !== 'borrador' && x.k !== 'mail'; }).slice(0, 3);   // borradores y mails sin contestar tienen su bloque más abajo: no son urgentes
     if(NB) UU.unshift({k: 'bloqueo', txt: pl(NB, 'bloqueo te espera', 'bloqueos te esperan'), sub: 'Ver en Bloqueos ›', cat: null, href: '', go: 'bloqueos'});   // los bloqueos van en una sola línea: tienen su pestaña
     if(UU.length) urg = '<div class="hoy hoy-mini">' + hoyUrgenteHTML(UU) + '</div>';
   }catch(e){}
@@ -5290,8 +5290,8 @@ function hoyPieHTML(){
     var ag = Array.isArray(m.agenda) ? m.agenda : [];
     h += '<details class="hoy-sec hoy-agenda"><summary>Agenda de hoy · ' + pl(ag.length, 'evento', 'eventos') + '</summary>' +
       hoyLista(ag.map(function(e){ return '<b>' + esc(e.hora) + '</b> ' + esc(e.titulo); }), 'Sin eventos hoy.') +
-      (m.cumples && m.cumples.length ? '<h3 class="hoy-h">Cumpleaños</h3>' + hoyLista(m.cumples.map(esc), '') : '') +
-      (m.mails && m.mails.length ? '<h3 class="hoy-h">Mail de personas sin contestar</h3>' + hoyLista(m.mails.map(esc), '') : '') + '</details>';
+      (m.cumples && m.cumples.length ? '<h3 class="hoy-h">Cumpleaños</h3>' + hoyLista(m.cumples.map(esc), '') : '') + '</details>';
+    if(m.mails && m.mails.length) h += '<details class="hoy-sec hoy-agenda hoy-mails"><summary>Mail sin contestar · ' + m.mails.length + '</summary>' + hoyLista(m.mails.map(esc), '') + '</details>';
   }
   return h ? '<div class="hoy">' + h + '</div>' : '';
 }
