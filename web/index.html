@@ -157,6 +157,25 @@
   .espera-blq .ef{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-top:6px;font-size:12.5px;color:var(--muted)}
   .btn-mail{display:inline-block;margin:2px 6px 2px 0;padding:9px 14px;border-radius:99px;background:#1C1B1B;color:#fff;font-size:13px;font-weight:800;text-decoration:none}
   .btn-mail.alt{background:transparent;color:#1C1B1B;border:1.5px solid #1C1B1B;padding:7.5px 13px}
+  .inf{margin-top:14px;padding-top:12px;border-top:1.5px dashed #cfc8bb}
+  .inf-b{margin-top:10px}
+  .inf-b h3{margin:0 0 3px;font-size:15px;font-weight:800;color:#1C1B1B}
+  .inf-b p{margin:0 0 6px;font-size:14.5px;line-height:1.45;color:#2d2b2a;overflow-wrap:anywhere}
+  .inf a,.lector a.lnk{color:#1C1B1B;text-decoration:underline;overflow-wrap:anywhere}
+  .inf-b ul{margin:2px 0 6px 18px;padding:0;font-size:14.5px}
+  .res-i{display:flex;align-items:flex-start;gap:8px;width:100%;padding:10px 0;border:0;border-top:.5px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+  .hoy-sec.res .hoy-h + .res-i{border-top:0}
+  .res-t{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+  .res-t b{font-size:14.5px;font-weight:700;overflow-wrap:anywhere}
+  .res-r{font-size:13px;line-height:1.35;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .res-w{font-size:12px;color:var(--faint)}
+  .res-f{flex:none;font-size:20px;color:var(--faint);line-height:1.2}
+  .lector{position:fixed;inset:0;z-index:70;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#F5F0E8;color:#1C1B1B;font-family:Manrope,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+  .lec-in{max-width:640px;margin:0 auto;padding:16px 18px 40px}
+  .lec-in h2{margin:6px 0 10px;font:600 24px/1.2 "Noto Serif",Georgia,"Times New Roman",serif}
+  .lec-v{border:1.5px solid #1C1B1B;border-radius:10px;background:#fff;color:#1C1B1B;font-size:13px;font-weight:700;padding:7px 12px;margin-bottom:12px}
+  .lec-claude{margin-top:18px}
+  body.con-lector{overflow:hidden}
   .lnk-ses{color:var(--brand);text-decoration:none;font-size:13px;white-space:nowrap}
   .lnk-ses:hover{text-decoration:underline}
   .lnk-ses.chico{flex:none;font-size:15px;line-height:1;padding:2px 4px;border-radius:var(--r-s)}
@@ -4315,6 +4334,8 @@ function alClickHome(e){
   else if(a === 'tanda') homeSwipear(null, b.getAttribute('data-clave'));
   else if(a === 'todo') homeSwipear(null);
   else if(a === 'posponer') homePosponerViejo();
+  else if(a === 'res-abrir') resAbrir(b.getAttribute('data-clave'));
+  else if(a === 'res-mas'){ estado.resMas = !estado.resMas; homePintar(); }
   else homeSwipear(null);
 }
 // manda las botoneras listas (todas sus cards marcadas): una por una, con su propio bm_decidir_pin; una que falle no frena a las otras
@@ -4688,8 +4709,91 @@ function revCuerpoHTML(e, grande){
     '<a class="sw-rev-lnk" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(url.replace(/^https:\/\//, '').replace(/\/$/, '')) + ' ↗</a>' : '';
   function fila(r, v){ return v ? '<p class="sw-rev-l"><b>' + r + ':</b> ' + esc(v) + '</p>' : ''; }
   return '<div class="sw-rev-k">REVISIÓN' + (cat ? ' · ' + esc(cat) : '') + '</div><h2>' + esc(it.titulo) + '</h2>' +
-    fila('Qué hice', it.hice) + fila('Qué verifiqué', it.verifique) + fila('Qué te queda mirar', it.mirar) + imgH + linkH;
+    fila('Qué hice', it.hice) + fila('Qué verifiqué', it.verifique) + fila('Qué te queda mirar', it.mirar) + imgH + linkH +
+    (grande && b && b.dat ? informeHTML(b.dat.intro) : '');   // en el Detalle va el informe completo que dejó la tarea
 }
+// el informe de un resultado: los bloques {titulo, texto, items} de la intro de la botonera, con las URL como links
+function informeHTML(intro){
+  var bl = (Array.isArray(intro) ? intro : []).filter(function(x){ return x && typeof x === 'object' && (x.texto || (x.items && x.items.length)); });
+  if(!bl.length) return '';
+  return '<div class="inf"><div class="sw-rev-k">INFORME COMPLETO</div>' + bl.map(function(x){
+    return '<section class="inf-b">' + (x.titulo ? '<h3>' + esc(x.titulo) + '</h3>' : '') +
+      (x.texto ? String(x.texto).split(/\n\n+/).map(function(p){ return '<p>' + lnk(p) + '</p>'; }).join('') : '') +
+      (Array.isArray(x.items) && x.items.length ? '<ul>' + x.items.map(function(i){ return '<li>' + lnk(i) + '</li>'; }).join('') + '</ul>' : '') + '</section>';
+  }).join('') + '</div>';
+}
+/* ----- Resultados: lo que dejaron las tareas, para leerlo cuando quieras (Hoy → Resultados) -----
+   Salen de bm_lista (proyecto «tareas», clave bot-tarea-…); el informe se trae con bm_fila al abrirlo y queda en memoria. */
+var RES_VER = 6;
+function resultados(){
+  var por = {};
+  (estado.filas || []).forEach(function(f){
+    if(f.proyecto !== 'tareas' || !/^bot-tarea-/.test(f.clave)) return;
+    var b = baseDe(f.clave), cur = por[b];
+    if(!cur || ms(f.created_at) > ms(cur.created_at)) por[b] = f;
+  });
+  return Object.keys(por).map(function(k){ return por[k]; }).sort(function(a, b){ return ms(b.created_at) - ms(a.created_at); });
+}
+function resDatos(clave){
+  var c = (estado.res || {})[clave]; return c && c.d ? c.d : null;
+}
+function resCargar(clave, alTerminar){
+  var token = estado.token; if(!token) return;
+  estado.res = estado.res || {};
+  var c = estado.res[clave] || (estado.res[clave] = {d: null, enVuelo: false});
+  if(c.d || c.enVuelo){ if(c.d && alTerminar) alTerminar(); return; }
+  c.enVuelo = true;
+  sb.rpc('bm_fila', {p_token: token, p_clave: clave}).then(function(r){
+    c.enVuelo = false;
+    if(token !== estado.token) return;
+    if(r.error && tokenMalo(r.error)){ sesionVencida(); return; }
+    var d = Array.isArray(r.data) ? r.data[0] : r.data, dat = d && d.datos;
+    if(typeof dat === 'string'){ try{ dat = JSON.parse(dat); }catch(e){ dat = null; } }
+    if(r.error || !dat || typeof dat !== 'object'){ c.error = true; return; }
+    c.d = dat;
+    if(alTerminar) alTerminar(); else homePintar();
+  }, function(){ c.enVuelo = false; c.error = true; });
+}
+// una línea para la lista: la primera frase del primer bloque del informe
+function resResumen(dat){
+  var b = dat && Array.isArray(dat.intro) ? dat.intro.filter(function(x){ return x && x.texto; })[0] : null;
+  if(!b) return '';
+  var t = String(b.texto).replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim(), m = /^.{40,220}?[.!?](\s|$)/.exec(t);
+  return m ? m[0].trim() : t.slice(0, 200);
+}
+function resHoyHTML(){
+  var L = resultados(); if(!L.length) return '';
+  var ver = estado.resMas ? L.slice(0, 30) : L.slice(0, RES_VER);
+  ver.forEach(function(f){ resCargar(f.clave); });
+  return '<section class="hoy-sec res"><h3 class="hoy-h">Resultados · ' + L.length + '</h3>' + ver.map(function(f){
+    var d = resDatos(f.clave), resu = d ? resResumen(d) : '', pend = f.estado === 'abierta';
+    return '<button type="button" class="res-i" data-home="res-abrir" data-clave="' + esc(f.clave) + '"><span class="res-t"><b>' + esc(f.titulo || f.clave) + '</b>' +
+      (resu ? '<span class="res-r">' + esc(resu) + '</span>' : '') + '<span class="res-w">' + esc(haceCuanto(f.created_at) || '') + (pend ? ' · sin revisar' : '') + '</span></span><span class="res-f">›</span></button>';
+  }).join('') + (L.length > RES_VER ? '<button type="button" class="hoy-mas" data-home="res-mas">' + (estado.resMas ? 'Ver menos' : 'Ver todos (' + L.length + ') ›') + '</button>' : '') + '</section>';
+}
+function resAbrir(clave){
+  var f = (estado.filas || []).filter(function(x){ return x.clave === clave; })[0];
+  var ov = document.getElementById('lector');
+  if(!ov){ ov = document.createElement('div'); ov.id = 'lector'; ov.className = 'lector'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); document.body.appendChild(ov); }
+  ov.innerHTML = '<div class="lec-in"><button type="button" class="lec-v" data-lec="cerrar">‹ Volver</button><p class="hoy-nd">Cargando…</p></div>';
+  document.body.classList.add('con-lector');
+  resCargar(clave, function(){
+    var dat = resDatos(clave) || {}, it = (Array.isArray(dat.items) ? dat.items : [])[0] || {}, url = revLink(it.link);
+    function fila(r, v){ return v ? '<p class="sw-rev-l"><b>' + r + ':</b> ' + esc(v) + '</p>' : ''; }
+    ov.innerHTML = '<div class="lec-in"><button type="button" class="lec-v" data-lec="cerrar">‹ Volver</button>' +
+      '<div class="sw-rev-k">RESULTADO' + (f ? ' · ' + esc(haceCuanto(f.created_at) || '') : '') + '</div><h2>' + esc(dat.titulo || (f && f.titulo) || clave) + '</h2>' +
+      fila('Qué hice', it.hice) + fila('Qué verifiqué', it.verifique) + fila('Qué te queda mirar', it.mirar) +
+      informeHTML(dat.intro) +
+      (url ? '<a class="btn-mail lec-claude" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Seguir en Claude ↗</a>' : '') + '</div>';
+    try{ ov.scrollTop = 0; }catch(e){}
+  });
+  if(!resDatos(clave) && (estado.res[clave] || {}).error) ov.innerHTML = '<div class="lec-in"><button type="button" class="lec-v" data-lec="cerrar">‹ Volver</button><p class="hoy-nd">No se pudo leer el resultado.</p></div>';
+}
+document.addEventListener('click', function(e){
+  var c = e.target && e.target.closest ? e.target.closest('[data-lec="cerrar"]') : null; if(!c) return;
+  var ov = document.getElementById('lector'); if(ov) ov.remove();
+  document.body.classList.remove('con-lector');
+});
 function revBarraHTML(){
   return '<div class="sw-acc rev"><button type="button" class="sw-act rv" data-a="rev-ok"><span>Revisado</span></button>' +
     '<button type="button" class="sw-act cm" data-a="rev-com"><span>Comentar</span></button></div><p class="sw-rev-ley">Comentar sirve para pedir un cambio.</p>';
@@ -5133,6 +5237,7 @@ function hoyHTML(){
     });
   }
   h += '<button type="button" class="hoy-mas" data-home="hoy-ir-sesiones">Ver sesiones ›</button></section>';
+  h += resHoyHTML();
   // salud de Vada
   if(d && d.salud){
     var av = Array.isArray(d.salud.avisos) ? d.salud.avisos : [];
