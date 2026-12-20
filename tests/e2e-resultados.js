@@ -38,6 +38,17 @@ const R = A.nuevoReporte('e2e-resultados');
       const fuente = await page.locator('#lector a.lnk').first().getAttribute('href');
       R.reg('fuente', 'Las URL de las fuentes son links', /gist\.github\.com/.test(fuente || ''), fuente);
       await page.locator('#lector .lec-v').tap(); await A.sleep(200);
+      // marcar revisado desde el lector (el resultado de «Mercado gastronómico» está abierto)
+      await page.locator('.res-i').first().tap(); await page.waitForSelector('#lector .lec-ok', { timeout: 6000 });
+      await page.locator('#lector .lec-ok').tap(); await page.waitForSelector('#lector .lec-hecho', { timeout: 8000 });
+      const hecho = await page.evaluate(() => document.querySelector('#lector .lec-hecho').innerText);
+      const envios = await page.evaluate(() => window.__envios.map(e => ({ clave: e.p_clave, r: e.p_respuesta })));
+      R.reg('marcar', 'Marcar revisado manda bm_decidir_pin con «revisado» y el lector queda en «Revisado ✓»', /Revisado/.test(hecho) && envios.length === 1 && envios[0].clave === 'bot-tarea-t2-r1' && /revisado/.test(envios[0].r), JSON.stringify({ hecho, envios }));
+      await page.locator('#lector .lec-v').tap(); await A.sleep(600);
+      const tras = await page.evaluate(() => document.querySelector('.hoy-sec.res') ? document.querySelector('.hoy-sec.res').innerText : '');
+      R.reg('lista-actualiza', 'Después de revisarlo ya no figura «sin revisar»', !/sin revisar/.test(tras), tras);
+      await page.locator('.res-i').first().tap(); await page.waitForSelector('#lector .inf', { timeout: 6000 }); await A.sleep(200);
+      await page.locator('#lector .lec-v').tap(); await A.sleep(200);
       R.reg('cerrar', 'Volver cierra el lector', (await page.locator('#lector').count()) === 0);
       R.reg('errores', 'Sin errores de página ni de consola', page.errores.length === 0 && page.consola.length === 0, page.errores.concat(page.consola).join(' | '));
     } finally { await ctx.close(); }
