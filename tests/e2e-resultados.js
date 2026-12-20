@@ -7,13 +7,12 @@ const R = A.nuevoReporte('e2e-resultados');
   let ok = false;
   try {
     await A.levantar();
-    const { ctx, page } = await A.ctxNuevo(A.escenario('resultados'), { tab: 'hoy' });
+    const { ctx, page } = await A.ctxNuevo(A.escenario('resultados'), { tab: 'tareas' });
     try {
-      await page.goto(A.url()); await page.waitForSelector('.hoy-sec.res', { timeout: 10000 }); await A.sleep(700);
-      const lista = await page.evaluate(() => document.querySelector('.hoy-sec.res').innerText);
-      R.reg('lista', 'Hoy lista los 2 resultados, el más nuevo primero, con su resumen de una línea y «sin revisar»', /Resultados · 2/i.test(lista) && /Mercado gastronómico/.test(lista) && /Investigación LLM Wiki/.test(lista) && /El LLM Wiki es un gist de Karpathy/.test(lista) && /sin revisar/.test(lista) && lista.indexOf('Mercado') < lista.indexOf('Investigación'), lista);
+      await page.goto(A.url() + '?tab=tareas'); await page.waitForSelector('#res-q', { timeout: 10000 }); await A.sleep(900);
+      const lista = await page.evaluate(() => document.getElementById('home').innerText);
+      R.reg('lista', 'Tareas lista los 2 resultados, el más nuevo primero, con su resumen de una línea y «sin revisar»', /Resultados · 2/i.test(lista) && /Mercado gastronómico/.test(lista) && /Investigación LLM Wiki/.test(lista) && /El LLM Wiki es un gist de Karpathy/.test(lista) && /sin revisar/.test(lista) && lista.indexOf('Mercado') < lista.indexOf('Investigación'), lista);
       // la pestaña Resultados: todo, buscador y filtro
-      await page.evaluate(() => window.__pestanas.ir('resultados')); await page.waitForSelector('#res-q', { timeout: 6000 }); await A.sleep(500);
       let tx = await page.evaluate(() => document.getElementById('home').innerText);
       R.reg('pestana', 'La pestaña lista los 2 resultados agrupados por día', /Resultados · 2/i.test(tx) && /Mercado gastronómico/.test(tx) && /Investigación LLM Wiki/.test(tx) && /hoy/i.test(tx), tx);
       await page.fill('#res-q', 'gist'); await A.sleep(200);
@@ -29,7 +28,7 @@ const R = A.nuevoReporte('e2e-resultados');
       await page.locator('.res-i').first().tap(); await page.waitForSelector('#lector .inf', { timeout: 6000 });
       R.reg('abre-desde-pestana', 'Tocar uno abre el lector', (await page.locator('#lector').count()) === 1);
       await page.locator('#lector .lec-v').tap(); await A.sleep(200);
-      await page.evaluate(() => window.__pestanas.ir('hoy')); await A.sleep(500);
+      await page.locator('.res-c[data-f="todos"]').tap(); await A.sleep(300);
       await page.locator('.res-i').nth(1).tap(); await page.waitForSelector('#lector .inf', { timeout: 6000 });
       const lec = await page.evaluate(() => document.getElementById('lector').innerText);
       R.reg('lector', 'El lector muestra el informe completo y las 3 líneas', /INFORME COMPLETO/.test(lec) && /Qué es/.test(lec) && /Fuentes/.test(lec) && /Qué hice/.test(lec) && /Qué te queda mirar/.test(lec), lec);
@@ -45,7 +44,7 @@ const R = A.nuevoReporte('e2e-resultados');
       const envios = await page.evaluate(() => window.__envios.map(e => ({ clave: e.p_clave, r: e.p_respuesta })));
       R.reg('marcar', 'Marcar revisado manda bm_decidir_pin con «revisado» y el lector queda en «Revisado ✓»', /Revisado/.test(hecho) && envios.length === 1 && envios[0].clave === 'bot-tarea-t2-r1' && /revisado/.test(envios[0].r), JSON.stringify({ hecho, envios }));
       await page.locator('#lector .lec-v').tap(); await A.sleep(600);
-      const tras = await page.evaluate(() => document.querySelector('.hoy-sec.res') ? document.querySelector('.hoy-sec.res').innerText : '');
+      const tras = await page.evaluate(() => document.getElementById('res-lista').innerText);
       R.reg('lista-actualiza', 'Después de revisarlo ya no figura «sin revisar»', !/sin revisar/.test(tras), tras);
       await page.locator('.res-i').first().tap(); await page.waitForSelector('#lector .inf', { timeout: 6000 }); await A.sleep(200);
       await page.locator('#lector .lec-v').tap(); await A.sleep(200);
