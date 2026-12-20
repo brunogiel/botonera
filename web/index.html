@@ -170,6 +170,20 @@
   .res-r{font-size:13px;line-height:1.35;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .res-w{font-size:12px;color:var(--faint)}
   .res-pend{font-style:normal;font-weight:800;color:#A3341F}
+  .hoy-cab1{font-size:14px;color:#55514b;margin:0 2px 10px}
+  .hoy-cab1 b{color:var(--ink);font-weight:800}
+  .hoy-agenda summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--ink)}
+  .tar-i{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-top:.5px solid #E5E0D6;color:#1C1B1B}
+  .tar-i .hoy-lnk{flex:none;margin:2px 0 0;font-size:13px}
+  .res-g.tar-espera{color:#8a3b2a}
+  .vs{margin-top:18px}
+  .vs-f{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:.5px solid #E5E0D6;font-size:14px;color:#1C1B1B}
+  .vs-n{font-weight:800}
+  .vs-v{text-align:right;min-width:0;overflow-wrap:anywhere}
+  .vs-v.ok{color:#1F6F4B}
+  .vs-v.mal{color:#8a3b2a;font-weight:700}
+  .vs-v.nd{color:#6B6862}
+  .vs-av{margin:0 0 6px 18px;padding:0;font-size:13px;color:#8a3b2a}
   .resp{color:#1C1B1B}
   .res-q{display:block;width:100%;margin:10px 0;padding:12px 14px;border:1px solid #cfc8bb;border-radius:12px;background:#fff;font-size:16px;color:#1C1B1B}
   .res-fil{display:flex;gap:8px;margin-bottom:6px}
@@ -4186,9 +4200,9 @@ function errorVisto(id){
   }, function(err){ console.warn('visto', err); erroresCargar(); });
 }
 function homeHTML(){
-  if(estado.tab === 'hoy' || estado.tab === 'resultados' || estado.tab === 'sesiones' || estado.tab === 'bloqueos'){
+  if(estado.tab === 'resultados' || estado.tab === 'bloqueos'){
     if(estado.homeVisto) avisosIcono(homeCalc().pend);
-    return estado.tab === 'hoy' ? hoyHTML() : estado.tab === 'resultados' ? resultadosHTML() : estado.tab === 'bloqueos' ? bloqueosHTML() : sesionesHTML();
+    return estado.tab === 'resultados' ? resultadosHTML() : bloqueosHTML();
   }
   return homeHTMLBase();
 }
@@ -4201,7 +4215,7 @@ function homeHTMLBase(){
   var h, nl = H.listas.length, enviando = !!estado.homeEnviando, enCat = false;
   var urg = '';
   try{
-    var XU = estado.hoy || {}, NB = accAbiertos().length, UU = hoyUrgente(XU.d, H, [], new Date()).filter(function(x){ return x.k !== 'vence'; }).slice(0, 3);
+    var XU = estado.hoy || {}, NB = accAbiertos().length, UU = hoyUrgente(XU.d, H, [], new Date()).filter(function(x){ return x.k !== 'vence' && x.k !== 'borrador'; }).slice(0, 3);   // los borradores listos tienen su bloque más abajo
     if(NB) UU.unshift({k: 'bloqueo', txt: pl(NB, 'bloqueo te espera', 'bloqueos te esperan'), sub: 'Ver en Bloqueos ›', cat: null, href: '', go: 'bloqueos'});   // los bloqueos van en una sola línea: tienen su pestaña
     if(UU.length) urg = '<div class="hoy hoy-mini">' + hoyUrgenteHTML(UU) + '</div>';
   }catch(e){}
@@ -4218,7 +4232,7 @@ function homeHTMLBase(){
     h = (H.cats.length > 1 ? '<button type="button" class="home-go" data-home="todo"><span><b>Decidir ahora</b><span>' + esc(H.pend + (H.pend === 1 ? ' pendiente' : ' pendientes') + (H.hoy ? ' · ' + venceTxt(H.hoy) : '') + ' · lo que vence y lo más viejo primero') + '</span></span><span class="hpl">' + HOME_ICO_PLAY + '</span></button>' : '') +
       '<div class="hrows">' + H.cats.map(function(c){ return catFilaHTML(c, 'data-home="cat"'); }).join('') + '</div>';
   }
-  if(!enCat) h = urg + h;
+  if(!enCat) h = hoyCabeceraHTML() + urg + h;
   // adentro de una categoria se ve solo esa categoria: Snoozeadas y avisos quedan en el home
   if(!enCat){
     var viejas = viejasPend(H);
@@ -4232,7 +4246,7 @@ function homeHTMLBase(){
       return '<div class="' + (e.st === 'ok' ? 'ok' : e.st === 'enviando' ? '' : 'mal') + '">' + esc(e.titulo + ' · ' + t) + '</div>';
     }).join('') + '</div>';
   }
-  if(!enCat) h += avisosHTML();
+  if(!enCat) h += hoyPieHTML() + avisosHTML();
   avisosIcono(H.pend);
   if(H.fallan) h += '<div class="home-err" role="status">' + esc('No pude cargar ' + pl(H.fallan, 'botonera', 'botoneras') + '. Se reintenta solo.') + '</div>';
   return h;
@@ -4539,10 +4553,10 @@ function segSeccion(k, nom, lista){
   return '<div class="grp gs">' + esc(nom + ' · ' + lista.length) + '</div><div class="hseg reg fino" data-sec="' + k + '">' + ver.map(segFilaHTML).join('') +
     (lista.length > ver.length ? '<button type="button" class="hseg-mas" data-home="seg-mas" data-g="' + k + '">' + esc('Ver ' + (lista.length - ver.length) + ' más') + '</button>' : '') + '</div>';
 }
-function segHTML(G){
+function segHTML(G, sinHechas){
   var S = segEstado(), h = '';
   var trabajando = G.encurso.concat(G.vuelo.map(function(v, i){ return {vuelo: v, clave: 'vuelo-' + (v.session_id || i), titulo: v.titulo || v.session_id || 'Conversación', sid: v.session_id || ''}; }));
-  h += segSeccion('trabajando', 'Trabajando ahora', trabajando) + segSeccion('hechas', 'Hechas hoy', G.hechas);
+  h += segSeccion('trabajando', 'Trabajando ahora', trabajando) + (sinHechas ? '' : segSeccion('hechas', 'Hechas hoy', G.hechas));
   if(G.archivadas.length){
     G.archivadas.forEach(function(x){ x.enArchivo = true; });
     h += '<button type="button" class="arch-l" data-home="seg-archivo" aria-expanded="' + !!S.arch + '">' + (S.arch ? 'Ocultar archivo' : esc('Archivo · ' + G.archivadas.length + ' ›')) + '</button>';
@@ -4568,9 +4582,9 @@ function sesionesHTML(){
 // Bloqueos: todo lo que solo vos podés destrabar, sin tope: lo que falló («Con error»), obstáculos (Listo / No puedo / Comentar) y trabadas (Archivar)
 // Bloqueos + Sesiones en una sola pestaña: arriba lo que te espera, abajo lo que Vada está haciendo
 function bloqueosHTML(){
-  var base = bloqueosBase(), G = segGrupos(), seg = segHTML(G);
-  var activa = G.encurso.length + G.vuelo.length + G.hechas.length > 0;   // con solo el archivo no hace falta el título
-  return base + (seg ? (activa ? '<h2 class="h2 bl-h bl-ses">Sesiones</h2>' : '<div class="bl-ses"></div>') + seg : '');
+  var base = bloqueosBase(), G = segGrupos(), seg = segHTML(G, true);   // lo hecho hoy no va acá: las tareas terminadas están en Tareas
+  var activa = G.encurso.length + G.vuelo.length > 0;   // con solo el archivo no hace falta el título
+  return base + (seg ? (activa ? '<h2 class="h2 bl-h bl-ses">Sesiones</h2>' : '<div class="bl-ses"></div>') + seg : '') + saludHTML();
 }
 function bloqueosBase(){
   var A = estado.acc, G = segGrupos(), h = '';
@@ -4775,16 +4789,6 @@ function resResumen(dat){
   var t = String(b.texto).replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim(), m = /^.{40,220}?[.!?](\s|$)/.exec(t);
   return m ? m[0].trim() : t.slice(0, 200);
 }
-function resHoyHTML(){
-  var L = resultados(); if(!L.length) return '';
-  var ver = L.slice(0, RES_VER);
-  ver.forEach(function(f){ resCargar(f.clave); });
-  return '<section class="hoy-sec res"><h3 class="hoy-h">Resultados · ' + L.length + '</h3>' + ver.map(function(f){
-    var d = resDatos(f.clave), resu = d ? resResumen(d) : '', pend = f.estado === 'abierta';
-    return '<button type="button" class="res-i" data-home="res-abrir" data-clave="' + esc(f.clave) + '"><span class="res-t"><b>' + esc(f.titulo || f.clave) + '</b>' +
-      (resu ? '<span class="res-r">' + esc(resu) + '</span>' : '') + '<span class="res-w">' + esc(haceCuanto(f.created_at) || '') + (pend ? ' · sin revisar' : '') + '</span></span><span class="res-f">›</span></button>';
-  }).join('') + (L.length > RES_VER ? '<button type="button" class="hoy-mas" data-home="hoy-ir-resultados">Ver todos (' + L.length + ') ›</button>' : '') + '</section>';
-}
 // la pestaña Resultados: todo lo que dejaron las tareas, para sentarse a revisarlo. Busca por título y por lo que dice el resumen; filtra por sin revisar
 function resFechaGrupo(f){
   var d = new Date(ms(f.created_at)), h = new Date(), ayer = new Date(h.getTime() - 86400000);
@@ -4816,7 +4820,7 @@ function resFilasHTML(){
 function resultadosHTML(){
   if(!estado.listaCargada) return '<div class="home-carga">Cargando…</div>';
   var L = resultados(), pend = L.filter(function(f){ return f.estado === 'abierta'; }).length;
-  return '<div class="resp"><h2 class="h2 bl-h">Resultados · ' + L.length + '</h2><p class="bl-sub">Lo que dejaron las tareas, para revisar cuando puedas.</p>' +
+  return '<div class="resp"><h2 class="h2 bl-h">Tareas</h2>' + tareasGruposHTML() + '<h3 class="res-g">Resultados · ' + L.length + '</h3>' +
     '<input type="search" class="res-q" id="res-q" placeholder="Buscar en los resultados" value="' + esc(estado.resQ || '') + '" autocomplete="off" aria-label="Buscar en los resultados">' +
     '<div class="res-fil"><button type="button" class="res-c' + (estado.resF !== 'pend' ? ' on' : '') + '" data-home="res-f" data-f="todos">Todos · ' + L.length + '</button>' +
     '<button type="button" class="res-c' + (estado.resF === 'pend' ? ' on' : '') + '" data-home="res-f" data-f="pend">Sin revisar · ' + pend + '</button></div>' +
@@ -5243,7 +5247,7 @@ function hoyUrgente(d, H, bloqueos, ahora){
   var u = [], iso = ahora.getFullYear() + '-' + ('0' + (ahora.getMonth() + 1)).slice(-2) + '-' + ('0' + ahora.getDate()).slice(-2);
   var m = d && d.manana && d.manana.dia === iso ? d.manana : null;
   (d && Array.isArray(d.tareas) ? d.tareas : []).forEach(function(t){
-    if(t && t.estado === 'espera') u.push({k: 'tarea', txt: String(t.titulo || 'Tarea'), sub: t.pregunta ? String(t.pregunta) : 'Necesita tu respuesta', cat: t.cat, href: hoyHttps(t.link), go: 'sesiones'});
+    if(t && t.estado === 'espera') u.push({k: 'tarea', txt: String(t.titulo || 'Tarea'), sub: t.pregunta ? String(t.pregunta) : 'Necesita tu respuesta', cat: t.cat, href: hoyHttps(t.link), go: 'resultados'});
   });
   (m && Array.isArray(m.agenda) ? m.agenda : []).forEach(function(e){
     var hm = e && /^(\d{1,2}):(\d{2})$/.exec(String(e.hora || '')); if(!hm) return;   // «Todo el día» no es un evento que empieza
@@ -5267,65 +5271,70 @@ function hoyUrgenteHTML(u){
   }).join('') : '<p class="hoy-nd">Nada urgente</p>';
   return '<section class="hoy-sec hoy-urg"><h3 class="hoy-h">Lo urgente</h3>' + cuerpo + '</section>';
 }
-function hoyHTML(){
-  var X = estado.hoy || {}, d = X.d, h = '';
-  var viejo = !X.upd || Date.now() - ms(X.upd) > HOY_VIEJO;
-  // cuándo se actualizó: si el documento está viejo (o no hay) se dice, y no se muestra como actual
-  if(d && X.upd) h += '<div class="hoy-act' + (viejo ? ' viejo' : '') + '">' + (viejo ? 'Vada no actualiza hace ' + esc(segDur(ms(X.upd))) + ' · puede estar caída' : 'actualizado ' + esc(segVueloCuando(X.upd))) + '</div>';
-  var m = d && d.manana;
-  // decisiones y bloqueos: los conteos salen de lo que la web ya leyó, no del documento
-  var H = estado.listaCargada ? homeCalc() : null, A = estado.acc && estado.acc.d ? accAbiertos().length : null;
-  if(H && H.cargando) H = null;   // todavía leyendo los mazos: «–» en vez de un número a medias
-  if(H) estado.homeVisto = true;
-  h += '<section class="hoy-sec hoy-cab"><div class="home-k">Hoy</div><h2 class="hoy-t">' + esc(hoyFecha(d && d.dia)) + '</h2>';
-  if(m && m.clima) h += '<p class="hoy-clima">' + esc(m.clima.resumen) + (m.clima.lluvia >= 50 ? ' · llevá paraguas' : '') + '</p>';
-  else h += '<p class="hoy-nd">' + (d ? 'sin clima' : (X.err ? 'sin datos de Vada' : estado.hoy && X.t ? 'sin datos todavía' : 'Cargando…')) + '</p>';
-  if(m){
-    h += '<h3 class="hoy-h">Agenda</h3>' + hoyLista(m.agenda && m.agenda.map(function(e){ return '<b>' + esc(e.hora) + '</b> ' + esc(e.titulo); }), 'Sin eventos hoy.');
-    if(m.cumples && m.cumples.length) h += '<h3 class="hoy-h">Cumpleaños</h3>' + hoyLista(m.cumples.map(esc), '');
-  } else if(d) h += '<p class="hoy-nd">La mañana de hoy todavía no está.</p>';
-  h += '</section>';
-  h += hoyUrgenteHTML(hoyUrgente(d, H, accAbiertos(), new Date()));
+// ----- Hoy (centro): la fecha y el clima en una línea, lo urgente, Decidir, los borradores y la agenda plegada -----
+function hoyViejo(){ var X = estado.hoy || {}; return !X.upd || Date.now() - ms(X.upd) > HOY_VIEJO; }
+function hoyCabeceraHTML(){
+  var X = estado.hoy || {}, d = X.d, m = d && d.manana, h = '';
+  h += '<div class="hoy-cab1"><b>' + esc(hoyFecha(d && d.dia)) + '</b>' + (m && m.clima ? ' · ' + esc(m.clima.resumen) + (m.clima.lluvia >= 50 ? ' · llevá paraguas' : '') : '') + '</div>';
+  if(d && X.upd && hoyViejo()) h += '<div class="hoy-act viejo">Vada no actualiza hace ' + esc(segDur(ms(X.upd))) + ' · puede estar caída</div>';
+  return '<div class="hoy">' + h + '</div>';
+}
+function hoyPieHTML(){
+  var X = estado.hoy || {}, d = X.d, m = d && d.manana, h = '';
   var B = d && Array.isArray(d.borradores) ? d.borradores.filter(function(b){ return b && typeof b.asunto === 'string'; }) : [];
   if(B.length) h += '<section class="hoy-sec"><h3 class="hoy-h">Borradores listos · ' + B.length + '</h3><ul class="hoy-ul hoy-bor">' + B.slice(0, 10).map(function(b){
     var l = typeof b.link === 'string' && /^https:\/\//.test(b.link) ? ' <a class="hoy-lnk" href="' + esc(b.link) + '" target="_blank" rel="noopener">abrir</a>' : '';
     return '<li>' + hoyPunto(b.cat) + esc(b.asunto) + (b.para ? ' <span class="hoy-nd">para ' + esc(b.para) + '</span>' : '') + l + '</li>';
   }).join('') + '</ul></section>';
   if(m){
-    h += '<section class="hoy-sec"><h3 class="hoy-h">Mail de personas sin contestar</h3>' + hoyLista(m.mails && m.mails.map(esc), 'Ninguno.') + '</section>';
+    var ag = Array.isArray(m.agenda) ? m.agenda : [];
+    h += '<details class="hoy-sec hoy-agenda"><summary>Agenda de hoy · ' + pl(ag.length, 'evento', 'eventos') + '</summary>' +
+      hoyLista(ag.map(function(e){ return '<b>' + esc(e.hora) + '</b> ' + esc(e.titulo); }), 'Sin eventos hoy.') +
+      (m.cumples && m.cumples.length ? '<h3 class="hoy-h">Cumpleaños</h3>' + hoyLista(m.cumples.map(esc), '') : '') +
+      (m.mails && m.mails.length ? '<h3 class="hoy-h">Mail de personas sin contestar</h3>' + hoyLista(m.mails.map(esc), '') : '') + '</details>';
   }
-  h += '<section class="hoy-sec"><h3 class="hoy-h">Para hoy</h3><div class="hoy-fila">' +
-    '<button type="button" class="hoy-btn" data-home="hoy-ir-decisiones"><b>' + (H ? H.pend : '–') + '</b><span>por decidir' + (H && H.hoy ? ' · ' + pl(H.hoy, 'vence hoy', 'vencen hoy') : '') + '</span></button>' +
-    '<button type="button" class="hoy-btn" data-home="hoy-ir-bloqueos"><b>' + (A === null ? '–' : A) + '</b><span>' + (A === 1 ? 'te espera' : 'te esperan') + ' en Bloqueos</span></button></div></section>';
-  // tareas: las que corren o esperan primero
-  h += '<section class="hoy-sec"><h3 class="hoy-h">Tareas</h3>';
-  if(!d) h += '<p class="hoy-nd">sin datos</p>';
-  else {
-    var T = Array.isArray(d.tareas) ? d.tareas : [], ROT = {espera: 'Necesita tu respuesta', 'en curso': 'Corriendo', lista: 'Terminadas', fallo: 'Fallaron'};
-    if(!T.length) h += '<p class="hoy-nd">No hay tareas.</p>';
-    ['espera', 'en curso', 'lista', 'fallo'].forEach(function(est){
-      var g = T.filter(function(t){ return t.estado === est; });
-      if(!g.length) return;
-      h += '<div class="hoy-g"><div class="hoy-gt ' + est.replace(' ', '-') + '">' + ROT[est] + ' · ' + g.length + '</div>' + g.map(function(t){
-        var lnk = typeof t.link === 'string' && /^https:\/\//.test(t.link) ? ' <a class="hoy-lnk" href="' + esc(t.link) + '" target="_blank" rel="noopener">abrir</a>' : '';
-        return '<div class="hoy-tarea"><b>' + esc(t.titulo) + '</b>' + lnk + (t.pregunta ? '<div class="hoy-preg">' + esc(t.pregunta) + '</div>' : '') + '</div>';
-      }).join('') + '</div>';
-    });
-  }
-  h += '<button type="button" class="hoy-mas" data-home="hoy-ir-sesiones">Ver sesiones ›</button></section>';
-  h += resHoyHTML();
-  // salud de Vada
-  if(d && d.salud){
-    var av = Array.isArray(d.salud.avisos) ? d.salud.avisos : [];
-    h += '<section class="hoy-sec"><h3 class="hoy-h">Vada</h3>' + (d.salud.ok && !viejo ? '<p class="hoy-ok">Todo en orden.</p>' : av.length ? hoyLista(av.map(esc), '') : '<p class="hoy-nd">Sin novedades del tick.</p>') + '</section>';
-  }
-  return '<div class="hoy">' + h + '</div>';
+  return h ? '<div class="hoy">' + h + '</div>' : '';
+}
+// ----- Tareas (izquierda): lo que necesita tu respuesta, lo que corre y los resultados -----
+function tareasDoc(){ var d = (estado.hoy || {}).d; return d && Array.isArray(d.tareas) ? d.tareas : []; }
+function tareasN(){
+  var e = tareasDoc().filter(function(t){ return t && t.estado === 'espera'; }).length;
+  var p = resultados().filter(function(f){ return f.estado === 'abierta'; }).length;
+  return e + p;
+}
+function tareasGruposHTML(){
+  var T = tareasDoc(), ROT = {espera: 'Necesitan tu respuesta', 'en curso': 'En curso', fallo: 'Fallaron'}, h = '';
+  ['espera', 'en curso', 'fallo'].forEach(function(est){
+    var g = T.filter(function(t){ return t && t.estado === est; });
+    if(!g.length) return;
+    h += '<div class="res-g tar-' + est.replace(' ', '-') + '">' + ROT[est] + ' · ' + g.length + '</div>' + g.map(function(t){
+      var l = typeof t.link === 'string' && /^https:\/\//.test(t.link) ? '<a class="hoy-lnk" href="' + esc(t.link) + '" target="_blank" rel="noopener noreferrer">abrir ↗</a>' : '';
+      return '<div class="tar-i"><span class="res-t"><b>' + esc(t.titulo) + '</b>' + (t.pregunta ? '<span class="res-r">' + esc(t.pregunta) + '</span>' : '') + '</span>' + l + '</div>';
+    }).join('');
+  });
+  return h;
+}
+// ----- Vada (derecha): bloqueos, sesiones trabajando y la salud de Vada y del cerebro -----
+function saludHTML(){
+  var X = estado.hoy || {}, d = X.d, S = d && d.salud, h = '<section class="vs"><h3 class="res-g">Salud</h3>';
+  function fila(nom, ok, txt, extra){ return '<div class="vs-f"><span class="vs-n">' + esc(nom) + '</span><span class="vs-v ' + (ok === true ? 'ok' : ok === false ? 'mal' : 'nd') + '">' + esc(txt) + '</span></div>' + (extra || ''); }
+  if(!S){ return h + fila('Vada', null, d ? 'sin datos del tick' : (X.err ? 'sin datos de Vada' : estado.hoy && X.t ? 'sin datos todavía' : 'cargando…')) + '</section>'; }
+  var av = Array.isArray(S.avisos) ? S.avisos : [], viejo = hoyViejo();
+  h += fila('Vada', S.ok && !viejo, viejo ? 'no actualiza hace ' + (X.upd ? segDur(ms(X.upd)) : '—') : S.ok ? 'todo en orden' : (av[0] || 'hay un problema')) +
+    (!S.ok && av.length > 1 ? '<ul class="vs-av">' + av.slice(1).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '');
+  var C = S.cerebro && typeof S.cerebro === 'object' ? S.cerebro : null;
+  if(C){
+    var cav = Array.isArray(C.avisos) ? C.avisos : [], sync = C.sync_at ? ms(C.sync_at) : 0;
+    var txt = (C.paginas ? String(C.paginas).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' páginas' : '') + (sync ? ' · sincronizado hace ' + segDur(sync) : '');
+    h += fila('Cerebro', C.ok !== false && !cav.length, cav.length ? (cav[0] + (txt ? ' · ' + txt : '')) : (txt || 'sin datos'),
+      (cav.length > 1 ? '<ul class="vs-av">' + cav.slice(1).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : ''));
+  } else h += fila('Cerebro', null, 'sin datos todavía');
+  return h + '</section>';
 }
 var TABS = [
-  {id: 'hoy', nom: 'Hoy', cls: '', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/></svg>'},
-  {id: 'resultados', nom: 'Resultados', cls: '', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h5"/></svg>'},
-  {id: 'decisiones', nom: 'Decidir', cls: 'rj', dec: true, ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg>'},
-  {id: 'bloqueos', nom: 'Bloqueos', cls: 'rj', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3h7L21 8.5v7L15.5 21h-7L3 15.5v-7z"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg>'}
+  {id: 'resultados', nom: 'Tareas', cls: 'rj', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h5"/></svg>'},
+  {id: 'decisiones', nom: 'Hoy', cls: 'rj', dec: true, ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg>'},
+  {id: 'bloqueos', nom: 'Vada', cls: 'rj', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3h7L21 8.5v7L15.5 21h-7L3 15.5v-7z"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg>'}
 ];
 function tabsHTML(){ return '<nav class="tabs" id="tabs" aria-label="Secciones">' + tabsInHTML() + '</nav>'; }
 function tabsInHTML(){
@@ -5334,7 +5343,7 @@ function tabsInHTML(){
     var on = t.id === (estado.tab || 'decisiones');
     // Decidir es el botón redondo del medio (sin número ni nombre visible); el punto rojo va adentro de él
     if(t.dec) return '<button type="button" class="tab tab-dec' + (on ? ' on' : '') + '" data-tab="' + t.id + '" aria-label="Decidir"' + (on ? ' aria-current="page"' : '') + '>' +
-      '<span class="dec-btn">' + t.ico + '<span class="bdg rj dot" hidden></span></span></button>';
+      '<span class="dec-btn">' + t.ico + '<span class="bdg rj dot" hidden></span></span><span class="tab-n">' + t.nom + '</span></button>';
     return '<button type="button" class="tab' + (on ? ' on' : '') + '" data-tab="' + t.id + '"' + (on ? ' aria-current="page"' : '') + '>' +
       '<span class="bdg ' + t.cls + '" hidden></span>' + t.ico + '<span class="tab-n">' + t.nom + '</span></button>';
   }).join('') + '</div>';
@@ -5359,37 +5368,45 @@ function tabsPintar(){
   var nav = document.getElementById('tabs'); if(!nav) return;
   var n = tabsNums();
   Array.prototype.forEach.call(nav.querySelectorAll('.tab'), function(b){
-    var id = b.getAttribute('data-tab'), on = id === estado.tab, g = b.querySelector('.bdg'), nom = id === 'decisiones' ? 'Decidir' : b.querySelector('.tab-n').textContent;
-    var rn = id === 'bloqueos' ? regN() : 0;
-    var punto = id === 'bloqueos' ? rn > 0 : id === 'decisiones' ? n.decisiones > 0 : false;
+    var id = b.getAttribute('data-tab'), on = id === estado.tab, g = b.querySelector('.bdg'), nom = id === 'decisiones' ? 'Hoy, decidir' : b.querySelector('.tab-n').textContent;
+    var rn = id === 'bloqueos' ? regN() : id === 'resultados' ? tareasN() : 0;   // Vada: lo que te frena; Tareas: lo que espera tu respuesta o revisión
+    var punto = id === 'bloqueos' || id === 'resultados' ? rn > 0 : id === 'decisiones' ? n.decisiones > 0 : false;
     var excl = id === 'bloqueos' && accRojo();
     b.classList.toggle('on', on);
     if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     if(!g){ b.setAttribute('aria-label', nom); return; }
     // Bloqueos lleva el numero de lo que te espera (sin punto); Decidir sigue con su punto rojo; el «!» de la lectura fallada manda sobre el numero
-    var conNum = id === 'bloqueos' && !excl && rn > 0;
+    var conNum = (id === 'bloqueos' || id === 'resultados') && !excl && rn > 0;
     g.classList.toggle('dot', !excl && !conNum);
     g.classList.toggle('rj', true);
     var txt = excl ? '!' : conNum ? (rn > 99 ? '99+' : String(rn)) : '';
     if(g.textContent !== txt) g.textContent = txt;
     g.hidden = !(punto || excl);
-    b.setAttribute('aria-label', nom + (excl ? ', no se pudo leer' : punto ? (id === 'bloqueos' ? ', ' + pl(rn, 'te espera', 'te esperan') : ', hay cards abiertas') : ''));
+    b.setAttribute('aria-label', nom + (excl ? ', no se pudo leer' : punto ? (id === 'bloqueos' ? ', ' + pl(rn, 'te espera', 'te esperan') : id === 'resultados' ? ', ' + pl(rn, 'por mirar', 'por mirar') : ', hay cards abiertas') : ''));
   });
 }
 // la pestaña con que abre: Decidir (lo que hay que decidir primero), salvo que el link pida una tanda (?c=) o una pestaña (?tab=); __tabInicial es para las pruebas
+// los nombres de siempre (hoy, sesiones, bloqueos, decisiones) y los nuevos (tareas, vada) llevan a la pestaña que corresponde
+function tabAlias(t){
+  t = String(t || '');
+  if(/^(hoy|decisiones)$/.test(t)) return 'decisiones';
+  if(/^(resultados|tareas)$/.test(t)) return 'resultados';
+  if(/^(sesiones|bloqueos|vada)$/.test(t)) return 'bloqueos';
+  return '';
+}
 function tabInicial(){
   var q = new URLSearchParams(location.search), t = q.get('tab') || window.__tabInicial || '';
   if(q.get('c')) return 'decisiones';
-  return t === 'sesiones' ? 'bloqueos' : /^(hoy|resultados|bloqueos|decisiones)$/.test(t) ? t : 'decisiones';
+  return tabAlias(t) || 'decisiones';
 }
 function tabIr(id){
   if(id === 'sesiones') id = 'bloqueos';   // Sesiones ya no tiene pestaña: vive debajo de Bloqueos
-  if(!estado.token || !/^(hoy|resultados|sesiones|bloqueos|decisiones)$/.test(id)) return;
+  id = tabAlias(id);
+  if(!estado.token || !id) return;
   if(id === 'decisiones') estado.homeCat = null;   // tocar Decidir deja el home de decisiones, tambien estando ya ahi
   if(estado.tab === id){ if(id === 'decisiones'){ estado.homeSig = null; homePintar(); } try{ window.scrollTo(0, 0); }catch(e){} return; }
   estado.tab = id; estado.homeSig = null;
-  if(id === 'hoy'){ hoyCargar(false); accionesCargar(false); erroresCargar(); segCargar(); }
-  if(id === 'sesiones' || id === 'bloqueos'){ accionesCargar(false); erroresCargar(); segCargar(); }
+  hoyCargar(false); accionesCargar(false); erroresCargar(); segCargar();
   homePintar();
   try{ window.scrollTo(0, 0); }catch(e){}
 }

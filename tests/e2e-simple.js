@@ -13,7 +13,7 @@ async function vista(ancho, alto, esc) {
   try {
     await page.goto(A.url()); await page.waitForSelector('.hrow', { timeout: 10000 }); await A.sleep(500);
     const tabs = await page.evaluate(() => [...document.querySelectorAll('#tabs .tab')].map(b => ({ id: b.getAttribute('data-tab'), on: b.classList.contains('on'), dec: b.classList.contains('tab-dec') })));
-    R.reg(`${esc}-tabs`, `${ancho}px: 4 pestañas en orden hoy · resultados · decisiones · bloqueos, con Decidir abierta`, tabs.map(t => t.id).join(',') === 'hoy,resultados,decisiones,bloqueos' && tabs[2].dec && tabs[2].on && tabs.filter(t => t.on).length === 1, JSON.stringify(tabs));
+    R.reg(`${esc}-tabs`, `${ancho}px: 3 pestañas en orden tareas · hoy · vada, con Hoy abierta`, tabs.map(t => t.id).join(',') === 'resultados,decisiones,bloqueos' && tabs[1].dec && tabs[1].on && tabs.filter(t => t.on).length === 1, JSON.stringify(tabs));
     R.reg(`${esc}-barra`, `${ancho}px: el menú de abajo se ve y no hay scroll horizontal`, (await A.barraVisible(page)) && (await A.sinScrollHorizontal(page)));
     const cols = await page.evaluate(() => ({ tres: document.body.classList.contains('tres'), colNt: !!document.querySelector('.col-nt'), home: document.getElementById('home').getBoundingClientRect().width }));
     R.reg(`${esc}-columnas`, `${ancho}px: una vista por vez, sin columnas`, !cols.tres && !cols.colNt && cols.home <= 800, JSON.stringify(cols));
