@@ -7,8 +7,8 @@ const R = A.nuevoReporte('e2e-snooze');
 
 async function abrirA(page) {
   await page.goto(A.url()); await page.waitForSelector('.hrow', { timeout: 10000 });
-  await page.tap('.hrow'); await page.waitForSelector('.htanda', { timeout: 6000 });
-  await page.tap('.htanda'); await page.waitForSelector('[data-a="snooze"]', { timeout: 8000 }); await A.sleep(300);
+  await page.tap('.hrow');   // una categoría va derecho al mazo
+  await page.waitForSelector('[data-a="snooze"]', { timeout: 8000 }); await A.sleep(300);
 }
 const rpcs = (page, n) => page.evaluate(x => window.__rpcs.filter(r => r.nombre === x).map(r => r.params), n);
 
