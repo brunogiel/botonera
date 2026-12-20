@@ -4010,6 +4010,8 @@ function homeCalc(){
     r.items.forEach(function(it){ if(marcaDe(r.clave, it.n).m) marc++; else { pend++; if(venceYa(it)) hoy++; } });
     r.pend = pend; r.hoy = hoy; r.marc = marc;
     r.titulo = (r.tanda && r.tanda.entrada.titulo) || r.clave;
+    // mazos viejos cuyo título era solo «Correo y agenda: <fecha>»: se nombran por lo que traen (los nuevos ya vienen así de Vada)
+    if(/^(Correo y agenda|WhatsApp|Para adelantar): /.test(r.titulo) && r.items.length && r.items[0].titulo) r.titulo = r.items[0].titulo + (r.items.length > 1 ? ' y ' + (r.items.length - 1) + ' más' : '');
     r.creada = prim ? ms(prim.created_at) : 0;
     r.llega = Math.max(r.creada, ms(llegadaDe(r.tanda && r.tanda.abierta)));   // una que desperto del snooze se ordena por su llegada
     var c = cats[r.cat.id] || (cats[r.cat.id] = {id: r.cat.id, cat: r.cat, bots: [], pend: 0, hoy: 0, marc: 0, tot: 0});
@@ -4518,7 +4520,8 @@ function sesionesHTML(){
 // Bloqueos + Sesiones en una sola pestaña: arriba lo que te espera, abajo lo que Vada está haciendo
 function bloqueosHTML(){
   var base = bloqueosBase(), G = segGrupos(), seg = segHTML(G);
-  return base + (seg ? '<h2 class="h2 bl-h bl-ses">Sesiones</h2>' + seg : '');
+  var activa = G.encurso.length + G.vuelo.length + G.hechas.length > 0;   // con solo el archivo no hace falta el título
+  return base + (seg ? (activa ? '<h2 class="h2 bl-h bl-ses">Sesiones</h2>' : '<div class="bl-ses"></div>') + seg : '');
 }
 function bloqueosBase(){
   var A = estado.acc, G = segGrupos(), h = '';
