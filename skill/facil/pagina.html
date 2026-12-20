@@ -453,7 +453,7 @@
   /* ---------- home del swipe: paleta propia, igual en claro y en oscuro ---------- */
   .h-tit{margin:2px 2px 8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
   .home{
-    margin-bottom:16px;padding:14px;background:#F5F0E8;border:2px solid #1C1B1B;border-radius:22px;color:#1C1B1B;
+    margin-bottom:16px;padding:14px;background:#F5F0E8;border:1px solid #E0DACE;border-radius:22px;box-shadow:0 1px 3px rgba(28,27,27,.06);color:#1C1B1B;
     font-family:Manrope,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
   }
   .home:empty{display:none}
@@ -486,12 +486,21 @@
   .home-res .ok{color:#1F6F6B}
   .home-res .mal{color:#8a3b2a}
   .home-err{margin-top:10px;font-size:12.5px;font-weight:600;color:#8a3b2a}
-  .hrows{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+  .hrows{margin-top:12px;display:flex;flex-direction:column;gap:10px}
   .hrow{
-    display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;text-align:left;background:#fff;color:#1C1B1B;
-    border:2px solid #1C1B1B;border-radius:16px;
+    display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:12px 14px;text-align:left;background:#fff;color:#1C1B1B;
+    border:1px solid #E0DACE;border-radius:16px;box-shadow:0 1px 2px rgba(28,27,27,.06);
   }
-  .hic{width:46px;height:46px;flex:none;display:grid;place-items:center;border:1.5px solid #1C1B1B;border-radius:12px}
+  .hrow:active{background:#FAF7F1}
+  .hic{width:46px;height:46px;flex:none;display:grid;place-items:center;border:0;border-radius:14px}
+  .home-go{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:12px;padding:16px 16px 16px 20px;border:0;border-radius:18px;background:#1C1B1B;color:#fff;text-align:left}
+  .home-go b{display:block;font-size:18px;font-weight:800}
+  .home-go span span{display:block;margin-top:2px;font-size:12.5px;opacity:.75}
+  .home-go .hpl{width:44px;height:44px;background:#fff}
+  .home-go .hpl svg{fill:#1C1B1B}
+  .hoy-mini{margin-bottom:12px}
+  .hoy-mini .hoy-sec{border:1px solid #E0DACE;background:#fff}
+  .home > .hoy-mini + .home-go,.home > .home-go:first-child{margin-top:0}
   .hic img{display:block;width:26px;height:26px}
   .htx{flex:1;min-width:0;display:block}
   .htx b{display:block;font-size:15px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -524,7 +533,7 @@
   .hcat-env .home-acts{margin-top:10px;max-width:none}
   /* cada botonera de la categoria es un mazo chico: la misma carpeta de la portada (pestaña + hojas que asoman), en tamaño fila.
      --Y deja lugar arriba para la pestaña y las hojas; --tinte y --cat salen del color de la categoria */
-  .htanda{position:relative;display:block;width:100%;margin-top:var(--Y,36px);padding:14px 16px;text-align:left;border:2px solid #1C1B1B;border-radius:12px;background:var(--tinte,#F5F0E8);color:#1C1B1B;box-shadow:0 3px 0 #1C1B1B}
+  .htanda{position:relative;display:block;width:100%;margin-top:var(--Y,36px);padding:14px 16px;text-align:left;border:1.5px solid #1C1B1B;border-radius:12px;background:var(--tinte,#F5F0E8);color:#1C1B1B;box-shadow:0 2px 0 #1C1B1B}
   .htanda:active{transform:translateY(2px);box-shadow:0 1px 0 #1C1B1B}
   .htab{
     position:absolute;z-index:6;left:12px;top:-34px;height:34px;max-width:calc(100% - 20px);display:flex;align-items:center;gap:6px;padding:0 12px 0 9px;
@@ -677,6 +686,40 @@
 
   .home > .hrows:first-child{margin-top:0}
   .home-carga{margin-top:12px;font-size:13px;font-weight:600;color:#6B6862}
+  /* ---------- Hoy ---------- */
+  /* el home es siempre crema con tinta oscura, también en modo oscuro: Hoy usa esa paleta fija, no las variables del tema */
+  .hoy{display:flex;flex-direction:column;gap:12px;--surface:#fff;--surface-2:#F5F0E8;--ink:#1C1B1B;--muted:#6B6862;--faint:#8a857d;--line:#E5E0D6;--line-strong:#1C1B1B;--go:#2E7D4F;color:var(--ink)}
+  .hoy-act{font-size:12px;color:var(--muted)}
+  .hoy-act.viejo{color:#8a3b2a;font-weight:700}
+  .hoy-sec{background:var(--surface);border:1px solid #E0DACE;box-shadow:0 1px 2px rgba(28,27,27,.05);border-radius:var(--r-m);padding:14px}
+  .hoy-cab .home-k{color:var(--muted);opacity:1}
+  .hoy-t{margin:4px 0 2px;font:400 26px/1.15 "Noto Serif",Georgia,"Times New Roman",serif}
+  .hoy-clima{margin:0 0 4px;font-size:14px}
+  .hoy-h{margin:12px 0 4px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .hoy-sec > .hoy-h:first-child{margin-top:0}
+  .hoy-ul{margin:0;padding-left:18px;font-size:14px}
+  .hoy-nd{margin:4px 0;font-size:13px;color:var(--muted)}
+  .hoy-ok{margin:4px 0;font-size:14px;color:var(--go)}
+  .hoy-fila{display:flex;gap:10px}
+  .hoy-btn{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px;border:.5px solid var(--line-strong);border-radius:var(--r-m);background:var(--surface-2);color:var(--ink);font:inherit;cursor:pointer;text-align:left}
+  .hoy-btn b{font-size:26px;line-height:1}
+  .hoy-btn span{font-size:12.5px;color:var(--muted)}
+  .hoy-g{margin-top:8px}
+  .hoy-gt{font-size:12.5px;font-weight:700}
+  .hoy-gt.espera,.hoy-gt.fallo{color:#8a3b2a}
+  .hoy-tarea{padding:6px 0;border-top:.5px solid var(--line);font-size:14px}
+  .hoy-preg{margin-top:2px;font-size:13px;color:var(--muted)}
+  .hoy-lnk{font-size:12.5px;margin-left:6px;color:var(--ink);font-weight:600}
+  .hoy-urg .hoy-u{display:flex;align-items:flex-start;gap:10px;width:100%;padding:9px 0;border:0;border-top:.5px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+  .hoy-urg .hoy-h + .hoy-u{border-top:0}
+  .hoy-ut{display:flex;flex-direction:column;min-width:0}
+  .hoy-ut b{font-size:14.5px;font-weight:600;overflow-wrap:anywhere}
+  .hoy-ut span{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+  .hoy-d{flex:none;width:12px;height:12px;margin-top:4px;border-radius:50%;border:1.5px solid #1C1B1B;display:inline-block}
+  .hoy-bor{list-style:none;padding-left:0}
+  .hoy-bor li{padding:6px 0;border-top:.5px solid var(--line)}
+  .hoy-bor .hoy-d{margin:0 8px 0 0}
+  .hoy-mas{margin-top:10px;padding:0;border:0;background:none;color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 
   /* ---------- Seguimiento: la fila del final del home, con sus grupos apilados ---------- */
   .hseg{margin-top:10px;background:#fff;border:2px solid #1C1B1B;border-radius:16px;overflow:hidden}
@@ -1501,7 +1544,7 @@ function vistaApp(){
       '<div class="panel" id="panel"></div>' +
     '</div>' + tabsHTML();
   document.body.classList.add('con-barra');
-  estado.tab = 'decisiones'; estado.homeSig = null;
+  estado.tab = tabInicial(); estado.homeSig = null;
   document.getElementById('tabs').addEventListener('click', function(e){ var b = e.target.closest ? e.target.closest('[data-tab]') : null; if(b) tabIr(b.getAttribute('data-tab')); });
   document.getElementById('home').addEventListener('click', alClickPt);
   document.getElementById('home').addEventListener('input', alInputPt);
@@ -1522,6 +1565,7 @@ function cargarLista(){
   var token = estado.token;
   if(!token) return Promise.resolve();
   segCargar();          // Sesiones: «En vuelo», en cada poll
+  hoyCargar(false);   // Hoy y la franja «Lo urgente» de Decidir: el documento que publica Vada, como mucho una vez por minuto
   var seq = estado.listaSeq = (estado.listaSeq || 0) + 1;   // numero de pedido: una respuesta pedida antes de un snooze/despertar no lo pisa (snzLocal)
   return sb.rpc('bm_lista', {p_token: token})
     .then(function(r){
@@ -4188,9 +4232,15 @@ function catFilaHTML(c, attr){
   var pct = c.tot ? Math.round(c.marc / c.tot * 100) : 0;
   return '<button type="button" class="hrow" ' + attr + ' data-cat="' + esc(c.id) + '" aria-label="Swipear ' + esc(c.cat.nombre) + '">' +
     '<span class="hic" style="background:' + esc(c.cat.color) + '">' + catIcono(c.cat, '') + '</span>' +
-    '<span class="htx"><b>' + esc(c.cat.nombre) + '</b><span class="hs">' + esc(pl(c.bots.filter(function(b){ return b.pend > 0; }).length, 'mazo', 'mazos') + ' · ' + pl(c.pend, 'tarjeta', 'tarjetas') + (c.hoy ? ' · ' + venceTxt(c.hoy) : '')) + '</span>' +
+    '<span class="htx"><b>' + esc(c.cat.nombre) + '</b><span class="hs">' + esc(pl(c.bots.filter(function(b){ return b.pend > 0; }).length, 'mazo', 'mazos') + ' · ' + pl(c.pend, 'tarjeta', 'tarjetas') + (c.hoy ? ' · ' + venceTxt(c.hoy) : '') + catVieja(c)) + '</span>' +
     '<span class="hbar"><i style="width:' + pct + '%"></i></span></span>' +
     '<span class="hpl">' + HOME_ICO_PLAY + '</span></button>';
+}
+// la botonera pendiente más vieja de la categoría, si ya pasó un día
+function catVieja(c){
+  var m = 0; c.bots.forEach(function(r){ if(r.pend > 0 && r.creada && (!m || r.creada < m)) m = r.creada; });
+  var d = m ? Math.floor((Date.now() - m) / 86400000) : 0;
+  return d >= 1 ? ' · la más vieja, hace ' + pl(d, 'día', 'días') : '';
 }
 function venceTxt(n){ return n + (n === 1 ? ' vence hoy' : ' vencen hoy'); }
 /* ARTIFACT: sin avisos al celu ni service worker (una página privada no puede registrar ninguno) */
@@ -4234,9 +4284,9 @@ function errorVisto(id){
   }, function(err){ console.warn('visto', err); erroresCargar(); });
 }
 function homeHTML(){
-  if(estado.tab === 'sesiones' || estado.tab === 'bloqueos'){
+  if(estado.tab === 'hoy' || estado.tab === 'sesiones' || estado.tab === 'bloqueos'){
     if(estado.homeVisto) avisosIcono(homeCalc().pend);
-    return estado.tab === 'bloqueos' ? bloqueosHTML() : sesionesHTML();
+    return estado.tab === 'hoy' ? hoyHTML() : estado.tab === 'bloqueos' ? bloqueosHTML() : sesionesHTML();
   }
   return homeHTMLBase();
 }
@@ -4247,6 +4297,11 @@ function homeHTMLBase(){
   if(H.cargando && !estado.homeVisto) return '<div class="home-carga">Cargando…</div>';
   if(!H.cargando) estado.homeVisto = true;
   var h, nl = H.listas.length, enviando = !!estado.homeEnviando, enCat = false;
+  var urg = '';
+  try{
+    var XU = estado.hoy || {}, UU = hoyUrgente(XU.d, H, accAbiertos(), new Date()).filter(function(x){ return x.k !== 'vence'; }).slice(0, 3);
+    if(UU.length) urg = '<div class="hoy hoy-mini">' + hoyUrgenteHTML(UU) + '</div>';
+  }catch(e){}
   if(!H.pend){
     // en cero queda un cartel con la frase del día; el confeti grande no depende de ningun bloque (festejoChequear)
     h = '<div class="home-hero"><div class="home-k">Por decidir</div><div class="home-t">Nada por decidir</div>' + (nl ? '<div class="home-l">' + esc(pl(nl, 'lista', 'listas') + ' para enviar') + '</div>' : fraseHTML(new Date())) + '</div>';
@@ -4257,8 +4312,10 @@ function homeHTMLBase(){
     var btnL = nl ? '<button type="button" class="home-env" data-home="enviar"' + (enviando ? ' disabled' : '') + '>' + (enviando ? 'Enviando…' : 'Enviar ' + nl) + '</button>' : '';
     h =(nl ? '<div class="home-hero hcat-env">' + lineaL + '<div class="home-acts">' + btnL + '</div></div>' : '') + homeTandasHTML(H.todasCats[estado.homeCat], 'data-home');
   } else {
-    h = '<div class="hrows">' + H.cats.map(function(c){ return catFilaHTML(c, 'data-home="cat"'); }).join('') + '</div>';
+    h = '<button type="button" class="home-go" data-home="todo"><span><b>Decidir ahora</b><span>' + esc(H.pend + (H.pend === 1 ? ' pendiente' : ' pendientes') + (H.hoy ? ' · ' + venceTxt(H.hoy) : '') + ' · lo que vence y lo más viejo primero') + '</span></span><span class="hpl">' + HOME_ICO_PLAY + '</span></button>' +
+      '<div class="hrows">' + H.cats.map(function(c){ return catFilaHTML(c, 'data-home="cat"'); }).join('') + '</div>';
   }
+  if(!enCat) h = urg + h;
   // adentro de una categoria se ve solo esa categoria: Snoozeadas y avisos quedan en el home
   if(!enCat) h += snoozeadasHTML(H);   // Seguimiento vive en Sesiones y Bloqueos, no en Decidir
   var envs = estado.homeEnvs || {}, claves = Object.keys(envs);
@@ -4306,8 +4363,7 @@ function homeTandasHTML(c, attr, sinTop){
 // tocar una categoria: con 2+ botoneras pendientes se eligen en tarjetitas negras; con una sola, derecho al mazo
 function homeElegirCat(catId){
   var c = homeCalc().todasCats[catId]; if(!c) return;
-  if(c.bots.filter(function(r){ return r.pend > 0; }).length > 1){ estado.homeCat = catId; estado.homeSig = null; homePintar(); try{ window.scrollTo(0, 0); }catch(e){} }
-  else homeSwipear(catId);
+  homeSwipear(catId);   // siempre derecho al mazo: la lista de mazos era un toque de más (la más vieja va primero)
 }
 function homePintar(){
   var el = document.getElementById('home'); if(!el) return;
@@ -4354,9 +4410,11 @@ function alClickHome(e){
   else if(a === 'despertar') snzDespertarAhora(b.getAttribute('data-clave'));
   else if(a === 'snz-abrir'){ estado.snzAbierta = estado.snzAbierta === false; homePintar(); }
   else if(a === 'visto') errorVisto(b.getAttribute('data-id'));
+  else if(a.indexOf('hoy-ir-') === 0) tabIr(a.slice(7));   // Hoy: «Decidir», «Bloqueos» y «Sesiones» llevan a su pestaña
   else if(a === 'cat') homeElegirCat(b.getAttribute('data-cat'));
   else if(a === 'volver'){ estado.homeCat = null; homePintar(); }
   else if(a === 'tanda') homeSwipear(null, b.getAttribute('data-clave'));
+  else if(a === 'todo') homeSwipear(null);
   else homeSwipear(null);
 }
 // manda las botoneras listas (todas sus cards marcadas): una por una, con su propio bm_decidir_pin; una que falle no frena a las otras
@@ -5041,7 +5099,125 @@ window.__home = function(){
 var ACC_CADA = 5 * 60000;           // una lectura de Bloqueos cada 5 minutos
 var ACC_ACTIVO = 60000;             // con una accion hecha hace poco el agente puede volver a trabarse: se relee cada 60 s
 var ACC_VENTANA = 10 * 60000;       // cuanto dura ese «hace poco»
+/* ---------- Hoy: lo que Vada publica (bm_hoy) y los conteos que la web ya tiene ----------
+   El documento es uno solo (v1): {dia, manana, tareas, salud}. Lo escribe el bot en cada tick; esta pestaña solo lo pinta.
+   Un pedazo en null es «sin datos». Si la RPC no existe todavía (migración sin aplicar) o falla, la pestaña sigue con los conteos de Decidir y Bloqueos. */
+var HOY_CADA = 60000;               // una lectura por minuto como mucho
+var HOY_VIEJO = 15 * 60000;         // el tick corre cada 2 min: con más de 15 sin documento nuevo, Vada probablemente está caída
+function hoyCargar(forzar){
+  var token = estado.token; if(!token) return;
+  var X = estado.hoy || (estado.hoy = {d: null, upd: null, err: false, t: 0, busy: false});
+  if(X.busy || (!forzar && X.t && Date.now() - X.t < HOY_CADA)) return;
+  X.busy = true; X.t = Date.now();   // también con error: sin la RPC no se la vuelve a pedir en cada poll
+  sb.rpc('bm_hoy', {p_token: token}).then(function(r){
+    X.busy = false;
+    if(token !== estado.token) return;
+    if(r.error && tokenMalo(r.error)){ sesionVencida(); return; }
+    var d = r.data && r.data.datos;
+    if(r.error || !d || typeof d !== 'object'){ X.err = !!r.error; X.d = null; X.upd = null; }
+    else { X.err = false; X.d = (d.v === 1) ? d : null; X.upd = r.data.updated_at || null; }   // una versión que esta web no conoce se trata como sin datos
+    homePintar();
+  }, function(){ X.busy = false; X.err = true; homePintar(); });
+}
+function hoyFecha(iso){
+  var d = iso ? new Date(iso + 'T12:00:00') : new Date();
+  var dias = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  var f = dias[d.getDay()]; f = f.charAt(0).toUpperCase() + f.slice(1);
+  return f + ' ' + d.getDate() + ' de ' + ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][d.getMonth()];
+}
+function hoyLista(items, vacio){
+  if(!Array.isArray(items)) return '<p class="hoy-nd">sin datos</p>';
+  if(!items.length) return '<p class="hoy-nd">' + esc(vacio) + '</p>';
+  return '<ul class="hoy-ul">' + items.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>';
+}
+// «Lo urgente»: lo que necesita a Piotr hoy, en este orden y hasta 5. Sale de lo que la web ya lee (decisiones, Bloqueos) y del documento de Vada.
+var HOY_URGENTE_MAX = 5, HOY_PRONTO = 3 * 3600000;
+function hoyColor(c){ return c && typeof c.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(c.color) ? c.color : ''; }
+function hoyPunto(c){ var k = hoyColor(c); return k ? '<i class="hoy-d" style="background:' + k + '" title="' + esc(c.nombre || '') + '"></i>' : ''; }
+function hoyHttps(u){ return typeof u === 'string' && /^https:\/\//.test(u) ? u : ''; }
+function hoyUrgente(d, H, bloqueos, ahora){
+  var u = [], iso = ahora.getFullYear() + '-' + ('0' + (ahora.getMonth() + 1)).slice(-2) + '-' + ('0' + ahora.getDate()).slice(-2);
+  var m = d && d.manana && d.manana.dia === iso ? d.manana : null;
+  (d && Array.isArray(d.tareas) ? d.tareas : []).forEach(function(t){
+    if(t && t.estado === 'espera') u.push({k: 'tarea', txt: String(t.titulo || 'Tarea'), sub: t.pregunta ? String(t.pregunta) : 'Necesita tu respuesta', cat: t.cat, href: hoyHttps(t.link), go: 'sesiones'});
+  });
+  (m && Array.isArray(m.agenda) ? m.agenda : []).forEach(function(e){
+    var hm = e && /^(\d{1,2}):(\d{2})$/.exec(String(e.hora || '')); if(!hm) return;   // «Todo el día» no es un evento que empieza
+    var falta = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate(), +hm[1], +hm[2]).getTime() - ahora.getTime();
+    if(falta >= 0 && falta <= HOY_PRONTO) u.push({k: 'evento', txt: e.hora + ' ' + String(e.titulo || ''), sub: falta < 3600000 ? 'en ' + Math.max(1, Math.round(falta / 60000)) + ' min' : 'en ' + Math.round(falta / 360000) / 10 + ' h', cat: e.cat, href: '', go: ''});
+  });
+  if(H && H.hoy > 0) u.push({k: 'vence', txt: pl(H.hoy, 'decisión vence hoy', 'decisiones vencen hoy'), sub: 'En Decidir', cat: null, href: '', go: 'decisiones'});
+  (bloqueos || []).forEach(function(b){ u.push({k: 'bloqueo', txt: String(b.titulo || b.title || 'Bloqueo'), sub: 'Bloqueo', cat: b.categoria, href: '', go: 'bloqueos'}); });
+  (d && Array.isArray(d.borradores) ? d.borradores : []).forEach(function(b){
+    if(b && typeof b.asunto === 'string') u.push({k: 'borrador', txt: b.asunto, sub: 'Borrador listo' + (b.para ? ' para ' + b.para : ''), cat: b.cat, href: hoyHttps(b.link), go: ''});
+  });
+  (m && Array.isArray(m.mails) ? m.mails : []).forEach(function(x){ u.push({k: 'mail', txt: String(x), sub: 'Mail sin contestar', cat: null, href: 'https://mail.google.com/mail/#inbox', go: ''}); });
+  return u.slice(0, HOY_URGENTE_MAX);
+}
+function hoyUrgenteHTML(u){
+  var cuerpo = u.length ? u.map(function(x){
+    var in_ = hoyPunto(x.cat) + '<span class="hoy-ut"><b>' + esc(x.txt) + '</b><span>' + esc(x.sub) + '</span></span>';
+    if(x.href) return '<a class="hoy-u" href="' + esc(x.href) + '" target="_blank" rel="noopener">' + in_ + '</a>';
+    if(x.go) return '<button type="button" class="hoy-u" data-home="hoy-ir-' + x.go + '">' + in_ + '</button>';
+    return '<div class="hoy-u">' + in_ + '</div>';
+  }).join('') : '<p class="hoy-nd">Nada urgente</p>';
+  return '<section class="hoy-sec hoy-urg"><h3 class="hoy-h">Lo urgente</h3>' + cuerpo + '</section>';
+}
+function hoyHTML(){
+  var X = estado.hoy || {}, d = X.d, h = '';
+  var viejo = !X.upd || Date.now() - ms(X.upd) > HOY_VIEJO;
+  // cuándo se actualizó: si el documento está viejo (o no hay) se dice, y no se muestra como actual
+  if(d && X.upd) h += '<div class="hoy-act' + (viejo ? ' viejo' : '') + '">' + (viejo ? 'Vada no actualiza hace ' + esc(segDur(ms(X.upd))) + ' · puede estar caída' : 'actualizado ' + esc(segVueloCuando(X.upd))) + '</div>';
+  var m = d && d.manana;
+  // decisiones y bloqueos: los conteos salen de lo que la web ya leyó, no del documento
+  var H = estado.listaCargada ? homeCalc() : null, A = estado.acc && estado.acc.d ? accAbiertos().length : null;
+  if(H && H.cargando) H = null;   // todavía leyendo los mazos: «–» en vez de un número a medias
+  if(H) estado.homeVisto = true;
+  h += '<section class="hoy-sec hoy-cab"><div class="home-k">Hoy</div><h2 class="hoy-t">' + esc(hoyFecha(d && d.dia)) + '</h2>';
+  if(m && m.clima) h += '<p class="hoy-clima">' + esc(m.clima.resumen) + (m.clima.lluvia >= 50 ? ' · llevá paraguas' : '') + '</p>';
+  else h += '<p class="hoy-nd">' + (d ? 'sin clima' : (X.err ? 'sin datos de Vada' : estado.hoy && X.t ? 'sin datos todavía' : 'Cargando…')) + '</p>';
+  if(m){
+    h += '<h3 class="hoy-h">Agenda</h3>' + hoyLista(m.agenda && m.agenda.map(function(e){ return '<b>' + esc(e.hora) + '</b> ' + esc(e.titulo); }), 'Sin eventos hoy.');
+    if(m.cumples && m.cumples.length) h += '<h3 class="hoy-h">Cumpleaños</h3>' + hoyLista(m.cumples.map(esc), '');
+  } else if(d) h += '<p class="hoy-nd">La mañana de hoy todavía no está.</p>';
+  h += '</section>';
+  h += hoyUrgenteHTML(hoyUrgente(d, H, accAbiertos(), new Date()));
+  var B = d && Array.isArray(d.borradores) ? d.borradores.filter(function(b){ return b && typeof b.asunto === 'string'; }) : [];
+  if(B.length) h += '<section class="hoy-sec"><h3 class="hoy-h">Borradores listos · ' + B.length + '</h3><ul class="hoy-ul hoy-bor">' + B.slice(0, 10).map(function(b){
+    var l = typeof b.link === 'string' && /^https:\/\//.test(b.link) ? ' <a class="hoy-lnk" href="' + esc(b.link) + '" target="_blank" rel="noopener">abrir</a>' : '';
+    return '<li>' + hoyPunto(b.cat) + esc(b.asunto) + (b.para ? ' <span class="hoy-nd">para ' + esc(b.para) + '</span>' : '') + l + '</li>';
+  }).join('') + '</ul></section>';
+  if(m){
+    h += '<section class="hoy-sec"><h3 class="hoy-h">Mail de personas sin contestar</h3>' + hoyLista(m.mails && m.mails.map(esc), 'Ninguno.') + '</section>';
+  }
+  h += '<section class="hoy-sec"><h3 class="hoy-h">Para hoy</h3><div class="hoy-fila">' +
+    '<button type="button" class="hoy-btn" data-home="hoy-ir-decisiones"><b>' + (H ? H.pend : '–') + '</b><span>por decidir' + (H && H.hoy ? ' · ' + pl(H.hoy, 'vence hoy', 'vencen hoy') : '') + '</span></button>' +
+    '<button type="button" class="hoy-btn" data-home="hoy-ir-bloqueos"><b>' + (A === null ? '–' : A) + '</b><span>' + (A === 1 ? 'te espera' : 'te esperan') + ' en Bloqueos</span></button></div></section>';
+  // tareas: las que corren o esperan primero
+  h += '<section class="hoy-sec"><h3 class="hoy-h">Tareas</h3>';
+  if(!d) h += '<p class="hoy-nd">sin datos</p>';
+  else {
+    var T = Array.isArray(d.tareas) ? d.tareas : [], ROT = {espera: 'Necesita tu respuesta', 'en curso': 'Corriendo', lista: 'Terminadas', fallo: 'Fallaron'};
+    if(!T.length) h += '<p class="hoy-nd">No hay tareas.</p>';
+    ['espera', 'en curso', 'lista', 'fallo'].forEach(function(est){
+      var g = T.filter(function(t){ return t.estado === est; });
+      if(!g.length) return;
+      h += '<div class="hoy-g"><div class="hoy-gt ' + est.replace(' ', '-') + '">' + ROT[est] + ' · ' + g.length + '</div>' + g.map(function(t){
+        var lnk = typeof t.link === 'string' && /^https:\/\//.test(t.link) ? ' <a class="hoy-lnk" href="' + esc(t.link) + '" target="_blank" rel="noopener">abrir</a>' : '';
+        return '<div class="hoy-tarea"><b>' + esc(t.titulo) + '</b>' + lnk + (t.pregunta ? '<div class="hoy-preg">' + esc(t.pregunta) + '</div>' : '') + '</div>';
+      }).join('') + '</div>';
+    });
+  }
+  h += '<button type="button" class="hoy-mas" data-home="hoy-ir-sesiones">Ver sesiones ›</button></section>';
+  // salud de Vada
+  if(d && d.salud){
+    var av = Array.isArray(d.salud.avisos) ? d.salud.avisos : [];
+    h += '<section class="hoy-sec"><h3 class="hoy-h">Vada</h3>' + (d.salud.ok && !viejo ? '<p class="hoy-ok">Todo en orden.</p>' : av.length ? hoyLista(av.map(esc), '') : '<p class="hoy-nd">Sin novedades del tick.</p>') + '</section>';
+  }
+  return '<div class="hoy">' + h + '</div>';
+}
 var TABS = [
+  {id: 'hoy', nom: 'Hoy', cls: '', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/></svg>'},
   {id: 'sesiones', nom: 'Sesiones', cls: '', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>'},
   {id: 'decisiones', nom: 'Decidir', cls: 'rj', dec: true, ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg>'},
   {id: 'bloqueos', nom: 'Bloqueos', cls: 'rj', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3h7L21 8.5v7L15.5 21h-7L3 15.5v-7z"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg>'}
@@ -5095,17 +5271,24 @@ function tabsPintar(){
     b.setAttribute('aria-label', nom + (excl ? ', no se pudo leer' : punto ? (id === 'bloqueos' ? ', ' + pl(rn, 'te espera', 'te esperan') : ', hay tarjetas abiertas') : ''));
   });
 }
+// la pestaña con que abre: Decidir (lo que hay que decidir primero), salvo que el link pida una tanda (?c=) o una pestaña (?tab=); __tabInicial es para las pruebas
+function tabInicial(){
+  var q = new URLSearchParams(location.search), t = q.get('tab') || window.__tabInicial || '';
+  if(q.get('c')) return 'decisiones';
+  return /^(hoy|sesiones|bloqueos|decisiones)$/.test(t) ? t : 'decisiones';
+}
 function tabIr(id){
-  if(!estado.token || !/^(sesiones|bloqueos|decisiones)$/.test(id)) return;
+  if(!estado.token || !/^(hoy|sesiones|bloqueos|decisiones)$/.test(id)) return;
   if(id === 'decisiones') estado.homeCat = null;   // tocar Decidir deja el home de decisiones, tambien estando ya ahi
   if(estado.tab === id){ if(id === 'decisiones'){ estado.homeSig = null; homePintar(); } try{ window.scrollTo(0, 0); }catch(e){} return; }
   estado.tab = id; estado.homeSig = null;
+  if(id === 'hoy'){ hoyCargar(false); accionesCargar(false); erroresCargar(); segCargar(); }
   if(id === 'sesiones' || id === 'bloqueos'){ accionesCargar(false); erroresCargar(); segCargar(); }
   homePintar();
   try{ window.scrollTo(0, 0); }catch(e){}
 }
 function pestanasReset(){
-  estado.tab = 'decisiones'; estado.acc = null;
+  estado.tab = 'decisiones'; estado.acc = null; estado.hoy = null;
   document.body.classList.remove('con-barra');
 }
 // el estado para las pruebas: la pestaña y los numeros
@@ -5113,6 +5296,8 @@ window.__pestanas = function(){
   var n = tabsNums(), nav = document.getElementById('tabs');
   return {tab: estado.tab, badges: n, barra: !!(nav && nav.getBoundingClientRect().height > 0 && getComputedStyle(nav).display !== 'none'), rojo: accRojo(), regRojo: regRojo(), regN: regN(), decPunto: n.decisiones > 0};
 };
+window.__hoyUrgente = function(d, H, b, ahora){ return hoyUrgente(d, H, b, ahora); };   // solo para pruebas: «Lo urgente» es una función pura
+window.__hoyUrgenteHTML = function(u){ return hoyUrgenteHTML(u); };
 window.__pestanas.ir = function(id){ tabIr(id); };   // solo para pruebas: abre una pestaña por id
 function lecFecha(iso){   // «10-nov»
   var t = ms(iso); if(!t) return '';

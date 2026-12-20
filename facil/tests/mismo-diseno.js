@@ -78,7 +78,6 @@ async function recorrer(page, nombre) {   // home -> pantalla de contexto de un 
   r.home = await medir(page, HOME);
   await page.screenshot({ path: OUT + nombre + '-home.png' });
   await page.tap('.hrow');
-  await page.waitForSelector('.htanda', { timeout: 8000 }); await page.tap('.htanda');
   await page.waitForSelector('[data-a="empezar"]', { timeout: 8000 }); await sleep(500);
   r.ctx = await medir(page, CARD);
   await page.screenshot({ path: OUT + nombre + '-contexto.png' });
