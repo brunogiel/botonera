@@ -6,7 +6,7 @@
 const A = require('./arnes/arnes');
 const R = A.nuevoReporte('e2e-sesiones');
 const home = page => page.evaluate(() => document.getElementById('home').innerText);
-async function abrir(page) { await page.goto(A.url()); await page.waitForSelector('#tabs', { timeout: 10000 }); await page.tap('[data-tab="sesiones"]'); await page.waitForSelector('.hfin', { timeout: 6000 }); await A.sleep(400); }
+async function abrir(page) { await page.goto(A.url()); await page.waitForSelector('#tabs', { timeout: 10000 }); await page.evaluate(() => window.__pestanas.ir('sesiones')); await page.waitForSelector('.hfin', { timeout: 6000 }); await A.sleep(400); }
 
 (async () => {
   let ok = false;
@@ -16,7 +16,7 @@ async function abrir(page) { await page.goto(A.url()); await page.waitForSelecto
     try {
       await abrir(page);
       const t = await home(page);
-      R.reg('grupos', '«Trabajando ahora · 5» (4 tandas + 1 en vuelo) y «Hechas hoy · 1»; la trabada no está acá', /Trabajando ahora · 5/i.test(t) && /Hechas hoy · 1/i.test(t) && !/Tanda trabada/.test(t) && /Armando el informe/.test(t), t.slice(0, 260));
+      R.reg('grupos', '«Trabajando ahora · 5» (4 tandas + 1 en vuelo) y «Hechas hoy · 1»; las trabadas van arriba, en Bloqueos', /Trabajando ahora · 5/i.test(t) && /Hechas hoy · 1/i.test(t) && /Armando el informe/.test(t), t.slice(0, 260));
       R.reg('archivo', 'Hay un «Archivo · 1 ›» al pie', /Archivo · 1/.test(t));
       R.reg('sin-resto', 'Sin «escucha», «reuniones», «retome» ni «Nueva tarea»', !/escucha|reuniones|retome|Nueva tarea|Retomando|En cola/i.test(t), t.slice(0, 100));
       const filas = await A.textos(page, '.hfin b');

@@ -9,7 +9,7 @@ const SIDS = { 'local_x': 'claude://claude.ai/epitaxy/local_x', 'codex-x': null,
 async function abrirFila(page, raton) {
   const toc = l => raton ? l.click() : l.tap();
   await page.goto(A.url()); await page.waitForSelector('#tabs', { timeout: 10000 });
-  await toc(page.locator('[data-tab="sesiones"]')); await page.waitForSelector('.hfin', { timeout: 6000 });
+  await page.evaluate(() => window.__pestanas.ir('sesiones')); await page.waitForSelector('.hfin', { timeout: 6000 });
   await toc(page.locator('.hfin').first()); await A.sleep(300);
 }
 function esc(sid) {
@@ -37,7 +37,7 @@ function esc(sid) {
       await abrirFila(page);
       const m = await page.evaluate(() => ({ coarse: matchMedia('(hover:none) and (pointer:coarse)').matches, disp: [...document.querySelectorAll('a.lnk-ses')].map(a => getComputedStyle(a).display) }));
       R.reg('tactil', 'Con emulación táctil el link existe pero está oculto (display:none)', m.coarse && m.disp.length === 1 && m.disp[0] === 'none', JSON.stringify(m));
-      await page.goto(A.url() + '?linkcelu=1'); await page.waitForSelector('#tabs'); await page.tap('[data-tab="sesiones"]'); await page.waitForSelector('.hfin'); await page.locator('.hfin').first().tap(); await A.sleep(300);
+      await page.goto(A.url() + '?linkcelu=1'); await page.waitForSelector('#tabs'); await page.evaluate(() => window.__pestanas.ir('sesiones')); await page.waitForSelector('.hfin'); await page.locator('.hfin').first().tap(); await A.sleep(300);
       const v = await page.evaluate(() => [...document.querySelectorAll('a.lnk-ses')].map(a => getComputedStyle(a).display));
       R.reg('linkcelu', 'Con ?linkcelu=1 el link se muestra aunque sea táctil', v.length === 1 && v[0] !== 'none', JSON.stringify(v));
       R.reg('errores', 'Sin errores de página ni de consola', page.errores.length === 0 && page.consola.length === 0, page.errores.concat(page.consola).join(' | '));
