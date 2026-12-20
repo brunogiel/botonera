@@ -4215,8 +4215,7 @@ function homeHTMLBase(){
   var h, nl = H.listas.length, enviando = !!estado.homeEnviando, enCat = false;
   var urg = '';
   try{
-    var XU = estado.hoy || {}, NB = accAbiertos().length, UU = hoyUrgente(XU.d, H, [], new Date()).filter(function(x){ return x.k !== 'vence' && x.k !== 'borrador' && x.k !== 'mail'; }).slice(0, 3);   // borradores y mails sin contestar tienen su bloque más abajo: no son urgentes
-    if(NB) UU.unshift({k: 'bloqueo', txt: pl(NB, 'bloqueo te espera', 'bloqueos te esperan'), sub: 'Ver en Bloqueos ›', cat: null, href: '', go: 'bloqueos'});   // los bloqueos van en una sola línea: tienen su pestaña
+    var XU = estado.hoy || {}, UU = hoyUrgente(XU.d, H, [], new Date()).filter(function(x){ return x.k !== 'vence' && x.k !== 'borrador' && x.k !== 'mail'; }).slice(0, 3);   // borradores y mails sin contestar tienen su bloque más abajo: no son urgentes
     if(UU.length) urg = '<div class="hoy hoy-mini">' + hoyUrgenteHTML(UU) + '</div>';
   }catch(e){}
   if(!H.pend){

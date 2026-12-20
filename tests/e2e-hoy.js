@@ -28,7 +28,7 @@ async function abrir(page, esperar) { await page.goto(A.url()); await page.waitF
       R.reg('abre-en-hoy', 'La pestaña activa es la del centro (Hoy)', (await page.evaluate(() => window.__pestanas().tab)) === 'decisiones');
       await page.waitForSelector('.hoy-urg', { timeout: 8000 });
       const filas = await page.evaluate(() => Array.from(document.querySelectorAll('.hoy-urg .hoy-u')).map(e => e.innerText.replace(/\s+/g, ' ').trim()));
-      R.reg('urgente-hay', 'Lo urgente aparece con la tarea que espera respuesta y los bloqueos en una línea; los borradores no se repiten ahí', filas.length >= 1 && filas.length <= 4 && filas.some(x => /Precios de envíos/.test(x)) && filas.some(x => /bloqueos te esperan/.test(x)) && !filas.some(x => /Proofpoint/.test(x)) && !filas.some(x => /Mail sin contestar/.test(x)), filas.join(' | '));
+      R.reg('urgente-hay', 'Lo urgente aparece con la tarea que espera respuesta; ni los bloqueos (viven en Vada) ni los borradores se repiten ahí', filas.length >= 1 && filas.length <= 4 && filas.some(x => /Precios de envíos/.test(x)) && !filas.some(x => /bloqueo/i.test(x)) && !filas.some(x => /Proofpoint/.test(x)) && !filas.some(x => /Mail sin contestar/.test(x)), filas.join(' | '));
       const bor = await page.evaluate(() => Array.from(document.querySelectorAll('.hoy-bor li')).map(e => e.innerText.replace(/\s+/g, ' ').trim()));
       R.reg('borradores', 'Borradores listos lista los dos, con su destinatario', bor.length === 2 && /Proofpoint/.test(bor[0]) && /para Maria/.test(bor[0]), bor.join(' | '));
       const links = await page.evaluate(() => Array.from(document.querySelectorAll('.hoy-bor a')).map(a => a.getAttribute('href')));
