@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.7.0 · 2026-12-21
+
+**Guardar una botonera para la compu.**
+
+- **«En la compu» en «¿Cuándo vuelve?».** Desde el celu, en la card negra de una botonera, la primera opción del sheet la deja guardada para cuando estés frente a la pantalla grande. Después vienen las horas de siempre, bajo «O a una hora». En la compu el sheet queda como antes.
+- **En el celu**, la guardada duerme en «Snoozeadas», va primero y lleva una laptop. El encabezado cuenta cuántas hay y dice cuándo vuelve la próxima de las otras. «Verla acá» abre su mazo sin cambiar nada en la base; si salís sin enviar, vuelve a Snoozeadas. Al guardar sale un aviso con «Deshacer».
+- **En la compu** no duerme: vuelve a su categoría como un snooze que despertó, ordenada por cuándo la guardaste. La fila de la categoría dice «N para la compu» con una laptop chica, y en la lista de la categoría la botonera lleva la misma marca. La card negra lleva el chip «Guardada para la compu · hace N». Las dos pantallas se distinguen por ancho de ventana (860 px o más) y puntero fino, y se reevalúan si cambia el tamaño de la ventana.
+- **Las que vuelven del snooze también se notan.** Su categoría dice «N volvió del snooze» con un reloj, la botonera lleva la marca en la lista y la card negra trae el chip «Volvió del snooze · hace N», hasta que se envía. Pasa en el celu y en la compu.
+- **Despertar, snoozear a una hora o enviar** sacan la marca de «para la compu». Una botonera enviada deja de aparecer en Snoozeadas al instante, sin esperar a la próxima lectura.
+- **`esperar.py`** imprime una vez `maestro: <clave> guardada para la compu` y sale 0, como con el snooze: la sesión relanza la misma espera, sin `marcar.py`. `SKILL.md` lo suma a las salidas posibles.
+- **Una migración nueva** (`20261220000000_bm_para_compu.sql`): la columna `para_compu_at`, `bm_para_compu` (guarda con un snooze de 100 años, así los avisos, los vencimientos y «colgadas» la tratan como dormida sin tocar nada más) y los cambios en `bm_lista`, `bm_snoozear`, `bm_despertar`, `bm_decidir_pin`, `bm_recibir` y `bm_pendientes`. `install.sh` la suma sola y se puede repetir. No cambia ninguna fila existente.
+- **Pruebas:** `tests/e2e-para-la-compu.js` (21 casos: el sheet en celu y en compu, guardar y Deshacer, Snoozeadas, «Verla acá», las marcas y el chip en la compu, la marca de las que vuelven del snooze, enviar y el corte de ancho). El arnés suma el escenario `compu` y la RPC `bm_para_compu`.
+
 ## 1.6.0 · 2026-12-16
 
 **Reuniones: de una reunión de Granola a tarjetas en la botonera.**
