@@ -1,0 +1,21 @@
+{
+  "_ejemplo": true,
+  "_ejemplo_doc": "Marca de archivo sin editar. Mientras valga true, el detector no abre nada y el instalador no carga el launchd. Editá las listas y borrá esta línea y la de arriba.",
+  "_doc": "Copiá este archivo a ~/.config/granola-watch/rutas.json y editalo. Mapa patrón-de-título -> carpeta de destino. Lo leen granola-ledger.py y granola_watch.py. El primer patrón que aparece en el título (sin mayúsculas ni tildes) gana. Todos los datos de este ejemplo son inventados.",
+  "_raiz": "~/Reuniones",
+  "_estados": ["procesada", "derivada", "pendiente", "fuera-de-perimetro", "sin-contenido", "por-ubicar"],
+  "_privados": {
+    "_doc": "Reuniones que NUNCA se abren. Si el título contiene alguno de estos textos, el detector la registra sin título y no baja ni una letra del transcript. Si este archivo falta, el detector no procesa nada. Armá esta lista antes de dejarlo correr: cualquier cosa que no quieras que un agente lea va acá.",
+    "patrones": ["privado", "personal", "confidencial", "no procesar"]
+  },
+  "rutas": [
+    {"patron": "cliente ejemplo", "destino": "Clientes/Cliente Ejemplo", "categoria": "clientes", "skill": "procesar-reunion"},
+    {"patron": "proyecto demo", "destino": "Proyectos/Proyecto Demo", "categoria": "trabajo", "skill": "procesar-reunion"},
+    {"patron": "semanal del equipo", "destino": "Equipo/Semanales", "categoria": "trabajo", "skill": "procesar-reunion"}
+  ],
+  "_default": {
+    "_doc": "Lo que no matchea ningún patrón. Se destila igual y espera acá un lugar propio.",
+    "destino": "por-ubicar",
+    "skill": "procesar-reunion"
+  }
+}

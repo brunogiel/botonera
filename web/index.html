@@ -71,6 +71,18 @@
   }
   .pin:focus{outline:2px solid var(--brand);outline-offset:1px}
   .pin[disabled]{opacity:.6}
+  .ent-campo{
+    display:block;width:100%;margin:0 0 12px;padding:13px 14px;font:inherit;font-size:16px;   /* 16px: con menos, el iPhone hace zoom */
+    border:.5px solid var(--line-strong);border-radius:var(--r-m);background:var(--surface);color:inherit;
+  }
+  .ent-campo:focus{outline:2px solid var(--brand);outline-offset:1px}
+  .ent-campo[disabled]{opacity:.6}
+  .ent-cod{font-size:28px;letter-spacing:.3em;padding-left:calc(8px + .3em);-webkit-text-security:none}
+  .ent-qr{display:block;margin:0 auto 14px;padding:10px;background:#fff;border-radius:var(--r-m)}   /* blanco siempre: la camara lo necesita */
+  .entrada p.ent-chico{font-size:13px;margin:0 0 8px}
+  .ent-clave{display:block;margin:0 0 20px;padding:10px;border:.5px solid var(--line-strong);border-radius:var(--r-m);background:var(--surface);
+    font-size:13px;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
+  .entrada #b-otra{margin-top:12px}
   .aviso{margin-top:12px;font-size:13px;color:var(--muted);min-height:1.4em}
   .aviso.err{color:var(--no)}
   .aviso.ok{color:var(--go)}
@@ -736,6 +748,30 @@
   .hsnz-i .hs svg{width:13px;height:13px;flex:none;fill:none;stroke:#3A3837;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
   .hsnz-i .hs.mal{color:#8a3b2a}
   .hsnz-i .sw-b{flex:none;color:#1C1B1B;cursor:pointer}
+  /* para la compu: opcion del sheet, fila del home, guardadas en Snoozeadas y chip de la card negra */
+  .sw-snz-compu{
+    display:flex;align-items:center;gap:10px;width:100%;min-height:54px;margin-bottom:10px;border:2px solid #1C1B1B;border-radius:12px;
+    background:#DCEFEE;color:#1C1B1B;padding:8px 14px;text-align:left;line-height:1.25;font-size:15px;font-weight:700;cursor:pointer;
+  }
+  .sw-snz-compu[disabled]{opacity:.55;cursor:default}
+  .sw-snz-compu .op-l{display:flex;flex-direction:row;align-items:center;gap:10px;min-width:0}
+  .sw-snz-compu svg{width:24px;height:24px;flex:none;fill:none;stroke:#1C1B1B;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .sw-snz-compu .op-t{display:flex;flex-direction:column;gap:2px}
+  .sw-snz-compu .op-s{display:block;font-size:12.5px;font-weight:600;color:#3A3837}
+  .sw-snz-sep{margin:4px 2px 6px;font-size:12px;font-weight:700;color:#6B6866;text-transform:uppercase;letter-spacing:.05em}
+  .hsnz-i.compu{background:#F1F8F7}
+  .hsnz-i .hs.lap{color:#1F6F6B}
+  .hsnz-i .hs.lap svg{stroke:#1F6F6B;fill:none;stroke-width:2.4}
+  .hmarcas{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:3px;font-size:12.5px}
+  .hlap{display:inline-flex;align-items:center;gap:4px;font-weight:700;color:#1F6F6B;white-space:nowrap}
+  .hlap.snz{color:#8A5300}
+  .hlap.snz svg{stroke:#8A5300}
+  .chip-lap.snz{border-color:#8A5300;background:#FBEBCB;color:#8A5300}
+  .chip-lap.snz svg{stroke:#8A5300}
+  .hlap svg{width:14px;height:14px;flex:none;fill:none;stroke:#1F6F6B;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .sw-cx-lap{margin:0}
+  .chip-lap{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border:1.5px solid #1F6F6B;border-radius:99px;background:#DCEFEE;font-size:12px;font-weight:800;color:#1F6F6B}
+  .chip-lap svg{width:16px;height:16px;flex:none;fill:none;stroke:#1F6F6B;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
      /* el ▶ de cada item: el mismo circulo negro de las filas de arriba */
 
@@ -1157,7 +1193,16 @@ function fuenteHTML(it, cls){
 }
 function ms(t){ return t ? new Date(t).getTime() : 0; }
 // snooze: una botonera esta dormida si snooze_hasta > ahora. Un solo lugar para el filtro
-function dormida(f){ return !!f && f.estado === 'abierta' && !!f.snooze_hasta && ms(f.snooze_hasta) > Date.now(); }   // una fila cerrada con snooze_hasta futuro no duerme
+// para la compu: compu = pantalla ancha con puntero fino. Se evalua en cada uso (la ventana puede achicarse), nunca se cachea
+function esCompu(){ try{ return !!(window.matchMedia && window.matchMedia('(min-width: 860px) and (hover: hover) and (pointer: fine)').matches); }catch(e){ return false; } }
+// «Verla acá»: las guardadas para la compu que esta visita abrio en el celu. Solo en memoria; se borra al salir del mazo
+function compuVer(c){ return !!(estado.compuVer && estado.compuVer[c]); }
+// el filtro es UNO solo: una guardada para la compu no duerme en la compu ni mientras la miras con «Verla acá»
+function dormida(f){
+  if(!f || f.estado !== 'abierta' || !f.snooze_hasta || ms(f.snooze_hasta) <= Date.now()) return false;   // una fila cerrada con snooze_hasta futuro no duerme
+  if(f.para_compu_at && (esCompu() || compuVer(f.clave))) return false;
+  return true;
+}
 // la llegada de una fila: greatest(created_at, snooze_hasta) cuando ya desperto (la calcula bm_lista); sin ella, created_at
 function llegadaDe(f){ return f ? (f.llegada || f.created_at) : null; }
 function haceCuanto(t){
@@ -1254,7 +1299,8 @@ function armarTandas(filas){
 }
 // cache: se rearma solo cuando cambia el arreglo de filas
 function tandas(){
-  if(estado.tandasDe !== estado.filas){ estado.tandasDe = estado.filas; estado.tandasVal = armarTandas(estado.filas); }
+  var kc = (esCompu() ? 'c' : 'm') + '|' + Object.keys(estado.compuVer || {}).sort().join(',');   // compu o celu y «Verla acá»: cambian que filas duermen
+  if(estado.tandasDe !== estado.filas || estado.tandasK !== kc){ estado.tandasDe = estado.filas; estado.tandasK = kc; estado.tandasVal = armarTandas(estado.filas); }
   return estado.tandasVal;
 }
 function tandaSel(){ return estado.sel ? (tandas().mapa[estado.sel] || null) : null; }
@@ -1326,9 +1372,15 @@ function bloqueoTxt(d){
   var cuando = m > 0 ? (m < 60 ? 'en ' + m + (m === 1 ? ' minuto' : ' minutos') : 'en ' + Math.ceil(m / 60) + (Math.ceil(m / 60) === 1 ? ' hora' : ' horas')) : 'más tarde';
   return 'Demasiados intentos. Probá de nuevo ' + cuando + '. Se puede levantar antes con pin.py desbloquear desde la compu.';
 }
+// con que se entra: lo elige el instalador y llega por config.js. Es solo que pantalla mostrar: lo hace cumplir la base, que acepta una sola credencial
+var ACCESO = CFG.acceso === 'usuario' || CFG.acceso === 'supabase' ? CFG.acceso : 'pin';
 function vistaEntrada(msg, esErr){
   swipeDesmontar(); estado.swd = null; estado.hd = {}; estado.listaCargada = false; estado.homeVisto = false; estado.homeEnvs = {}; estado.homeEnviando = false; estado.festejo = null;
   document.body.classList.remove('con-barra');
+  if(ACCESO === 'pin') entradaPin(msg, esErr); else entradaCuenta(msg, esErr);
+}
+function entrarCon(token){ guardarToken(token); estado.token = token; vistaApp(); }
+function entradaPin(msg, esErr){
   raiz.innerHTML =
     '<div class="entrada">' +
       '<h1>Botonera</h1>' +
@@ -1355,19 +1407,14 @@ function vistaEntrada(msg, esErr){
     sb.rpc('bm_entrar', {p_pin: pin}).then(function(r){
       if(r.error || !r.data){ di('No pude conectar. Probá de nuevo.', 'err'); libre(); return; }
       var d = r.data;
-      if(d.ok && d.token){
-        guardarToken(d.token);
-        estado.token = d.token;
-        vistaApp();
-        return;
-      }
+      if(d.ok && d.token){ entrarCon(d.token); return; }
       if(d.motivo === 'pin_incorrecto'){
         var n = Math.max(0, MAX_FALLOS - (Number(d.fallos) || 0));
         di('PIN incorrecto. ' + (n === 1 ? 'Te queda 1 intento.' : 'Te quedan ' + n + ' intentos.'), 'err');
       } else if(d.motivo === 'bloqueado'){
         di(bloqueoTxt(d), 'err');
       } else if(d.motivo === 'sin_pin'){
-        di('Todavía no hay PIN puesto.', 'err');
+        di('Todavía no hay PIN puesto. Si elegiste otra forma de entrar, corré ./install.sh --acceso con esa forma y volvé a subir la web.', 'err');
       } else {
         di('No pude entrar. Probá de nuevo.', 'err');
       }
@@ -1381,6 +1428,149 @@ function vistaEntrada(msg, esErr){
   });
   document.getElementById('f-pin').onsubmit = function(e){ e.preventDefault(); enviar(); };
   inp.focus();
+}
+// el formulario de 'usuario' (usuario y contraseña de la base) y de 'supabase' (mail y contraseña de la cuenta, y despues el codigo)
+// name y autocomplete van asi para que el gestor de contraseñas (iCloud, 1Password, Google) lo reconozca y lo complete
+function entradaCuenta(msg, esErr){
+  var conMail = ACCESO === 'supabase', quien = conMail ? 'Mail' : 'Usuario';
+  raiz.innerHTML =
+    '<div class="entrada">' +
+      '<h1>Botonera</h1>' +
+      '<p>Entrá con tu ' + quien.toLowerCase() + '.</p>' +
+      '<form id="f-usr" novalidate>' +
+        '<input class="ent-campo" id="i-usr" name="username" type="' + (conMail ? 'email' : 'text') + '" autocomplete="username" autocapitalize="none" ' +
+          'autocorrect="off" spellcheck="false" placeholder="' + quien + '" aria-label="' + quien + '" autofocus>' +
+        '<input class="ent-campo" id="i-con" name="password" type="password" autocomplete="current-password" ' +
+          'placeholder="Contraseña" aria-label="Contraseña">' +
+        '<button class="btn primario" type="submit" id="b-usr">Entrar</button>' +
+      '</form>' +
+      '<div class="aviso' + (esErr ? ' err' : '') + '" id="aviso" role="status">' + esc(msg || '') + '</div>' +
+    '</div>';
+  var aviso = document.getElementById('aviso');
+  var usr = document.getElementById('i-usr'), con = document.getElementById('i-con'), btn = document.getElementById('b-usr');
+  var enviando = false;
+  function di(t, cls){ aviso.className = 'aviso' + (cls ? ' ' + cls : ''); aviso.textContent = t; }
+  function ocupado(si){ enviando = si; usr.disabled = con.disabled = btn.disabled = si; }
+  function falla(t){ di(t, 'err'); ocupado(false); con.value = ''; con.focus(); }
+  document.getElementById('f-usr').onsubmit = function(e){
+    e.preventDefault();
+    if(enviando) return;
+    if(!usr.value.trim()){ di('Falta el ' + quien.toLowerCase() + '.', 'err'); usr.focus(); return; }
+    if(!con.value){ di('Falta la contraseña.', 'err'); con.focus(); return; }
+    var entrar = conMail ? cuentaEntrar : usuarioEntrar;
+    ocupado(true); di('');
+    entrar(usr.value, con.value).then(function(r){
+      if(r.token) entrarCon(r.token);
+      else if(r.aut) entradaCodigo(r.aut);
+      else falla(r.error);
+    }).catch(function(){ falla(SIN_RED); });
+  };
+  usr.focus();
+}
+var SIN_RED = 'No pude conectar. Probá de nuevo.';
+function usuarioEntrar(usuario, contrasena){
+  return sb.rpc('bm_entrar_usuario', {p_usuario: usuario, p_contrasena: contrasena}).then(function(r){
+    var d = r.data;
+    if(r.error || !d) return {error: SIN_RED};
+    if(d.ok && d.token) return {token: d.token};
+    if(d.motivo === 'credenciales') return {error: 'Usuario o contraseña incorrectos.'};
+    if(d.motivo === 'bloqueado') return {error: bloqueoTxt(d)};
+    if(d.motivo === 'sin_usuario') return {error: 'Todavía no hay usuario puesto. Corré pin.py usuario desde la compu.'};
+    return {error: 'No pude entrar. Probá de nuevo.'};
+  });
+}
+
+/* la cuenta de Supabase: contraseña -> codigo de la app -> bm_entrar_supabase da el mismo token que el PIN, y la cuenta se cierra.
+   Va con un cliente aparte: si entrara con `sb`, las demas RPC saldrian con el JWT de la cuenta y la base solo se las deja a la clave publica. */
+function cuentaError(err){
+  var c = String(err && err.code || ''), st = Number(err && err.status) || 0;
+  if(st === 429 || /rate_limit/.test(c)) return 'Demasiados intentos. Probá de nuevo en unos minutos.';
+  if(c === 'invalid_credentials') return 'Mail o contraseña incorrectos.';
+  if(c === 'email_not_confirmed') return 'Esa cuenta está sin confirmar. Confirmala en el panel de Supabase, en Authentication.';
+  if(c === 'mfa_verification_failed') return 'Ese código no es. Probá con el siguiente.';
+  if(/^mfa_.*_not_enabled$/.test(c)) return 'Tu proyecto de Supabase tiene apagados los códigos. Prendelos en Authentication, Multi-Factor (TOTP).';
+  return st >= 400 && st < 500 ? 'No pude entrar. Probá de nuevo.' : SIN_RED;
+}
+function cuentaCerrar(aut){ aut.auth.signOut({scope: 'local'}).catch(function(){}); }
+function cuentaToken(aut){
+  return aut.rpc('bm_entrar_supabase').then(function(r){
+    var d = r.data;
+    if(!r.error && d && d.motivo === 'falta_codigo') return {aut: aut};
+    cuentaCerrar(aut);
+    if(r.error || !d) return {error: SIN_RED};
+    if(d.ok && d.token) return {token: d.token};
+    if(d.motivo === 'sin_supabase') return {error: 'Todavía no hay una cuenta puesta. Corré pin.py supabase desde la compu.'};
+    if(d.motivo === 'otra_cuenta') return {error: 'Esa cuenta no es la de esta botonera.'};
+    return {error: 'No pude entrar. Probá de nuevo.'};
+  });
+}
+function cuentaEntrar(mail, contrasena){
+  var aut = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: {persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'bm-cuenta'}
+  });
+  return aut.auth.signInWithPassword({email: mail.trim(), password: contrasena}).then(function(r){
+    return r.error ? {error: cuentaError(r.error)} : cuentaToken(aut);
+  });
+}
+// el segundo paso: el codigo de 6 digitos. La primera vez, ademas, da de alta la app que los genera
+function entradaCodigo(aut){
+  raiz.innerHTML = '<div class="entrada"><h1>Botonera</h1><p>Un momento…</p></div>';
+  function afuera(err){ cuentaCerrar(aut); vistaEntrada(err ? cuentaError(err) : SIN_RED, true); }
+  aut.auth.mfa.listFactors().then(function(r){
+    if(r.error){ afuera(r.error); return; }
+    if(r.data.totp.length){ codigoPintar(aut, r.data.totp[0].id, null); return; }   // totp trae solo los verificados
+    var aMedias = r.data.all.filter(function(f){ return f.status !== 'verified'; });   // un alta que quedo sin terminar
+    return Promise.all(aMedias.map(function(f){ return aut.auth.mfa.unenroll({factorId: f.id}); })).then(function(){
+      return aut.auth.mfa.enroll({factorType: 'totp', friendlyName: 'Botonera', issuer: 'Botonera'});
+    }).then(function(a){ if(a.error) afuera(a.error); else codigoPintar(aut, a.data.id, a.data.totp); });
+  }).catch(function(){ afuera(null); });
+}
+function codigoPintar(aut, factorId, alta){
+  raiz.innerHTML =
+    '<div class="entrada">' +
+      '<h1>Botonera</h1>' +
+      (alta ?
+        '<p>Falta un paso, por única vez. Sumá Botonera a tu app de códigos: 1Password, Contraseñas del iPhone, Google Authenticator u otra.</p>' +
+        '<img class="ent-qr" id="qr" width="180" height="180" alt="QR para tu app de códigos">' +
+        '<p class="ent-chico">¿Estás en el celu? <a id="a-otp">Abrila en tu app</a>, o copiá esta clave:</p>' +
+        '<code class="ent-clave" id="clave"></code>' +
+        '<p>Después, poné el código de 6 dígitos que te muestra.</p>'
+      : '<p>Poné el código de 6 dígitos de tu app.</p>') +
+      '<form id="f-cod" autocomplete="off">' +
+        '<input class="pin ent-cod" id="i-cod" name="code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" ' +
+          'autocomplete="one-time-code" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Código de 6 dígitos">' +
+        '<button class="btn primario" type="submit" id="b-cod">Entrar</button>' +
+      '</form>' +
+      '<div class="aviso" id="aviso" role="status"></div>' +
+      '<button class="btn" type="button" id="b-otra">Empezar de nuevo</button>' +
+    '</div>';
+  if(alta){
+    // el QR llega como svg suelto detras de «data:»: se codifica entero, para que ningun caracter corte la URL
+    document.getElementById('qr').src = 'data:image/svg+xml;utf-8,' + encodeURIComponent(String(alta.qr_code).replace(/^data:image\/svg\+xml;utf-8,/, ''));
+    document.getElementById('clave').textContent = alta.secret;
+    if(/^otpauth:\/\//.test(alta.uri)) document.getElementById('a-otp').href = alta.uri;
+  }
+  var aviso = document.getElementById('aviso'), inp = document.getElementById('i-cod'), btn = document.getElementById('b-cod');
+  var enviando = false;
+  function di(t, cls){ aviso.className = 'aviso' + (cls ? ' ' + cls : ''); aviso.textContent = t; }
+  function falla(t){ di(t, 'err'); enviando = false; inp.disabled = btn.disabled = false; inp.value = ''; inp.focus(); }
+  function enviar(){
+    if(enviando) return;
+    if(!/^[0-9]{6}$/.test(inp.value)){ di('Son 6 dígitos.', 'err'); inp.focus(); return; }
+    enviando = true; inp.disabled = btn.disabled = true; di('');
+    aut.auth.mfa.challengeAndVerify({factorId: factorId, code: inp.value}).then(function(r){
+      if(r.error){ falla(cuentaError(r.error)); return; }
+      return cuentaToken(aut).then(function(t){ if(t.token) entrarCon(t.token); else vistaEntrada(t.error || SIN_RED, true); });
+    }).catch(function(){ falla(SIN_RED); });
+  }
+  inp.addEventListener('input', function(){
+    var limpio = inp.value.replace(/[^0-9]/g, '').slice(0, 6);
+    if(limpio !== inp.value) inp.value = limpio;
+    if(limpio.length === 6) enviar();
+  });
+  document.getElementById('f-cod').onsubmit = function(e){ e.preventDefault(); enviar(); };
+  document.getElementById('b-otra').onclick = function(){ cuentaCerrar(aut); vistaEntrada(); };
+  if(!alta) inp.focus();
 }
 
 function salir(){
@@ -2670,7 +2860,10 @@ function swipeLlego(s){
 
 /* ----- el mazo ----- */
 function swipeMontar(deck){
+  var cv = estado.compuVer, cvQuedan = {};   // «Verla acá»: swipeDesmontar la borra; el mazo nuevo conserva solo la de sus propias botoneras
+  if(cv && deck && deck.bots) deck.bots.forEach(function(b){ if(cv[b.clave]) cvQuedan[b.clave] = true; });
   swipeDesmontar();
+  if(Object.keys(cvQuedan).length){ estado.compuVer = cvQuedan; estado.tandasDe = null; }
   deck = deck || swDeckUna(); if(!deck || !deck.temas.length) return;
   var root = document.createElement('div');
   root.className = 'sw'; root.id = 'sw';
@@ -2679,7 +2872,7 @@ function swipeMontar(deck){
   document.body.appendChild(root);
   document.documentElement.classList.add('sw-lock');
   var sw = estado.sw = {el: root, main: root.querySelector('#sw-main'), sheetEl: root.querySelector('#sw-sheet'), clave: deck.clave || null,
-    modo: deck.modo, multi: deck.modo !== 'una', temas: deck.temas, todas: deck.todas, por: deck.por, bots: deck.bots || null, catNombre: deck.catNombre || '', catId: deck.catId || '',
+    modo: deck.modo, titulo: deck.titulo || '', multi: deck.modo !== 'una', temas: deck.temas, todas: deck.todas, por: deck.por, bots: deck.bots || null, catNombre: deck.catNombre || '', catId: deck.catId || '',
     tema: 0, cola: [], salt: {}, hist: [], ctxVisto: {}, envio: null, envs: {}, enviando: false, enviadoAlgo: false, aviso: '', arr: false, anim: false, sheet: null,
     rearmar: false, resumen: false, lista: null, tw: null, g: null, px: 0, py: 0, d: null, ultN: null, pd: null};
   swipeArmar(sw, null);
@@ -2710,6 +2903,7 @@ function swipeDesmontar(){
     if(sw.el && sw.el.parentNode) sw.el.parentNode.removeChild(sw.el);
   }
   estado.sw = null;
+  if(estado.compuVer && Object.keys(estado.compuVer).length){ estado.compuVer = {}; estado.tandasDe = null; }   // «Verla acá» termina con el mazo: sin enviar, vuelve a Snoozeadas
   snzInert(false);
   document.documentElement.classList.remove('sw-lock');
   snzToastPoner();
@@ -2888,6 +3082,15 @@ function swCtxCarpeta(b){
   for(var i = 1; i <= k; i++) h += '<span class="sw-hoja" style="--i:' + i + '" aria-hidden="true"></span>';
   return h + '<div class="sw-tab">' + catIcono(b.cat) + '<span class="sw-tn">' + esc(b.cat.nombre) + '</span><span class="sw-tc"> · <b>' + b.items.length + '</b></span></div>';
 }
+// el chip «Guardada para la compu · <cuando>»: en la card negra de una botonera guardada, en celu y en compu
+function compuChipHTML(clave){
+  var f = clave ? snzFila(clave) : null; if(!f || f.estado !== 'abierta') return '';
+  if(!f.para_compu_at){   // volvio del snooze: el mismo chip, con el reloj
+    if(!f.snooze_hasta || ms(f.snooze_hasta) > Date.now()) return '';
+    return '<p class="sw-cx-lap"><span class="chip-lap snz">' + SNZ_RELOJ + esc('Volvió del snooze · ' + haceCuanto(f.snooze_hasta)) + '</span></p>';
+  }
+  return '<p class="sw-cx-lap"><span class="chip-lap">' + COMPU_LAP + esc('Guardada para la compu · ' + haceCuanto(f.para_compu_at)) + '</span></p>';
+}
 // cuerpo del card de contexto (el mismo en el mazo y en la hoja): titulo, contexto, sesion, temas, intro y fyi plegado. La categoria y el numero de cards van en la pestaña
 function swCtxCuerpo(b){
   var dat = b.dat, n = b.items.length, hace = haceCuanto(b.creada);
@@ -2896,7 +3099,7 @@ function swCtxCuerpo(b){
   var f = dat.fyi && typeof dat.fyi === 'object' ? dat.fyi : null;
   var h = '<div class="sw-cx-k">De qué va</div>' +
     '<h2>' + esc(b.titulo) + '</h2>' + (dat.contexto ? '<p class="sw-ctx">' + lnk(dat.contexto) + '</p>' : '') +
-    (ses ? '<p class="sw-cx-ses">' + esc(ses) + '</p>' : '') +
+    (ses ? '<p class="sw-cx-ses">' + esc(ses) + '</p>' : '') + compuChipHTML(b.clave) +
     '<p class="sw-cx-n">' + esc(b.nTemas > 1 ? 'Repartidas en ' + b.nTemas + ' temas' : pl(n, 'card', 'cards')) + '</p>' +
     (b.d ? reemplazadasDeVuelta(b.d).map(function(it){
       return '<p class="sw-vieja"><b>Ya no aplica:</b> ' + esc(it.titulo) + ' · la reemplaza la card ' + esc(refReemplazo(it).split('#')[1]) + ' de otra botonera</p>';
@@ -2946,6 +3149,7 @@ function swipeRender(){
   if(sw.multi){
     // Swipear todo: «2 de 9 · 7/23 marcadas»; una categoria: «Casa · 2 de 9»
     if(sw.modo === 'cat') prog = '<b>' + esc(sw.catNombre) + '</b> · ' + (v === 'card' ? pos + ' de ' + ct.tot : ct.hechas + '/' + ct.tot + ' marcadas');
+    else if(sw.titulo) prog = '<b>' + esc(sw.titulo) + '</b> · ' + (v === 'card' ? pos + ' de ' + ct.tot + ' · ' : '') + c.hechas + '/' + c.tot + ' marcadas';   // «Para la compu · 2 de 9 · 0/9 marcadas»
     else prog = (v === 'card' ? '<b>' + pos + ' de ' + ct.tot + '</b> · ' : '') + c.hechas + '/' + c.tot + ' marcadas';
   } else if(v === 'fin') prog = c.hechas + '/' + c.tot + ' marcadas';
   else {
@@ -3367,7 +3571,7 @@ function swClick(e){
   // click fantasma: con el mouse (detail > 0) vale solo si la presion arranco en ese mismo boton, no en lo que haya quedado debajo del cursor
   if(e.detail > 0 && sw.pd && !b.contains(sw.pd)) return;
   var a = b.getAttribute('data-a');
-  if(sw.sheet === 'snz' && a !== 'snz-op' && a !== 'snz-cerrar' && a !== 'snz-ahora') return;   // con «¿Cuándo vuelve?» abierto, nada del mazo de atrás reacciona
+  if(sw.sheet === 'snz' && a !== 'snz-op' && a !== 'snz-compu' && a !== 'snz-cerrar' && a !== 'snz-ahora') return;   // con «¿Cuándo vuelve?» abierto, nada del mazo de atrás reacciona
   if(sw.sheet === 'det' && SW_BARRA[a]){
     // las casillas marcadas en el Detalle pasan a las de la card antes de que «Listo» las lea
     var chk = Array.prototype.map.call(sw.sheetEl.querySelectorAll('input[data-chk]'), function(i){ return i.checked; });
@@ -3413,6 +3617,7 @@ function swClick(e){
   if(a === 'snooze'){ snzAbrir(); return; }
   if(a === 'snz-cerrar'){ snzCerrar(sw); return; }
   if(a === 'snz-op'){ snzElegir(b.getAttribute('data-id')); return; }
+  if(a === 'snz-compu'){ snzCompu(); return; }
   if(a === 'snz-ahora'){ ahMandar(); return; }
   if(mqClick(sw, a, b) || revClick(sw, a, b)) return;
   if(a === 'salir'){ if(sw.multi) swipeSalirMulti(); else volverALista(); }
@@ -3606,9 +3811,9 @@ function snzOpciones(t){
 function snzFila(clave){ return estado.filas.filter(function(f){ return f.clave === clave; })[0] || null; }
 // lo que la pagina sabe y la proxima bm_lista todavia no refleja (snooze/despertar hechos aca): {hasta, ts}. ts = el numero de la ultima bm_lista
 // pedida cuando la base contesto el OK. Una respuesta de bm_lista pedida ANTES (seq <= ts) es vieja y se le reaplica; una pedida despues ya lo refleja y lo borra
-function snzFijarLocal(clave, hasta){
+function snzFijarLocal(clave, hasta, compu){   // compu: ISO de para_compu_at si la guardaron para la compu; sin el, la marca se limpia
   var L = estado.snzLocal || (estado.snzLocal = {});
-  L[clave] = {hasta: hasta, ts: estado.listaSeq || 0};
+  L[clave] = {hasta: hasta, compu: compu || null, ts: estado.listaSeq || 0};
 }
 function snzAplicarLocal(seq){
   var L = estado.snzLocal; if(!L) return;
@@ -3617,6 +3822,7 @@ function snzAplicarLocal(seq){
     if(seq > x.ts){ delete L[clave]; return; }   // pedida despues del OK: ya lo refleja
     var f = snzFila(clave); if(!f || f.estado !== 'abierta') return;
     f.snooze_hasta = x.hasta;
+    f.para_compu_at = x.compu || null;
     if(ms(x.hasta) <= Date.now()) f.llegada = x.hasta;   // despertada: vuelve arriba
   });
 }
@@ -3643,6 +3849,7 @@ function snzOpsHTML(ops){
       (o.antes ? '<span class="tag-warn">vence antes</span>' : '') + '</span><span class="op-w"><b>' + esc(o.cuando.slice(0, i)) + '</b> ' + esc(o.cuando.slice(i + 1)) + '</span></button>';
   }).join('');
 }
+var SNZ_BTNS = '.sw-snz-op,.sw-snz-compu,.sw-snz-ahora';   // todo lo que se apaga con una RPC en vuelo
 // el sheet «¿Cuando vuelve?»: sube desde abajo sobre la card oscurecida. Solo desde la card negra de contexto
 function snzAbrir(){
   var sw = estado.sw; if(!sw || sw.sheet || sw.anim) return false;
@@ -3654,7 +3861,7 @@ function snzAbrir(){
   sw.sheetEl.className = 'sw-sheet snz';
   sw.sheetEl.innerHTML = '<div class="sw-snz-scrim" data-a="snz-cerrar"></div><div class="sw-snz-pos"><div class="sw-snz-hoja" role="dialog" aria-modal="true" aria-labelledby="snz-tit" tabindex="-1">' +
     '<span class="sw-snz-asa" aria-hidden="true"></span><h3 id="snz-tit">¿Cuándo vuelve?</h3>' +
-    '<p class="sw-snz-sub">Se va de «Por decidir» y vuelve sola con tus marcas.</p><div class="sw-snz-ops">' + snzOpsHTML(ops) + '</div>' + ahBotonHTML(e.clave, b) + '<div class="sw-snz-err" role="alert"></div>' +
+    '<p class="sw-snz-sub">Se va de «Por decidir» y vuelve sola con tus marcas.</p>' + compuOpHTML() + '<div class="sw-snz-ops">' + snzOpsHTML(ops) + '</div>' + ahBotonHTML(e.clave, b) + '<div class="sw-snz-err" role="alert"></div>' +
     '<button type="button" class="sw-big alt" data-a="snz-cerrar">Cancelar</button></div></div>';
   snzInert(true);
   var dlg = sw.sheetEl.querySelector('.sw-snz-hoja'); if(dlg) try{ dlg.focus({preventScroll: true}); }catch(_){}   // el foco entra al sheet sin marcar ninguna opcion
@@ -3671,7 +3878,7 @@ function snzCerrar(sw){
 function snzError(sw, motivo, que){
   var er = sw.sheetEl.querySelector('.sw-snz-err');
   if(er) er.textContent = 'No se pudo ' + (que || 'snoozear') + ': ' + motivo + (/volvé a entrar$/.test(motivo) ? '.' : '. Probá de nuevo.');
-  Array.prototype.forEach.call(sw.sheetEl.querySelectorAll('.sw-snz-op,.sw-snz-ahora'), function(x){ x.disabled = false; });
+  Array.prototype.forEach.call(sw.sheetEl.querySelectorAll(SNZ_BTNS), function(x){ x.disabled = false; });
 }
 // la opcion elegida ya paso (el sheet estuvo abierto un buen rato): se recalculan las opciones con la hora de ahora
 function snzHoraVieja(sw, c){
@@ -3682,40 +3889,58 @@ function snzHoraVieja(sw, c){
   var er = sw.sheetEl.querySelector('.sw-snz-err'); if(er) er.textContent = 'Esa hora ya pasó, elegí otra.';
   var dlg = sw.sheetEl.querySelector('.sw-snz-hoja'); if(dlg) try{ dlg.focus({preventScroll: true}); }catch(_){}
 }
+// guardar para la compu: «En la compu» del sheet. 100 anios de snooze en la base; aca solo se ve la marca
+var COMPU_ANIOS = 100;
+function compuLocal(){
+  var ahora = Date.now();
+  return {hasta: new Date(ahora + COMPU_ANIOS * 365.25 * 86400000).toISOString(), compu: new Date(ahora).toISOString(), txt: 'Guardada para la compu'};
+}
 // elegir una opcion: bm_snoozear; recien con el OK la botonera sale del mazo
 function snzElegir(id){
   var sw = estado.sw, c = sw && sw.snzCtx; if(!sw || sw.sheet !== 'snz' || !c || sw.snzBusy) return;
-  var op = c.ops.filter(function(o){ return o.id === id; })[0], token = estado.token; if(!op || !token) return;
+  var op = c.ops.filter(function(o){ return o.id === id; })[0]; if(!op || !estado.token) return;
   var hasta = new Date(op.hasta).toISOString();
+  snzGuardar(sw, c, 'bm_snoozear', {p_hasta: hasta}, {hasta: hasta, compu: null, cuando: snzCuando(op.hasta)});
+}
+function snzCompu(){
+  var sw = estado.sw, c = sw && sw.snzCtx; if(!sw || sw.sheet !== 'snz' || !c || sw.snzBusy || !estado.token) return;
+  snzGuardar(sw, c, 'bm_para_compu', {}, compuLocal());
+}
+// la RPC de un snooze o de «para la compu»: mismo manejo de busy, cancelada, error y token. loc = lo que la pagina sabe apenas la base dice OK
+function snzGuardar(sw, c, rpc, params, loc){
+  var token = estado.token; if(!token) return;
   sw.snzBusy = true;
-  Array.prototype.forEach.call(sw.sheetEl.querySelectorAll('.sw-snz-op,.sw-snz-ahora'), function(x){ x.disabled = true; });
+  Array.prototype.forEach.call(sw.sheetEl.querySelectorAll(SNZ_BTNS), function(x){ x.disabled = true; });
   var er = sw.sheetEl.querySelector('.sw-snz-err'); if(er) er.textContent = '';
-  function falla(motivo){ sw.snzBusy = false; if(estado.sw === sw && sw.sheet === 'snz' && sw.snzCtx === c) snzError(sw, motivo); }
-  sb.rpc('bm_snoozear', {p_token: token, p_clave: c.clave, p_hasta: hasta}).then(function(r){
+  function falla(motivo){ sw.snzBusy = false; if(estado.sw === sw && sw.sheet === 'snz' && sw.snzCtx === c) snzError(sw, motivo, rpc === 'bm_para_compu' ? 'guardar' : ''); }
+  var args = {p_token: token, p_clave: c.clave};
+  Object.keys(params).forEach(function(k){ args[k] = params[k]; });
+  sb.rpc(rpc, args).then(function(r){
     if(token !== estado.token) return;
     if(r.error && tokenMalo(r.error)){ sesionVencida(); return; }
     if(c.cancelada){   // se cerro el sheet con la RPC en vuelo: no se saca nada del mazo; la proxima bm_lista manda
-      if(!r.error){ if(r.data === 'abierta') snzFijarLocal(c.clave, hasta); cargarLista(); }
+      if(!r.error){ if(r.data === 'abierta') snzFijarLocal(c.clave, loc.hasta, loc.compu); cargarLista(); }
       return;
     }
     if(r.error){
-      if(/hora inv[aá]lida/i.test(String(r.error.message || ''))) snzHoraVieja(sw, c); else falla(r.error.message || 'error');
+      if(rpc === 'bm_snoozear' && /hora inv[aá]lida/i.test(String(r.error.message || ''))) snzHoraVieja(sw, c); else falla(r.error.message || 'error');
       return;
     }
     if(r.data !== 'abierta'){ falla('ya estaba ' + r.data); cargarLista(); return; }   // otro dispositivo la decidio o la cerro
     sw.snzBusy = false;
-    if(estado.sw === sw) snzListo(sw, c, op, hasta);
+    if(estado.sw === sw) snzListo(sw, c, loc);
   }, function(err){ if(token === estado.token && !c.cancelada) falla((err && err.message) || 'sin conexión'); });
 }
 // la base dijo OK: la botonera duerme desde ya (el proximo bm_lista lo confirma), sale del mazo y aparece el aviso con Deshacer
-function snzListo(sw, c, op, hasta){
-  snzFijarLocal(c.clave, hasta);
-  var f = snzFila(c.clave); if(f) f.snooze_hasta = hasta;
+function snzListo(sw, c, loc){
+  snzFijarLocal(c.clave, loc.hasta, loc.compu);
+  var f = snzFila(c.clave); if(f){ f.snooze_hasta = loc.hasta; f.para_compu_at = loc.compu || null; }
+  if(loc.compu && estado.compuVer) delete estado.compuVer[c.clave];   // guardada desde «Verla acá»: sin el override, el home la saca de Por decidir
   estado.tandasDe = null;
   homeCargar();   // poda del home la que duerme ANTES de repintar el mazo: si no, la pantalla de fin la ofrece en «Seguí en …»
   var sel = sw.multi ? null : estado.sel;   // el mazo de una sola botonera se destruye al volver a la lista: el Deshacer necesita saber a cual volver
   swipeCerrarHoja();
-  snzToastMostrar(c.clave, snzCuando(op.hasta), sel);
+  if(loc.txt) snzToastMostrar(c.clave, null, sel, loc.txt, true); else snzToastMostrar(c.clave, loc.cuando, sel);
   if(sw.multi){ snzQuitar(sw, c.clave); sw.ultN = null; swipeRender(); }   // el mazo pasa a la siguiente botonera, o a la pantalla de fin
   else volverALista();
   homeCargar(); homePintar();
@@ -3768,15 +3993,15 @@ function snzSacarDormidas(){
 /* ----- aviso «Snoozeada hasta … · Deshacer» (5 s): vive aparte del mazo (hijo del mazo, no de la card) y se anuncia en la region viva ----- */
 function snzAnunciar(txt){ var l = document.getElementById('snz-live'); if(l) l.textContent = txt; }
 // `txt`: un aviso propio sin Deshacer (el «Ahora no: N cards» de ahListo: la respuesta ya salio, no hay vuelta)
-function snzToastMostrar(clave, cuando, sel, txt){
+function snzToastMostrar(clave, cuando, sel, txt, conDeshacer){   // conDeshacer: un aviso propio (txt) que igual se puede deshacer («Guardada para la compu»)
   snzToastQuitar();
   var el = document.createElement('div');
   el.className = 'snz-toast';
-  el.innerHTML = '<div class="snz-toast-in"><span class="snz-msg">' + esc(txt || 'Snoozeada hasta ' + cuando) + '</span>' + (txt ? '' : '<button type="button" data-snz="deshacer">Deshacer</button>') + '</div>' +
+  el.innerHTML = '<div class="snz-toast-in"><span class="snz-msg">' + esc(txt || 'Snoozeada hasta ' + cuando) + '</span>' + (txt && !conDeshacer ? '' : '<button type="button" data-snz="deshacer">Deshacer</button>') + '</div>' +
     '<span class="snz-toast-t" aria-hidden="true"><i></i></span>';
   el.addEventListener('click', function(ev){ if(ev.target.closest && ev.target.closest('[data-snz="deshacer"]')) snzDeshacer(); });
   var t = estado.snzToast = {el: el, clave: clave, sw: estado.sw, sel: sel || null, t0: performance.now(), busy: false, timer: setTimeout(snzToastQuitar, SNZ_TOAST_MS)};
-  setTimeout(function(){ if(estado.snzToast === t) snzAnunciar(txt ? txt + '.' : 'Snoozeada hasta ' + cuando + '. Podés deshacerlo.'); }, 60);   // la region ya existe vacia: el texto llega despues
+  setTimeout(function(){ if(estado.snzToast === t) snzAnunciar(txt ? txt + '.' + (conDeshacer ? ' Podés deshacerlo.' : '') : 'Snoozeada hasta ' + cuando + '. Podés deshacerlo.'); }, 60);   // la region ya existe vacia: el texto llega despues
   snzToastPoner();
 }
 function snzToastQuitar(){
@@ -3817,7 +4042,7 @@ function snzDeshacer(){
     if(estado.snzToast === t) snzToastQuitar();   // si ya hay otro aviso, no se lo saca
     var ahora = new Date().toISOString();
     snzFijarLocal(clave, ahora);
-    var f = snzFila(clave); if(f){ f.snooze_hasta = ahora; f.llegada = ahora; }
+    var f = snzFila(clave); if(f){ f.snooze_hasta = ahora; f.llegada = ahora; f.para_compu_at = null; }
     estado.tandasDe = null;
     if(sw && estado.sw === sw && sw.multi) snzVolver(sw, clave);
     else if(sw && !sw.multi && !estado.sw && !estado.sel && t.sel) elegir(t.sel);   // el mazo de una sola botonera ya no existe: se reabre (y vuelve a mostrar la card negra)
@@ -3829,16 +4054,46 @@ var SNZ_RELOJ = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy=
 function snoozeadasHTML(H){
   var l = H.dormidas; if(!l.length) return '';
   var abierta = estado.snzAbierta !== false, env = estado.snzEnv || {};
+  // las guardadas para la compu van primero (H.dormidas ya las trae asi): el encabezado las cuenta y, si hay otras, dice cuando vuelve la proxima
+  var nc = l.filter(function(d){ return d.compu; }).length, otras = l.filter(function(d){ return !d.compu; });
+  var sub = nc ? nc + ' para la compu' + (otras.length ? ' · la próxima vuelve ' + snzCuando(otras[0].hasta) : '') : (l.length === 1 ? 'Vuelve ' : 'La próxima vuelve ') + snzCuando(l[0].hasta);
   return '<div class="hsnz"><button type="button" class="hsnz-h" data-home="snz-abrir" aria-expanded="' + abierta + '">' +
     '<span class="hic">' + SNZ_RELOJ + '</span><span class="htx"><b>' + esc('Snoozeadas (' + l.length + ')') + '</b><span class="hs">' +
-    esc((l.length === 1 ? 'Vuelve ' : 'La próxima vuelve ') + snzCuando(l[0].hasta)) + '</span></span>' +
+    esc(sub) + '</span></span>' +
     '<span class="hchev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (abierta ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6') + '"/></svg></span></button>' +
     (abierta ? l.map(function(d){
       var e = env[d.clave] || '';
+      if(d.compu) return '<div class="hsnz-i compu" data-clave="' + esc(d.clave) + '"><span class="htx"><b>' + esc(d.titulo) + '</b><span class="hs lap">' + COMPU_LAP + 'para la compu</span></span>' +
+        '<button type="button" class="sw-b" data-home="compu-ver" data-clave="' + esc(d.clave) + '"' + (estado.compuAbriendo === d.clave ? ' disabled' : '') + '>' + (estado.compuAbriendo === d.clave ? 'Abriendo…' : 'Verla acá') + '</button></div>';
       return '<div class="hsnz-i" data-clave="' + esc(d.clave) + '"><span class="htx"><b>' + esc(d.titulo) + '</b><span class="hs">' + SNZ_RELOJ + esc('vuelve ' + snzCuando(d.hasta)) + '</span>' +
         (/^error/.test(e) ? '<span class="hs mal">' + esc('No se pudo despertar: ' + e.slice(7) + '. Probá de nuevo.') + '</span>' : '') + '</span>' +
         '<button type="button" class="sw-b" data-home="despertar" data-clave="' + esc(d.clave) + '"' + (e === 'despertando' ? ' disabled' : '') + '>' + (e === 'despertando' ? 'Despertando…' : 'Despertar ahora') + '</button></div>';
     }).join('') : '') + '</div>';
+}
+// la base dijo 'decidida': la fila local ya no esta abierta (la proxima bm_lista lo confirma); asi una guardada no parpadea en Snoozeadas
+function filaDecidida(clave){ var f = snzFila(clave); if(f && f.estado === 'abierta'){ f.estado = 'decidida'; estado.tandasDe = null; } }
+// Verla acá: abre en el celu el mazo de una guardada para la compu. Solo cambia la pagina: ninguna RPC de escritura.
+// La clave queda en estado.compuVer mientras el mazo esta abierto (si no, la proxima bm_lista la sacaria); al salir sin enviar se borra y vuelve a Snoozeadas
+function compuVerAca(clave){
+  if(!clave || estado.sw || estado.compuAbriendo) return;
+  estado.compuAbriendo = clave;   // mientras carga: el boton dice «Abriendo…» y la botonera NO pasa a Por decidir (homeCalc la deja afuera de cats y conteos)
+  (estado.compuVer || (estado.compuVer = {}))[clave] = true;
+  estado.tandasDe = null;
+  homeCargar(); homePintar();
+  var intentos = 0;
+  (function abrir(){
+    var r = estado.hd[clave];
+    if(estado.compuAbriendo !== clave) return;   // se cancelo mientras esperaba
+    if(!r || !r.listo){ if(++intentos > 60) compuSoltar(); else setTimeout(abrir, 150); return; }   // el JSON de la botonera todavia no llego
+    if(!r.error) homeSwipear(null, clave);
+    estado.compuAbriendo = null;
+    if(!estado.sw) compuSoltar();   // no abrio (error o sin cards pendientes): vuelve a Snoozeadas
+  })();
+}
+function compuSoltar(){
+  estado.compuAbriendo = null;
+  if(estado.compuVer && Object.keys(estado.compuVer).length){ estado.compuVer = {}; estado.tandasDe = null; }
+  homePintar();
 }
 // Despertar ahora: bm_despertar (snooze_hasta = ahora, sin push); vuelve arriba en «Por decidir»
 function snzDespertarAhora(clave){
@@ -3855,12 +4110,20 @@ function snzDespertarAhora(clave){
     delete env[clave];
     var ahora = new Date().toISOString();
     snzFijarLocal(clave, ahora);
-    var f = snzFila(clave); if(f){ f.snooze_hasta = ahora; f.llegada = ahora; }
+    var f = snzFila(clave); if(f){ f.snooze_hasta = ahora; f.llegada = ahora; f.para_compu_at = null; }
     estado.tandasDe = null;
     homeCargar(); homePintar(); cargarLista();
   }, function(err){ if(token === estado.token) falla((err && err.message) || 'sin conexión'); });
 }
 
+// «En la compu»: arriba de las horas, siempre. En la compu la guardada vuelve a su categoria como un snooze que desperto, con el laptop chico
+var COMPU_LAP = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>';
+function compuOpHTML(){
+  if(esCompu()) return '';   // en la compu el sheet queda como el snooze de siempre: «En la compu» solo se ofrece desde el celu
+  return '<button type="button" class="sw-snz-compu" data-a="snz-compu"><span class="op-l">' + COMPU_LAP +
+    '<span class="op-t">En la compu<span class="op-s">Vuelve sola cuando abras la compu</span></span></span></button>' +
+    '<div class="sw-snz-sep">O a una hora</div>';
+}
 /* ----- «Ahora no» ----- */
 // En el sheet ¿Cuándo vuelve?: las cards sin marcar pasan a «después» y la respuesta sale con bm_decidir_pin,
 // con una nota «Ahora no · seguí sin estas respuestas» para que la sesión no se quede esperándolas
@@ -3876,7 +4139,7 @@ function ahMandar(){
   var clave = c.clave, b = swBotInfo(sw, clave), token = estado.token; if(!b || !token || estado.bloqueadas[clave]) return;
   var sin = ahSinMarcar(clave, b); if(!sin.length) return;
   sw.snzBusy = true; estado.bloqueadas[clave] = true;
-  Array.prototype.forEach.call(sw.sheetEl.querySelectorAll('.sw-snz-op,.sw-snz-ahora'), function(x){ x.disabled = true; });
+  Array.prototype.forEach.call(sw.sheetEl.querySelectorAll(SNZ_BTNS), function(x){ x.disabled = true; });
   var er = sw.sheetEl.querySelector('.sw-snz-err'); if(er) er.textContent = '';
   sin.forEach(function(it){ setMarca(clave, it.n, 'm', 'de'); });
   function sacar(){ sin.forEach(function(it){ if(marcaDe(clave, it.n).m === 'de') setMarca(clave, it.n, 'm', ''); }); }
@@ -3959,6 +4222,7 @@ function enviarSwipe(){
       if(r.error && tokenMalo(r.error)){ sesionVencida(); return; }
       if(r.error){ falla(r.error.message || 'No se pudo enviar'); return; }
       if(r.data === 'decidida'){
+        filaDecidida(clave);
         if(estado.sw === sw){ sw.envio = {st: 'ok', msg: ''}; swipeRender(); }
         festejoTras(cargarLista().then(function(){ delete estado.marcas[clave]; persistirMarcas(); }));
       } else if(r.data === 'cambio'){
@@ -4075,12 +4339,20 @@ function homeCalc(){
     if(/^(Correo y agenda|WhatsApp|Para adelantar): /.test(r.titulo) && r.items.length && r.items[0].titulo) r.titulo = r.items[0].titulo + (r.items.length > 1 ? ' y ' + (r.items.length - 1) + ' más' : '');
     r.creada = prim ? ms(prim.created_at) : 0;
     r.llega = Math.max(r.creada, ms(llegadaDe(r.tanda && r.tanda.abierta)));   // una que desperto del snooze se ordena por su llegada
-    var c = cats[r.cat.id] || (cats[r.cat.id] = {id: r.cat.id, cat: r.cat, bots: [], pend: 0, hoy: 0, marc: 0, tot: 0});
+    var gc = r.tanda && r.tanda.abierta && r.tanda.abierta.para_compu_at;
+    r.compu = !!(gc && esCompu());   // en la compu la guardada vuelve a su categoria como un snooze que desperto; llega cuando la guardaste
+    if(r.compu) r.llega = Math.max(r.creada, ms(gc));
+    var sa = r.tanda && r.tanda.abierta;   // volvio del snooze: tiene snooze_hasta ya pasado y no es una guardada para la compu. Lleva su marca hasta que se manda
+    r.volvio = !gc && sa && sa.snooze_hasta && ms(sa.snooze_hasta) <= Date.now() ? ms(sa.snooze_hasta) : 0;
+    if(r.clave === estado.compuAbriendo) return;   // «Verla acá» cargando: queda en H.bots (homeSwipear la usa) pero no cuenta ni cae en una categoria
+    var c = cats[r.cat.id] || (cats[r.cat.id] = {id: r.cat.id, cat: r.cat, bots: [], pend: 0, hoy: 0, marc: 0, tot: 0, compu: 0, volvio: 0});
     c.bots.push(r); c.pend += pend; c.hoy += hoy; c.marc += marc; c.tot += r.items.length;
+    if(r.compu && pend) c.compu++;
+    if(r.volvio && pend) c.volvio++;
     if(pend){ tot.pend += pend; tot.hoy += hoy; tot.bots++; }
   });
   // listas para enviar: abiertas, con todas sus cards marcadas (las a medias vuelven en el proximo mazo)
-  var listas = bots.filter(function(r){ return r.pend === 0; });
+  var listas = bots.filter(function(r){ return r.pend === 0 && r.clave !== estado.compuAbriendo; });
   var filas = Object.keys(cats).map(function(k){ return cats[k]; }).filter(function(c){ return c.pend > 0; });
   filas.sort(function(a, b){
     var pa = catPos(a.cat), pb = catPos(b.cat);
@@ -4088,8 +4360,12 @@ function homeCalc(){
   });
   // dormidas: las tandas con una botonera abierta que duerme, la que vuelve antes primero
   var dormidas = [], mapaT = tandas().mapa;
-  Object.keys(mapaT).forEach(function(b){ var t = mapaT[b]; if(t.dormida) dormidas.push({clave: t.dormida.clave, titulo: t.entrada.titulo, hasta: ms(t.dormida.snooze_hasta)}); });
-  dormidas.sort(function(a, b){ return (a.hasta - b.hasta) || (a.clave < b.clave ? -1 : 1); });
+  Object.keys(mapaT).forEach(function(b){
+    var t = mapaT[b], d = t.dormida || (t.abierta && t.abierta.clave === estado.compuAbriendo && t.abierta.para_compu_at ? t.abierta : null);   // la que se esta abriendo con «Verla acá» sigue en la lista
+    if(d) dormidas.push({clave: d.clave, titulo: t.entrada.titulo, hasta: ms(d.snooze_hasta), compu: d.para_compu_at ? ms(d.para_compu_at) : 0});
+  });
+  // las guardadas para la compu primero (la mas vieja arriba); despues las que vuelven antes
+  dormidas.sort(function(a, b){ return (!!b.compu - !!a.compu) || (a.compu - b.compu) || (a.hasta - b.hasta) || (a.clave < b.clave ? -1 : 1); });
   return {bots: bots, listas: listas, cats: filas, todasCats: cats, pend: tot.pend, hoy: tot.hoy, nbots: tot.bots, cargando: cargando, fallan: fallan, dormidas: dormidas};
 }
 // una fila de categoria: icono, cards pendientes, avance y play. attr dice quien la escucha (el home o el mazo)
@@ -4098,6 +4374,7 @@ function catFilaHTML(c, attr){
   return '<button type="button" class="hrow" ' + attr + ' data-cat="' + esc(c.id) + '" aria-label="Swipear ' + esc(c.cat.nombre) + '">' +
     '<span class="hic" style="background:' + esc(c.cat.color) + '">' + catIcono(c.cat, '') + '</span>' +
     '<span class="htx"><b>' + esc(c.cat.nombre) + '</b><span class="hs">' + esc(pl(c.bots.filter(function(b){ return b.pend > 0; }).length, 'mazo', 'mazos') + ' · ' + pl(c.pend, 'card', 'cards') + (c.hoy ? ' · ' + venceTxt(c.hoy) : '') + catVieja(c)) + '</span>' +
+    (c.compu || c.volvio ? '<span class="hmarcas">' + (c.compu ? '<span class="hlap">' + COMPU_LAP + esc(c.compu + ' para la compu') + '</span>' : '') + (c.volvio ? '<span class="hlap snz">' + SNZ_RELOJ + esc(c.volvio + (c.volvio === 1 ? ' volvió' : ' volvieron') + ' del snooze') + '</span>' : '') + '</span>' : '') +
     '<span class="hbar"><i style="width:' + pct + '%"></i></span></span>' +
     '<span class="hpl">' + HOME_ICO_PLAY + '</span></button>';
 }
@@ -4302,7 +4579,7 @@ function homeTandasHTML(c, attr, sinTop){
       hojas + '<span class="htab" aria-hidden="true">' + catIcono(c.cat) + '<span class="sw-tn">' + esc(c.cat.nombre) + '</span><span class="sw-tc"> · <b>' + r.pend + '</b></span></span>' +
       '<span class="hk">' + esc(k) + '</span><span class="ht">' + esc(r.titulo) + '</span>' +
       (dat.contexto ? '<span class="hc">' + esc(dat.contexto) + '</span>' : '') +
-      '<span class="hf"><span class="hn">Abrir →</span>' + (r.hoy ? '<span class="hv">' + esc(venceTxt(r.hoy)) + '</span>' : '') + '</span></button>';
+      '<span class="hf"><span class="hn">Abrir →</span>' + (r.compu ? '<span class="hlap">' + COMPU_LAP + 'para la compu</span>' : '') + (r.volvio ? '<span class="hlap snz">' + SNZ_RELOJ + 'volvió del snooze</span>' : '') + (r.hoy ? '<span class="hv">' + esc(venceTxt(r.hoy)) + '</span>' : '') + '</span></button>';
   }).join('') + '</div>';
 }
 // tocar una categoria: con 2+ botoneras pendientes se eligen en tarjetitas negras; con una sola, derecho al mazo
@@ -4354,6 +4631,7 @@ function alClickHome(e){
   else if(a === 'avisos') avisosActivar();
   else if(a === 'despertar') snzDespertarAhora(b.getAttribute('data-clave'));
   else if(a === 'snz-abrir'){ estado.snzAbierta = estado.snzAbierta === false; homePintar(); }
+  else if(a === 'compu-ver') compuVerAca(b.getAttribute('data-clave'));
   else if(a === 'visto') errorVisto(b.getAttribute('data-id'));
   else if(a.indexOf('hoy-ir-') === 0) tabIr(a.slice(7));   // Hoy: «Decidir», «Bloqueos» y «Sesiones» llevan a su pestaña
   else if(a === 'cat') homeElegirCat(b.getAttribute('data-cat'));
@@ -4387,7 +4665,7 @@ function homeEnviar(claves){   // claves (opcional): solo esas listas; sin ellas
         if(token !== estado.token) return;
         if(res.error && tokenMalo(res.error)){ sesionVencida(); return; }
         if(res.error){ env.st = 'error'; env.msg = res.error.message || 'No se pudo enviar'; }
-        else if(res.data === 'decidida'){ env.st = 'ok'; oks++; }
+        else if(res.data === 'decidida'){ env.st = 'ok'; oks++; filaDecidida(clave); }
         else if(res.data === 'cambio') env.st = 'cambio';
         else { env.st = 'ya'; env.msg = 'ya estaba ' + res.data; }
         homePintar(); sig();
@@ -5089,7 +5367,7 @@ function homeSwipear(catId, soloClave){
   }
   if(!mazo.length) return;
   var cat = catId ? H.todasCats[catId].cat : null;
-  swipeMontar({modo: catId ? 'cat' : 'todo', catId: catId || '', catNombre: cat ? cat.nombre : '', temas: [{id: 'mazo', titulo: cat ? cat.nombre : 'Todo', items: mazo}], todas: todas, por: por, bots: recs});
+  swipeMontar({modo: catId ? 'cat' : 'todo', catId: catId || '', catNombre: cat ? cat.nombre : '', titulo: '', temas: [{id: 'mazo', titulo: cat ? cat.nombre : 'Todo', items: mazo}], todas: todas, por: por, bots: recs});
 }
 // resumen por botonera: las que tocaste (al menos una marca) o ya se mandaron en esta pasada
 function swResumen(sw){
@@ -5168,7 +5446,7 @@ function enviarMulti(medias){
         if(token !== estado.token) return;
         if(res.error && tokenMalo(res.error)){ sesionVencida(); return; }
         if(res.error){ env.st = 'error'; env.msg = res.error.message || 'No se pudo enviar'; }
-        else if(res.data === 'decidida'){ env.st = 'ok'; sw.enviadoAlgo = true; oks++; }
+        else if(res.data === 'decidida'){ env.st = 'ok'; sw.enviadoAlgo = true; oks++; filaDecidida(clave); }
         else if(res.data === 'cambio'){ env.st = 'cambio'; }
         else { env.st = 'ya'; env.msg = 'ya estaba ' + res.data; }
         pintar(); sig();
@@ -5190,6 +5468,17 @@ function swipeSalirMulti(){
 }
 // solo para pruebas locales: el filtro de dormidas, tal cual
 window.__dormida = dormida;
+// solo para pruebas locales: compu o celu, y una bm_lista a pedido
+window.__esCompu = esCompu;
+window.__cargarLista = function(){ return cargarLista(); };
+// si la ventana cruza el corte de la compu, el proximo pintado lo refleja (esCompu() se evalua en cada uso, no se cachea)
+(function(){
+  var ult = esCompu();
+  window.addEventListener('resize', function(){
+    var ya = esCompu(); if(ya === ult) return; ult = ya;
+    if(estado.token && estado.listaCargada && !estado.sw){ estado.tandasDe = null; homeCargar(); homePintar(); }
+  });
+})();
 // solo para pruebas locales: el mazo de todas las botoneras (el botón «Swipear todo» ya no está en el home: 6)
 window.__homeSwipear = function(){ homeSwipear(null); };
 // solo para pruebas locales: lo que muestra el home
@@ -5636,7 +5925,7 @@ function init(){
     raiz.innerHTML = '<div class="entrada"><h1>No cargó</h1><p>No pude cargar la librería de acceso. Probá recargar.</p></div>';
     return;
   }
-  // sin Supabase Auth: el acceso es el PIN (RPC bm_entrar) y el token vive en localStorage
+  // este cliente va siempre con la clave publica, entres como entres: lo que abre la base es el token, que vive en localStorage
   sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: {persistSession: false, autoRefreshToken: false, detectSessionInUrl: false}
   });
