@@ -4477,9 +4477,9 @@ function errorVisto(id){
   }, function(err){ console.warn('visto', err); erroresCargar(); });
 }
 function homeHTML(){
-  if(estado.tab === 'resultados' || estado.tab === 'bloqueos'){
+  if(estado.tab === 'sesiones' || estado.tab === 'bloqueos'){
     if(estado.homeVisto) avisosIcono(homeCalc().pend);
-    return estado.tab === 'resultados' ? resultadosHTML() : bloqueosHTML();
+    return estado.tab === 'sesiones' ? sesionesHTML() : bloqueosBase();
   }
   return homeHTMLBase();
 }
@@ -4490,11 +4490,6 @@ function homeHTMLBase(){
   if(H.cargando && !estado.homeVisto) return '<div class="home-carga">Cargando…</div>';
   if(!H.cargando) estado.homeVisto = true;
   var h, nl = H.listas.length, enviando = !!estado.homeEnviando, enCat = false;
-  var urg = '';
-  try{
-    var XU = estado.hoy || {}, UU = hoyUrgente(XU.d, H, [], new Date()).filter(function(x){ return x.k !== 'vence' && x.k !== 'borrador' && x.k !== 'mail'; }).slice(0, 3);   // borradores y mails sin contestar tienen su bloque más abajo: no son urgentes
-    if(UU.length) urg = '<div class="hoy hoy-mini">' + hoyUrgenteHTML(UU) + '</div>';
-  }catch(e){}
   if(!H.pend){
     // en cero queda un cartel con la frase del día; el confeti grande no depende de ningun bloque (festejoChequear)
     h = '<div class="home-hero"><div class="home-k">Por decidir</div><div class="home-t">Nada por decidir</div>' + (nl ? '<div class="home-l">' + esc(pl(nl, 'lista', 'listas') + ' para enviar') + '</div>' : fraseHTML(new Date())) + '</div>';
@@ -4505,10 +4500,8 @@ function homeHTMLBase(){
     var btnL = nl ? '<button type="button" class="home-env" data-home="enviar"' + (enviando ? ' disabled' : '') + '>' + (enviando ? 'Enviando…' : 'Enviar ' + nl) + '</button>' : '';
     h =(nl ? '<div class="home-hero hcat-env">' + lineaL + '<div class="home-acts">' + btnL + '</div></div>' : '') + homeTandasHTML(H.todasCats[estado.homeCat], 'data-home');
   } else {
-    h = (H.cats.length > 1 ? '<button type="button" class="home-go" data-home="todo"><span><b>Decidir ahora</b><span>' + esc(H.pend + (H.pend === 1 ? ' pendiente' : ' pendientes') + (H.hoy ? ' · ' + venceTxt(H.hoy) : '') + ' · lo que vence y lo más viejo primero') + '</span></span><span class="hpl">' + HOME_ICO_PLAY + '</span></button>' : '') +
-      '<div class="hrows">' + H.cats.map(function(c){ return catFilaHTML(c, 'data-home="cat"'); }).join('') + '</div>';
+    h = '<div class="hrows">' + H.cats.map(function(c){ return catFilaHTML(c, 'data-home="cat"'); }).join('') + '</div>';
   }
-  if(!enCat) h = hoyCabeceraHTML() + urg + h;
   // adentro de una categoria se ve solo esa categoria: Snoozeadas y avisos quedan en el home
   if(!enCat){
     var viejas = viejasPend(H);
@@ -4522,7 +4515,7 @@ function homeHTMLBase(){
       return '<div class="' + (e.st === 'ok' ? 'ok' : e.st === 'enviando' ? '' : 'mal') + '">' + esc(e.titulo + ' · ' + t) + '</div>';
     }).join('') + '</div>';
   }
-  if(!enCat) h += hoyPieHTML() + avisosHTML();
+  if(!enCat) h += avisosHTML();
   avisosIcono(H.pend);
   if(H.fallan) h += '<div class="home-err" role="status">' + esc('No pude cargar ' + pl(H.fallan, 'botonera', 'botoneras') + '. Se reintenta solo.') + '</div>';
   return h;
@@ -5619,8 +5612,8 @@ function saludHTML(){
   return h + '</section>';
 }
 var TABS = [
-  {id: 'resultados', nom: 'Tareas', cls: 'rj', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h5"/></svg>'},
-  {id: 'decisiones', nom: 'Hoy', cls: 'rj', dec: true, ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg>'},
+  {id: 'sesiones', nom: 'Sesiones', cls: 'rj', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l1.5 1.5L8 5"/><path d="M4 12l1.5 1.5L8 11"/><path d="M4 18l1.5 1.5L8 17"/><path d="M11 6.5h9M11 12.5h9M11 18.5h9"/></svg>'},
+  {id: 'decisiones', nom: 'Decidir', cls: 'rj', dec: true, ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg>'},
   {id: 'bloqueos', nom: 'Bloqueos', cls: 'rj', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3h7L21 8.5v7L15.5 21h-7L3 15.5v-7z"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg>'}
 ];
 function tabsHTML(){ return '<nav class="tabs" id="tabs" aria-label="Secciones">' + tabsInHTML() + '</nav>'; }
@@ -5655,29 +5648,29 @@ function tabsPintar(){
   var nav = document.getElementById('tabs'); if(!nav) return;
   var n = tabsNums();
   Array.prototype.forEach.call(nav.querySelectorAll('.tab'), function(b){
-    var id = b.getAttribute('data-tab'), on = id === estado.tab, g = b.querySelector('.bdg'), nom = id === 'decisiones' ? 'Hoy, decidir' : b.querySelector('.tab-n').textContent;
-    var rn = id === 'bloqueos' ? regN() : id === 'resultados' ? tareasN() : 0;   // Vada: lo que te frena; Tareas: lo que espera tu respuesta o revisión
-    var punto = id === 'bloqueos' || id === 'resultados' ? rn > 0 : id === 'decisiones' ? n.decisiones > 0 : false;
+    var id = b.getAttribute('data-tab'), on = id === estado.tab, g = b.querySelector('.bdg'), nom = id === 'decisiones' ? 'Decidir' : b.querySelector('.tab-n').textContent;
+    var rn = id === 'bloqueos' ? regN() : 0;   // Bloqueos: lo que te frena
+    var punto = id === 'bloqueos' ? rn > 0 : id === 'decisiones' ? n.decisiones > 0 : false;
     var excl = id === 'bloqueos' && accRojo();
     b.classList.toggle('on', on);
     if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     if(!g){ b.setAttribute('aria-label', nom); return; }
     // Bloqueos lleva el numero de lo que te espera (sin punto); Decidir sigue con su punto rojo; el «!» de la lectura fallada manda sobre el numero
-    var conNum = (id === 'bloqueos' || id === 'resultados') && !excl && rn > 0;
+    var conNum = id === 'bloqueos' && !excl && rn > 0;
     g.classList.toggle('dot', !excl && !conNum);
     g.classList.toggle('rj', true);
     var txt = excl ? '!' : conNum ? (rn > 99 ? '99+' : String(rn)) : '';
     if(g.textContent !== txt) g.textContent = txt;
     g.hidden = !(punto || excl);
-    b.setAttribute('aria-label', nom + (excl ? ', no se pudo leer' : punto ? (id === 'bloqueos' ? ', ' + pl(rn, 'te espera', 'te esperan') : id === 'resultados' ? ', ' + pl(rn, 'por mirar', 'por mirar') : ', hay cards abiertas') : ''));
+    b.setAttribute('aria-label', nom + (excl ? ', no se pudo leer' : punto ? (id === 'bloqueos' ? ', ' + pl(rn, 'te espera', 'te esperan') : ', hay cards abiertas') : ''));
   });
 }
 // la pestaña con que abre: Decidir (lo que hay que decidir primero), salvo que el link pida una tanda (?c=) o una pestaña (?tab=); __tabInicial es para las pruebas
 // los nombres de siempre (hoy, sesiones, bloqueos, decisiones) y los nuevos (tareas, vada) llevan a la pestaña que corresponde
 function tabAlias(t){
   t = String(t || '');
-  if(/^(hoy|decisiones)$/.test(t)) return 'decisiones';
-  if(/^(resultados|tareas|sesiones)$/.test(t)) return 'resultados';
+  if(/^(hoy|decisiones|resultados|tareas)$/.test(t)) return 'decisiones';
+  if(t === 'sesiones') return 'sesiones';
   if(/^(bloqueos|vada)$/.test(t)) return 'bloqueos';
   return '';
 }

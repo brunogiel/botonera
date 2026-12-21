@@ -2,6 +2,13 @@
 
 ## Sin publicar
 
+**La interfaz vuelve a ser la de Bruno: Sesiones · Decidir · Bloqueos.**
+
+- **Tres pestañas como las de Bruno.** Sesiones a la izquierda («Trabajando ahora», «Hechas hoy» y el archivo), Decidir en el centro y Bloqueos a la derecha, con su pantalla propia. Sin la fecha, el clima, la agenda, «Lo urgente», «Decidir ahora», los borradores ni los mails sin contestar en Decidir.
+- **Se sacan de la pantalla** las pestañas Tareas y Hoy, la lista de Resultados con su lector y la salud de Vada. Lo que hacen las tareas de Vada sigue llegando como botoneras (categoría «tareas») y se decide desde Decidir. El código y las migraciones (`bm_hoy`, etc.) quedan, solo que la web ya no los muestra.
+- `?tab=hoy`, `?tab=tareas` y `?tab=resultados` abren Decidir; `?tab=sesiones` abre Sesiones; `?tab=bloqueos` y `?tab=vada`, Bloqueos.
+- **Pruebas:** vuelven `e2e-sesiones.js` y `e2e-simple.js` de Bruno; se sacan `e2e-hoy.js` y `e2e-resultados.js`, que probaban pantallas que ya no están.
+
 **Pestañas: «Trabajando ahora» a la izquierda y Bloqueos como pantalla propia.**
 
 - **Tareas (izquierda)** abre con «Trabajando ahora»: las sesiones de Claude en curso o en vuelo (lo que cada una anota con `vuelo.py`) y el archivo, antes de lo de Vada y los Resultados.
