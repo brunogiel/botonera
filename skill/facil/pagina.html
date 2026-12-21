@@ -66,6 +66,18 @@
   }
   .pin:focus{outline:2px solid var(--brand);outline-offset:1px}
   .pin[disabled]{opacity:.6}
+  .ent-campo{
+    display:block;width:100%;margin:0 0 12px;padding:13px 14px;font:inherit;font-size:16px;   /* 16px: con menos, el iPhone hace zoom */
+    border:.5px solid var(--line-strong);border-radius:var(--r-m);background:var(--surface);color:inherit;
+  }
+  .ent-campo:focus{outline:2px solid var(--brand);outline-offset:1px}
+  .ent-campo[disabled]{opacity:.6}
+  .ent-cod{font-size:28px;letter-spacing:.3em;padding-left:calc(8px + .3em);-webkit-text-security:none}
+  .ent-qr{display:block;margin:0 auto 14px;padding:10px;background:#fff;border-radius:var(--r-m)}   /* blanco siempre: la camara lo necesita */
+  .entrada p.ent-chico{font-size:13px;margin:0 0 8px}
+  .ent-clave{display:block;margin:0 0 20px;padding:10px;border:.5px solid var(--line-strong);border-radius:var(--r-m);background:var(--surface);
+    font-size:13px;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
+  .entrada #b-otra{margin-top:12px}
   .aviso{margin-top:12px;font-size:13px;color:var(--muted);min-height:1.4em}
   .aviso.err{color:var(--no)}
   .aviso.ok{color:var(--go)}

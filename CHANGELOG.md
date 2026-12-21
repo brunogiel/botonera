@@ -14,6 +14,44 @@
 - **Categoría `musica`** en `skill/categorias.json`.
 - **`bm_retirar(p_secret, p_clave)`** (migración `20261219000000_bm_retirar.sql`): archiva una tanda abierta cuyas cards son todas `revision`, en un solo UPDATE; si ya la contestaron devuelve el estado y no toca nada. El secret de bot solo sobre claves `bot-`.
 
+## 1.7.0 · 2026-12-21
+
+**Guardar una botonera para la compu.**
+
+- **«En la compu» en «¿Cuándo vuelve?».** Desde el celu, en la card negra de una botonera, la primera opción del sheet la deja guardada para cuando estés frente a la pantalla grande. Después vienen las horas de siempre, bajo «O a una hora». En la compu el sheet queda como antes.
+- **En el celu**, la guardada duerme en «Snoozeadas», va primero y lleva una laptop. El encabezado cuenta cuántas hay y dice cuándo vuelve la próxima de las otras. «Verla acá» abre su mazo sin cambiar nada en la base; si salís sin enviar, vuelve a Snoozeadas. Al guardar sale un aviso con «Deshacer».
+- **En la compu** no duerme: vuelve a su categoría como un snooze que despertó, ordenada por cuándo la guardaste. La fila de la categoría dice «N para la compu» con una laptop chica, y en la lista de la categoría la botonera lleva la misma marca. La card negra lleva el chip «Guardada para la compu · hace N». Las dos pantallas se distinguen por ancho de ventana (860 px o más) y puntero fino, y se reevalúan si cambia el tamaño de la ventana.
+- **Las que vuelven del snooze también se notan.** Su categoría dice «N volvió del snooze» con un reloj, la botonera lleva la marca en la lista y la card negra trae el chip «Volvió del snooze · hace N», hasta que se envía. Pasa en el celu y en la compu.
+- **Despertar, snoozear a una hora o enviar** sacan la marca de «para la compu». Una botonera enviada deja de aparecer en Snoozeadas al instante, sin esperar a la próxima lectura.
+- **`esperar.py`** imprime una vez `maestro: <clave> guardada para la compu` y sale 0, como con el snooze: la sesión relanza la misma espera, sin `marcar.py`. `SKILL.md` lo suma a las salidas posibles.
+- **Una migración nueva** (`20261220000000_bm_para_compu.sql`): la columna `para_compu_at`, `bm_para_compu` (guarda con un snooze de 100 años, así los avisos, los vencimientos y «colgadas» la tratan como dormida sin tocar nada más) y los cambios en `bm_lista`, `bm_snoozear`, `bm_despertar`, `bm_decidir_pin`, `bm_recibir` y `bm_pendientes`. `install.sh` la suma sola y se puede repetir. No cambia ninguna fila existente.
+- **Pruebas:** `tests/e2e-para-la-compu.js` (21 casos: el sheet en celu y en compu, guardar y Deshacer, Snoozeadas, «Verla acá», las marcas y el chip en la compu, la marca de las que vuelven del snooze, enviar y el corte de ancho). El arnés suma el escenario `compu` y la RPC `bm_para_compu`.
+
+## 1.6.0 · 2026-12-16
+
+**Reuniones: de una reunión de Granola a tarjetas en la botonera.**
+
+- **Carpeta nueva `reuniones/`** (el skill de la botonera, `skill/`, no cambia). Un detector con launchd baja las reuniones nuevas de Granola, una conversación de Claude Code abierta («Reuniones») las procesa y publica **una tanda por reunión**; la respuesta vuelve con `esperar.py` y se aplica solo lo que marcaste. Guía completa en `reuniones/README.md`.
+- **Detector** (`watcher/granola_watch.py`, solo biblioteca estándar, más `granola_mcp.py` para el MCP de Granola). Filtra las reuniones privadas por título **antes** de bajar nada (sin lista de privados no procesa nada), espera a que el transcript quede estable, deja cada reunión en una cola local y la entrega de a una. Con el launchd `com.botonera.granola-cola` encola cada 2 minutos aunque la conversación esté cerrada; si una reunión espera 3 minutos sin nadie escuchando, avisa con un obstáculo en Bloqueos y una notificación de la Mac. La primera pasada solo siembra.
+- **Skill `procesar-reunion`.** Ledger (nunca reprocesa sin avisar), extracción con subagente en 4 baldes con cita y minuto y chequeo de cobertura, triage con la invariante `cards + fyi + descartados = ítems`, una card por tarea solo con dueño y plazo, borrador del mail dentro de la card (nunca se manda solo; «Mandalo ahora» es el clic), botones con actor (CLAUDE y el nombre que configures), siempre hay tanda, y las reglas de «lo que alguien dice que va a hacer no es un hecho», mirar los adjuntos de Granola y no inventar cifras.
+- **Bitácora y hook de compactación** (`sesion/`): una sesión larga retoma el hilo con su rol y lo que quedó a medio camino.
+- **Instalador** `reuniones/instalar.sh`: copia el skill y el detector, deja un `rutas.json` de ejemplo (datos inventados), carga el launchd cuando ya hiciste el login de Granola y editaste tu `rutas.json` (con el de ejemplo no lo carga) y no toca nada más. Con `--desinstalar` lo saca (`--purgar-datos` borra también tu token, ledger y transcripts). `reuniones/prueba.sh` hace chequeos en seco, sin Granola ni red.
+- **Limitación:** hace falta una conversación abierta escuchando (ver el README de reuniones).
+- **Seguridad:** el título de la reunión nunca va en un comando de shell (el ledger y la bitácora leen el título del archivo del detector con `--id`), los ids se validan, token, transcripts, extracciones, cola, logs y ledger van con permisos 600, el filtro de privadas se repite antes de bajar el transcript, y el launchd no arranca mientras `rutas.json` sea el de ejemplo.
+
+## 1.5.0 · 2026-12-16
+
+**Tres formas de entrar a la web: PIN, usuario y contraseña, o cuenta de Supabase con código.**
+
+- **Se elige al instalar.** En una instalación nueva, `install.sh` pregunta. `--acceso pin|usuario|supabase` contesta sin preguntar, y sin terminal o con `--yes` queda el PIN. Al actualizar se acuerda de lo elegido (`BM_ACCESO` en `~/.config/botonera/env`), y `pin.py` lo anota ahí cuando cambiás de forma, así un `install.sh` sin flag no vuelve a la pantalla de antes. Quien ya usa el PIN no tiene que hacer nada.
+- **Usuario y contraseña** (`pin.py usuario`). 12 caracteres o más, guardada con bcrypt. La respuesta no dice si falló el usuario o la contraseña. El bloqueo es el mismo del PIN, pero cuentan solo los fallos con el usuario correcto: quien no lo sabe no te puede dejar afuera.
+- **Cuenta de Supabase y código** (`pin.py supabase`). Mail y contraseña de Supabase Auth más un código de una app (TOTP), que es gratis. La primera vez la web muestra el QR. Con la contraseña sola no se entra, y otra cuenta del proyecto tampoco. Correr `pin.py supabase` de nuevo borra el código viejo, por si perdiste el teléfono.
+- **Vale una sola a la vez y lo hace cumplir la base.** Poner una borra las otras. Con la clave pública a la vista, esconder la pantalla del PIN no alcanza: alguien podría seguir probando PIN contra `bm_entrar`.
+- `pin.py estado` suma `acceso=pin|usuario|supabase`, y `pin.py desbloquear` sirve para PIN y usuario. La versión fácil y la demo no cambian.
+- Una migración nueva (`20261216000000_bm_acceso.sql`): `bm_poner_usuario`, `bm_entrar_usuario`, `bm_poner_supabase`, `bm_entrar_supabase` y `bm_acceso_limpiar`, y los cambios en `bm_poner_pin` y `bm_estado_pin`. `bm_entrar` queda igual. `install.sh` la suma a `instalar.sql` y se puede repetir.
+- **Arregla un agujero del bloqueo del PIN que ya existía.** `bm_entrar` dormía medio segundo tras sumar el fallo. Con la fila `pin_fallos` ocupada por otro intento, esa espera pasaba el límite de tiempo de la conexión, la transacción se deshacía y el fallo no contaba: se podía probar sin gastar intentos. Ahora `bm_entrar` (redefinido en la migración nueva) y `bm_entrar_usuario` no duermen; el bloqueo de 10 intentos es el único freno. Cambiar la credencial, además, corta los avisos del dispositivo de antes.
+- **Pruebas:** «Usuario y contraseña» y «Cuenta de Supabase y código» en `prueba_local.py` (por eso `supabase/config.toml` prende TOTP), «Cómo se entra» en `prueba_instalador.sh` y los casos `usr-…`, `cta-…` y `alta-…` en `e2e-arranque.js`.
+
 ## 1.4.1 · 2026-12-09
 
 **Una espera que no se cuelga, mazos con la derecha fija y la demo nueva en el README.**
