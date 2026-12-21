@@ -2,6 +2,12 @@
 
 ## Sin publicar
 
+**Pestañas: «Trabajando ahora» a la izquierda y Bloqueos como pantalla propia.**
+
+- **Tareas (izquierda)** abre con «Trabajando ahora»: las sesiones de Claude en curso o en vuelo (lo que cada una anota con `vuelo.py`) y el archivo, antes de lo de Vada y los Resultados.
+- **Bloqueos (derecha)**, antes «Vada», queda solo con lo que te espera (obstáculos, sesiones trabadas, errores) y la salud de Vada y del cerebro. Las sesiones ya no van debajo.
+- `?tab=sesiones` abre Tareas; `?tab=vada` y `?tab=bloqueos` abren Bloqueos.
+
 **Pestaña «Hoy»: la botonera abre en el día y el estado de las tareas.**
 
 - **Pestaña `Hoy`, la primera.** Abre ahí salvo que el link pida otra cosa (`?c=<clave>` abre Decidir; `?tab=<hoy|sesiones|decisiones|bloqueos>` abre esa). Muestra la mañana (fecha, clima, agenda, cumpleaños, mail sin contestar), los conteos de Decidir y Bloqueos (de lo que la web ya lee), las tareas por estado y la salud del bot. Con el documento de más de 15 minutos dice que el bot puede estar caído y no lo presenta como actual.
