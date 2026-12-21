@@ -2,6 +2,12 @@
 
 ## Sin publicar
 
+**El bot (Vada) anota sus tareas en curso en Sesiones, y se ve quién hace qué.**
+
+- **`20261221000000_bm_vuelo_bot.sql`:** el secret de bot puede anotar y cerrar vuelos, solo los que tienen `session_id` con prefijo `bot-` (como ya hacía con sus claves y sus obstáculos). No toca los de las sesiones de Claude Code. Se puede correr más de una vez; no cambia ninguna fila.
+- **Sesiones pinta cada fila según quién la hace:** un punto verde azulado para Vada (claves y sesiones `bot-`) y uno terracota para una sesión de Claude. Cuando conviven las dos aparece una leyenda arriba.
+- **Pruebas:** `prueba_local.py` ahora espera que el bot anote un vuelo `bot-` y que se le rechace uno ajeno (antes esperaba que no pudiera anotar ninguno).
+
 **Categorías más genéricas: Trabajo · Emprending · DJ · Estudio · Casa · Sistema · Otras.**
 
 - **Casa** junta Plata, Salud y Familia (y Mudanza), y es privada: el aviso al celu no muestra su nombre. **Clientes** pasa a Trabajo. **Música** pasa a **DJ**. Nuevas: **Emprending** (Hola Menu, negocio) y **Estudio**.

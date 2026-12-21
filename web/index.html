@@ -878,6 +878,10 @@
   .hfin .he.w{color:#8A5A10}
   .hfin .he.ok{color:#1F6F6B}
   .hfin .he.mudo{color:#6B6862}
+  .hfin.org-v b::before,.hfin.org-c b::before,.org-lg span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
+  .hfin.org-v b::before,.org-lg .org-v::before{background:#2E8E89}
+  .hfin.org-c b::before,.org-lg .org-c::before{background:#C8643C}
+  .org-lg{display:flex;gap:14px;margin:12px 2px 0;font-size:12px;font-weight:700;color:#6B6862}
   .hfin-ab{border-top:2px dashed #E5E5E5;background:#F3FAF4}
   .hseg.fino > .hfin-ab:first-child{border-top:0}
   .hfin-ab .hfin{border-top:0}
@@ -4781,6 +4785,8 @@ function segTrabHTML(x){
   return blFila('t|' + x.clave, 'data-clave="' + cl + '"', true, x.titulo, 'Sin novedad hace ' + segDur(x.desde), false, h);
 }
 // la pastilla de una línea: una o dos palabras
+// quién la hace: Vada (las claves y sesiones bot-) o una sesión de Claude
+function segOrigen(x){ return /^(vuelo-)?bot-/.test(x.clave || '') || /^bot-/.test(x.sid || '') ? 'v' : 'c'; }
 function segFilaEstado(x){
   if(x.vuelo) return {cls: '', txt: 'Trabajando'};
   if(x.est === 'decidida') return {cls: '', txt: 'Mandada'};
@@ -4809,7 +4815,7 @@ function segFilaDetalle(x){
 // una fila fina de una línea; abierta, suma el detalle, el link (una sola vez) y los botones de esa entrada
 function segFilaHTML(x){
   var S = segEstado(), k = x.clave, ab = !!S.ab[k], est = segFilaEstado(x);
-  var fila = '<button type="button" class="hfin" data-home="seg-fila" data-clave="' + esc(k) + '" aria-expanded="' + ab + '"><b>' + esc(x.titulo) + '</b><span class="he ' + est.cls + '"><i></i>' + esc(est.txt) + '</span></button>';
+  var org = segOrigen(x), fila = '<button type="button" class="hfin org-' + org + '" title="' + (org === 'v' ? 'Vada' : 'Claude') + '" data-home="seg-fila" data-clave="' + esc(k) + '" aria-expanded="' + ab + '"><b>' + esc(x.titulo) + '</b><span class="he ' + est.cls + '"><i></i>' + esc(est.txt) + '</span></button>';
   if(!ab) return fila;
   var url = urlSesion(x.sid), a = '';
   if(url) a += '<a class="lnk-ses" href="' + esc(url) + '">Abrir la conversación ↗</a>';
@@ -4826,6 +4832,8 @@ function segSeccion(k, nom, lista){
 function segHTML(G, sinHechas){
   var S = segEstado(), h = '';
   var trabajando = G.encurso.concat(G.vuelo.map(function(v, i){ return {vuelo: v, clave: 'vuelo-' + (v.session_id || i), titulo: v.titulo || v.session_id || 'Conversación', sid: v.session_id || ''}; }));
+  var orgs = {}; trabajando.forEach(function(x){ orgs[segOrigen(x)] = true; });
+  if(orgs.v && orgs.c) h += '<div class="org-lg" aria-label="Quién lo hace"><span class="org-v">Vada</span><span class="org-c">Claude</span></div>';
   h += segSeccion('trabajando', 'Trabajando ahora', trabajando) + (sinHechas ? '' : segSeccion('hechas', 'Hechas hoy', G.hechas));
   if(G.archivadas.length){
     G.archivadas.forEach(function(x){ x.enArchivo = true; });
