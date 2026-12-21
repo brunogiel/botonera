@@ -2,6 +2,11 @@
 
 ## Sin publicar
 
+**Categorías más genéricas: Trabajo · Emprending · DJ · Estudio · Casa · Sistema · Otras.**
+
+- **Casa** junta Plata, Salud y Familia (y Mudanza), y es privada: el aviso al celu no muestra su nombre. **Clientes** pasa a Trabajo. **Música** pasa a **DJ**. Nuevas: **Emprending** (Hola Menu, negocio) y **Estudio**.
+- Lo que llega con un id viejo (`plata`, `clientes`, `musica`…) o con un proyecto como «Hola Menu», «Mudanza» o «Vada» cae solo en la categoría nueva por alias. Las botoneras ya publicadas conservan la categoría con que se armaron.
+
 **La interfaz vuelve a ser la de Bruno: Sesiones · Decidir · Bloqueos.**
 
 - **Tres pestañas como las de Bruno.** Sesiones a la izquierda («Trabajando ahora», «Hechas hoy» y el archivo), Decidir en el centro y Bloqueos a la derecha, con su pantalla propia. Sin la fecha, el clima, la agenda, «Lo urgente», «Decidir ahora», los borradores ni los mails sin contestar en Decidir.
