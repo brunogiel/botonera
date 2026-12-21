@@ -135,7 +135,7 @@ async function abrir(page, esperar) { await page.goto(A.url()); await page.waitF
     } finally { await ctx.close(); }
 
     // 8. los nombres de siempre y los nuevos llevan a la pestaña que corresponde; ?c= abre Hoy con el mazo
-    for (const [q, esperada] of [['hoy', 'decisiones'], ['decisiones', 'decisiones'], ['tareas', 'resultados'], ['resultados', 'resultados'], ['sesiones', 'bloqueos'], ['bloqueos', 'bloqueos'], ['vada', 'bloqueos']]) {
+    for (const [q, esperada] of [['hoy', 'decisiones'], ['decisiones', 'decisiones'], ['tareas', 'resultados'], ['resultados', 'resultados'], ['sesiones', 'resultados'], ['bloqueos', 'bloqueos'], ['vada', 'bloqueos']]) {
       ({ ctx, page } = await A.ctxNuevo(A.escenario('hoy'), {}));
       try {
         await page.addInitScript(() => { delete window.__tabInicial; });

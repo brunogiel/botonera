@@ -4857,11 +4857,9 @@ function sesionesHTML(){
   return h;
 }
 // Bloqueos: todo lo que solo vos podés destrabar, sin tope: lo que falló («Con error»), obstáculos (Listo / No puedo / Comentar) y trabadas (Archivar)
-// Bloqueos + Sesiones en una sola pestaña: arriba lo que te espera, abajo lo que Vada está haciendo
+// Bloqueos: pantalla propia, solo lo que te espera (y la salud de Vada). Lo que las sesiones están haciendo vive en la pestaña de la izquierda
 function bloqueosHTML(){
-  var base = bloqueosBase(), G = segGrupos(), seg = segHTML(G, true);   // lo hecho hoy no va acá: las tareas terminadas están en Tareas
-  var activa = G.encurso.length + G.vuelo.length > 0;   // con solo el archivo no hace falta el título
-  return base + (seg ? (activa ? '<h2 class="h2 bl-h bl-ses">Sesiones</h2>' : '<div class="bl-ses"></div>') + seg : '') + saludHTML();
+  return bloqueosBase() + saludHTML();
 }
 function bloqueosBase(){
   var A = estado.acc, G = segGrupos(), h = '';
@@ -5097,7 +5095,8 @@ function resFilasHTML(){
 function resultadosHTML(){
   if(!estado.listaCargada) return '<div class="home-carga">Cargando…</div>';
   var L = resultados(), pend = L.filter(function(f){ return f.estado === 'abierta'; }).length;
-  return '<div class="resp"><h2 class="h2 bl-h">Tareas</h2>' + tareasGruposHTML() + '<h3 class="res-g">Resultados · ' + L.length + '</h3>' +
+  var seg = segHTML(segGrupos(), true);   // «Trabajando ahora» (sesiones en curso y en vuelo) y el archivo; lo hecho hoy ya está en Resultados
+  return '<div class="resp"><h2 class="h2 bl-h">Tareas</h2>' + seg + tareasGruposHTML() + '<h3 class="res-g">Resultados · ' + L.length + '</h3>' +
     '<input type="search" class="res-q" id="res-q" placeholder="Buscar en los resultados" value="' + esc(estado.resQ || '') + '" autocomplete="off" aria-label="Buscar en los resultados">' +
     '<div class="res-fil"><button type="button" class="res-c' + (estado.resF !== 'pend' ? ' on' : '') + '" data-home="res-f" data-f="todos">Todos · ' + L.length + '</button>' +
     '<button type="button" class="res-c' + (estado.resF === 'pend' ? ' on' : '') + '" data-home="res-f" data-f="pend">Sin revisar · ' + pend + '</button></div>' +
@@ -5602,7 +5601,7 @@ function tareasGruposHTML(){
   });
   return h;
 }
-// ----- Vada (derecha): bloqueos, sesiones trabajando y la salud de Vada y del cerebro -----
+// ----- Bloqueos (derecha): lo que te espera y la salud de Vada y del cerebro -----
 function saludHTML(){
   var X = estado.hoy || {}, d = X.d, S = d && d.salud, h = '<section class="vs"><h3 class="res-g">Salud</h3>';
   function fila(nom, ok, txt, extra){ return '<div class="vs-f"><span class="vs-n">' + esc(nom) + '</span><span class="vs-v ' + (ok === true ? 'ok' : ok === false ? 'mal' : 'nd') + '">' + esc(txt) + '</span></div>' + (extra || ''); }
@@ -5622,7 +5621,7 @@ function saludHTML(){
 var TABS = [
   {id: 'resultados', nom: 'Tareas', cls: 'rj', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h5"/></svg>'},
   {id: 'decisiones', nom: 'Hoy', cls: 'rj', dec: true, ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg>'},
-  {id: 'bloqueos', nom: 'Vada', cls: 'rj', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3h7L21 8.5v7L15.5 21h-7L3 15.5v-7z"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg>'}
+  {id: 'bloqueos', nom: 'Bloqueos', cls: 'rj', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3h7L21 8.5v7L15.5 21h-7L3 15.5v-7z"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg>'}
 ];
 function tabsHTML(){ return '<nav class="tabs" id="tabs" aria-label="Secciones">' + tabsInHTML() + '</nav>'; }
 function tabsInHTML(){
@@ -5678,8 +5677,8 @@ function tabsPintar(){
 function tabAlias(t){
   t = String(t || '');
   if(/^(hoy|decisiones)$/.test(t)) return 'decisiones';
-  if(/^(resultados|tareas)$/.test(t)) return 'resultados';
-  if(/^(sesiones|bloqueos|vada)$/.test(t)) return 'bloqueos';
+  if(/^(resultados|tareas|sesiones)$/.test(t)) return 'resultados';
+  if(/^(bloqueos|vada)$/.test(t)) return 'bloqueos';
   return '';
 }
 function tabInicial(){
@@ -5688,7 +5687,6 @@ function tabInicial(){
   return tabAlias(t) || 'decisiones';
 }
 function tabIr(id){
-  if(id === 'sesiones') id = 'bloqueos';   // Sesiones ya no tiene pestaña: vive debajo de Bloqueos
   id = tabAlias(id);
   if(!estado.token || !id) return;
   if(id === 'decisiones') estado.homeCat = null;   // tocar Decidir deja el home de decisiones, tambien estando ya ahi
