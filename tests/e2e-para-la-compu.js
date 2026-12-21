@@ -13,8 +13,9 @@ const J = JSON.stringify;
 // home -> botonera A -> card negra de contexto
 async function abrirA(page, selTanda, compu) {
   await page.goto(A.url()); await page.waitForSelector('.hrow', { timeout: 10000 });
-  await tap(page, '.hrow', compu); await page.waitForSelector('.htanda', { timeout: 6000 });
-  await tap(page, '.htanda', compu); await page.waitForSelector('[data-a="snooze"]', { timeout: 8000 }); await A.sleep(300);
+  await tap(page, '.hrow', compu); await page.waitForSelector('.htanda, [data-a="snooze"]', { timeout: 6000 });   // una categoría con un solo mazo va derecho a él
+  if (await page.locator('.htanda').count()) await tap(page, '.htanda', compu);
+  await page.waitForSelector('[data-a="snooze"]', { timeout: 8000 }); await A.sleep(300);
 }
 // home -> fila de la categoría -> (lista de tandas si hay 2 o más) -> esa botonera
 async function abrirDesdeCat(page, cat, clave, compu) {
@@ -75,7 +76,7 @@ const marcas = (page, cat) => page.evaluate(c => { const r = document.querySelec
       const aviso = (await page.locator('.snz-toast').first().innerText()).replace(/\s+/g, ' ').trim();
       R.reg('guardar', 'Elegir «En la compu» llama a bm_para_compu y avisa «Guardada para la compu · Deshacer»', g.length === 2 && g.every(p => p.p_clave === 'e2e-snz-a') && /^Guardada para la compu\s+Deshacer$/.test(aviso), J(g) + ' · ' + aviso);
       await A.tap(page, '[data-a="salir"]'); await A.sleep(500);   // del fin del mazo a la lista de la categoría
-      await page.locator('[data-home="volver"]').first().tap(); await A.sleep(500);   // y de ahí al home
+      if (await page.locator('[data-home="volver"]').count()) { await page.locator('[data-home="volver"]').first().tap(); await A.sleep(500); }   // y de ahí al home (con un solo mazo ya salió derecho al home)
       const f = await page.evaluate(() => ({ h: window.__home(), cab: (document.querySelector('.hsnz-h .htx') || {}).textContent,
         items: [...document.querySelectorAll('.hsnz-i')].map(i => ({ compu: i.classList.contains('compu'), t: i.querySelector('b').textContent, lap: !!i.querySelector('.hs.lap svg rect'), hs: i.querySelector('.hs').textContent.trim(), btn: i.querySelector('button').textContent.trim() })),
         fila: document.querySelectorAll('.hcompu').length }));
@@ -121,10 +122,8 @@ const marcas = (page, cat) => page.evaluate(c => { const r = document.querySelec
       R.reg('compu-categoria', 'En la compu no hay fila «Para la compu»: las guardadas cuentan en «Por decidir», no están en Snoozeadas y su categoría dice «2 para la compu»',
         h.esC && h.fila === 0 && !h.txt.some(t => /Para la compu/.test(t)) && h.h.pend === 8 && h.snz === 0 && h.h.dormidas.length === 1 && J(mt) === J(['lap:2 para la compu']), J({ h, mt }));
       R.reg('volvio-categoria', 'La categoría de una que volvió del snooze dice «1 volvió del snooze» con el reloj', J(mc) === J(['snz:1 volvió del snooze']), J(mc));
-      await tap(page, '.hrow[data-cat="trabajo"]', true); await page.waitForSelector('.htanda', { timeout: 6000 }); await A.sleep(400);
-      const lt = await page.evaluate(() => [...document.querySelectorAll('.htanda')].map(t => t.dataset.clave + ':' + [...t.querySelectorAll('.hlap')].map(m => m.textContent.trim()).join('+')));
-      R.reg('compu-lista', 'En la lista de la categoría, A y D1 llevan «para la compu» y B no', lt.includes('e2e-compu-a:para la compu') && lt.includes('e2e-compu-d1:para la compu') && lt.includes('e2e-compu-b:'), J(lt));
-      await tap(page, '.htanda[data-clave="e2e-compu-a"]', true); await page.waitForSelector('[data-a="empezar"]', { timeout: 8000 }); await A.sleep(600);
+      // aquí la categoría va derecho al mazo (la más vieja primero), sin la lista de tandas que tenía el 1.7.0 de Bruno: se abre la botonera A como cualquier otra
+      await abrirDesdeCat(page, 'trabajo', 'e2e-compu-a', true);
       const chip = (await page.locator('.chip-lap').first().innerText()).replace(/\s+/g, ' ').trim();
       R.reg('compu-chip', 'La card negra de una guardada lleva el chip «Guardada para la compu · hace N»', /^Guardada para la compu · hace \d+ (min|h)$/.test(chip), chip);
       // decidir y enviar A (3 cards) desde la compu
