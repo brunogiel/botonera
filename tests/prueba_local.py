@@ -771,11 +771,11 @@ def main():
                   "bm_acciones_lista devuelve {items:[…]} con los doce campos (once de siempre + categoria)", f"{st} {str(lst)[:300]}")
         registrar(isinstance(it_o.get("categoria"), dict) and it_o["categoria"].get("id") == "reportes",
                   "sin --categoria, la categoría del obstáculo sale de --de", str(it_o.get("categoria"))[:200])
-        r = py("obstaculo.py", "--titulo", "Aprobá el presupuesto de ejemplo", "--link", "https://ejemplo.com/presupuesto", "--categoria", "clientes")
+        r = py("obstaculo.py", "--titulo", "Aprobá el presupuesto de ejemplo", "--link", "https://ejemplo.com/presupuesto", "--categoria", "trabajo")
         m_cat = re.search(r"#(\d+)", r.stdout)
         st, lst2 = rpc("bm_acciones_lista", {"p_token": token})
         it_c = next((x for x in (lst2.get("items") if isinstance(lst2, dict) else []) if m_cat and x.get("ref") == m_cat.group(1)), {})
-        registrar(r.returncode == 0 and isinstance(it_c.get("categoria"), dict) and it_c["categoria"].get("id") == "clientes",
+        registrar(r.returncode == 0 and isinstance(it_c.get("categoria"), dict) and it_c["categoria"].get("id") == "trabajo",
                   "obstaculo.py --categoria guarda la categoría y bm_acciones_lista la devuelve", f"{r.stderr or r.stdout} {str(it_c)[:200]}")
         st, res = rpc("bm_obstaculo_publicar", {"p_secret": secreto, "p_titulo": "Categoría rara", "p_por_que": "", "p_de": "", "p_frena": "",
                                                 "p_link": "https://ejemplo.com/rara", "p_comando": "", "p_categoria": {"id": "no vale con espacios"}})
