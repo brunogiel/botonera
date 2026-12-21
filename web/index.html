@@ -643,12 +643,12 @@
   .sw-snz-hoja h3{margin:0 2px 2px;font:600 22px/1.25 "Noto Serif",Georgia,"Times New Roman",serif;color:#1C1B1B}
   .sw-snz-sub{margin:0 2px 12px;font-size:13px;color:#3A3837}
   .sw-snz-ops{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
-  .sw-snz-op,.sw-snz-ahora{
+  .sw-snz-op{
     display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:54px;border:2px solid #1C1B1B;border-radius:12px;
     background:#fff;color:#1C1B1B;padding:8px 14px;text-align:left;line-height:1.25;
   }
-  .sw-snz-op[disabled],.sw-snz-ahora[disabled]{opacity:.55;cursor:default}
-  .sw-snz-op .op-l,.sw-snz-ahora .op-l{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;font-size:15px;font-weight:700}
+  .sw-snz-op[disabled]{opacity:.55;cursor:default}
+  .sw-snz-op .op-l{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;font-size:15px;font-weight:700}
   .sw-snz-op .op-w{flex:none;font-size:14px;font-weight:700;color:#3A3837;font-variant-numeric:tabular-nums;white-space:nowrap}
   .sw-snz-op .op-w b{font-weight:800;color:#1C1B1B}
   .tag-warn{display:inline-block;font-size:11.5px;font-weight:800;line-height:1.4;border-radius:99px;padding:0 9px;border:1.5px solid currentColor;color:#8A5A10;background:#F6E2BF}
@@ -687,16 +687,30 @@
   .hsnz-i .sw-b{flex:none;color:#1C1B1B;cursor:pointer}
   /* para la compu: opcion del sheet, fila del home, guardadas en Snoozeadas y chip de la card negra */
   .sw-snz-compu{
-    display:flex;align-items:center;gap:10px;width:100%;min-height:54px;margin-bottom:10px;border:2px solid #1C1B1B;border-radius:12px;
-    background:#DCEFEE;color:#1C1B1B;padding:8px 14px;text-align:left;line-height:1.25;font-size:15px;font-weight:700;cursor:pointer;
+    display:flex;align-items:center;gap:10px;width:100%;min-height:46px;margin-bottom:6px;border:2px solid #1C1B1B;border-radius:12px;
+    background:#fff;color:#1C1B1B;padding:8px 14px;text-align:left;line-height:1.25;font-size:15px;font-weight:700;cursor:pointer;
   }
   .sw-snz-compu[disabled]{opacity:.55;cursor:default}
   .sw-snz-compu .op-l{display:flex;flex-direction:row;align-items:center;gap:10px;min-width:0}
   .sw-snz-compu svg{width:24px;height:24px;flex:none;fill:none;stroke:#1C1B1B;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
   .sw-snz-compu .op-t{display:flex;flex-direction:column;gap:2px}
   .sw-snz-compu .op-s{display:block;font-size:12.5px;font-weight:600;color:#3A3837}
-  .sw-snz-sep{margin:4px 2px 6px;font-size:12px;font-weight:700;color:#6B6866;text-transform:uppercase;letter-spacing:.05em}
+  /* «Patear» (sin fecha): mismo formato que «En la compu», blanco; las dos van juntas abajo de las horas */
+  .sw-snz-sinfecha{
+    display:flex;align-items:center;gap:10px;width:100%;min-height:46px;margin-bottom:10px;border:2px solid #1C1B1B;border-radius:12px;
+    background:#fff;color:#1C1B1B;padding:8px 14px;text-align:left;line-height:1.25;font-size:15px;font-weight:700;cursor:pointer;
+  }
+  .sw-snz-sinfecha[disabled]{opacity:.55;cursor:default}
+  .sw-snz-sinfecha .op-l{display:flex;flex-direction:row;align-items:center;gap:10px;min-width:0}
+  .sw-snz-sinfecha svg{width:24px;height:24px;flex:none;fill:none;stroke:#1C1B1B;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .sw-snz-sinfecha .op-t{display:flex;flex-direction:column;gap:2px}
+  .sw-snz-sinfecha .op-s{display:block;font-size:12.5px;font-weight:600;color:#3A3837}
+  .sw-snz-bajo{margin-top:14px}
+  .sw-snz-op .op-l{flex-direction:row;align-items:center;gap:10px}
+  .sw-snz-op .op-l svg{width:20px;height:20px;flex:none;fill:none;stroke:#1C1B1B;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .sw-snz-op .op-c{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
   .hsnz-i.compu{background:#F1F8F7}
+  .hsnz-i .hs.sinf{color:#3A3837}
   .hsnz-i .hs.lap{color:#1F6F6B}
   .hsnz-i .hs.lap svg{stroke:#1F6F6B;fill:none;stroke-width:2.4}
   .hmarcas{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:3px;font-size:12.5px}
@@ -712,8 +726,6 @@
 
      /* el ▶ de cada item: el mismo circulo negro de las filas de arriba */
 
-  .sw-snz-ahora{margin-bottom:10px;border-style:dashed}
-  .sw-snz-ahora .op-s{font-size:12.5px;font-weight:600;color:#3A3837;text-align:left}
 
   .home > .hrows:first-child{margin-top:0}
   .home-carga{margin-top:12px;font-size:13px;font-weight:600;color:#6B6862}
@@ -1094,6 +1106,9 @@ function dormida(f){
   if(f.para_compu_at && (esCompu() || compuVer(f.clave))) return false;
   return true;
 }
+// «Sin fecha» (Patear): dormida, sin marca de la compu y con la hora de vuelta a mas de 1 año (la base la guarda a 100). Un solo lugar
+var SIN_FECHA_MS = 365 * 86400000;
+function sinFecha(f){ return !!f && !f.para_compu_at && dormida(f) && ms(f.snooze_hasta) - Date.now() > SIN_FECHA_MS; }
 // la llegada de una fila: greatest(created_at, snooze_hasta) cuando ya desperto (la calcula bm_lista); sin ella, created_at
 function llegadaDe(f){ return f ? (f.llegada || f.created_at) : null; }
 function haceCuanto(t){
@@ -2835,7 +2850,6 @@ function swLibre(){
   var sw = estado.sw;
   if(sw && sw.sacar && !swipeOcupado(sw)) snzSacarDormidas();
   if(sw && sw.rearmar && !swipeOcupado(sw)) swipeRearmar();
-  if(sw && sw.ahPend && !swipeOcupado(sw)){ var ip = sw.ahPend; sw.ahPend = null; ahListo(sw, ip.clave, ip.n); }   // «Ahora no» que llego en pleno gesto u hoja
 }
 function primeraActiva(sw){
   var q = sw.cola[sw.tema] || [];
@@ -3455,7 +3469,7 @@ function swClick(e){
   // click fantasma: con el mouse (detail > 0) vale solo si la presion arranco en ese mismo boton, no en lo que haya quedado debajo del cursor
   if(e.detail > 0 && sw.pd && !b.contains(sw.pd)) return;
   var a = b.getAttribute('data-a');
-  if(sw.sheet === 'snz' && a !== 'snz-op' && a !== 'snz-compu' && a !== 'snz-cerrar' && a !== 'snz-ahora') return;   // con «¿Cuándo vuelve?» abierto, nada del mazo de atrás reacciona
+  if(sw.sheet === 'snz' && a !== 'snz-op' && a !== 'snz-compu' && a !== 'snz-cerrar' && a !== 'snz-sinfecha') return;   // con «¿Cuándo vuelve?» abierto, nada del mazo de atrás reacciona
   if(sw.sheet === 'det' && SW_BARRA[a]){
     // las casillas marcadas en el Detalle pasan a las de la card antes de que «Listo» las lea
     var chk = Array.prototype.map.call(sw.sheetEl.querySelectorAll('input[data-chk]'), function(i){ return i.checked; });
@@ -3502,7 +3516,7 @@ function swClick(e){
   if(a === 'snz-cerrar'){ snzCerrar(sw); return; }
   if(a === 'snz-op'){ snzElegir(b.getAttribute('data-id')); return; }
   if(a === 'snz-compu'){ snzCompu(); return; }
-  if(a === 'snz-ahora'){ ahMandar(); return; }
+  if(a === 'snz-sinfecha'){ snzSinFecha(); return; }
   if(mqClick(sw, a, b) || revClick(sw, a, b)) return;
   if(a === 'salir'){ if(sw.multi) swipeSalirMulti(); else volverALista(); }
   else if(a === 'temas') swipeTemas();
@@ -3726,11 +3740,11 @@ function snzOpsConAviso(clave, ops){
 function snzOpsHTML(ops){
   return ops.map(function(o){
     var i = o.cuando.lastIndexOf(' ');
-    return '<button type="button" class="sw-snz-op" data-a="snz-op" data-id="' + o.id + '"><span class="op-l"><span class="rot">' + esc(o.rot) + '</span>' +
-      (o.antes ? '<span class="tag-warn">vence antes</span>' : '') + '</span><span class="op-w"><b>' + esc(o.cuando.slice(0, i)) + '</b> ' + esc(o.cuando.slice(i + 1)) + '</span></button>';
+    return '<button type="button" class="sw-snz-op" data-a="snz-op" data-id="' + o.id + '"><span class="op-l">' + SNZ_RELOJ + '<span class="op-c"><span class="rot">' + esc(o.rot) + '</span>' +
+      (o.antes ? '<span class="tag-warn">vence antes</span>' : '') + '</span></span><span class="op-w"><b>' + esc(o.cuando.slice(0, i)) + '</b> ' + esc(o.cuando.slice(i + 1)) + '</span></button>';
   }).join('');
 }
-var SNZ_BTNS = '.sw-snz-op,.sw-snz-compu,.sw-snz-ahora';   // todo lo que se apaga con una RPC en vuelo
+var SNZ_BTNS = '.sw-snz-op,.sw-snz-compu,.sw-snz-sinfecha';   // todo lo que se apaga con una RPC en vuelo
 // el sheet «¿Cuando vuelve?»: sube desde abajo sobre la card oscurecida. Solo desde la card negra de contexto
 function snzAbrir(){
   var sw = estado.sw; if(!sw || sw.sheet || sw.anim) return false;
@@ -3742,7 +3756,7 @@ function snzAbrir(){
   sw.sheetEl.className = 'sw-sheet snz';
   sw.sheetEl.innerHTML = '<div class="sw-snz-scrim" data-a="snz-cerrar"></div><div class="sw-snz-pos"><div class="sw-snz-hoja" role="dialog" aria-modal="true" aria-labelledby="snz-tit" tabindex="-1">' +
     '<span class="sw-snz-asa" aria-hidden="true"></span><h3 id="snz-tit">¿Cuándo vuelve?</h3>' +
-    '<p class="sw-snz-sub">Se va de «Por decidir» y vuelve sola con tus marcas.</p>' + compuOpHTML() + '<div class="sw-snz-ops">' + snzOpsHTML(ops) + '</div>' + ahBotonHTML(e.clave, b) + '<div class="sw-snz-err" role="alert"></div>' +
+    '<p class="sw-snz-sub">Se va de «Por decidir» y vuelve sola con tus marcas.</p>' + '<div class="sw-snz-ops">' + snzOpsHTML(ops) + '</div><div class="sw-snz-bajo">' + compuOpHTML() + sinFechaOpHTML() + '</div><div class="sw-snz-err" role="alert"></div>' +
     '<button type="button" class="sw-big alt" data-a="snz-cerrar">Cancelar</button></div></div>';
   snzInert(true);
   var dlg = sw.sheetEl.querySelector('.sw-snz-hoja'); if(dlg) try{ dlg.focus({preventScroll: true}); }catch(_){}   // el foco entra al sheet sin marcar ninguna opcion
@@ -3783,6 +3797,12 @@ function snzElegir(id){
   var hasta = new Date(op.hasta).toISOString();
   snzGuardar(sw, c, 'bm_snoozear', {p_hasta: hasta}, {hasta: hasta, compu: null, cuando: snzCuando(op.hasta)});
 }
+// «Patear» (sin fecha): bm_snoozear_sin_fecha; la pagina lo sabe como un snooze a 100 años, sin marca de la compu
+function snzSinFechaLocal(){ return {hasta: new Date(Date.now() + COMPU_ANIOS * 365.25 * 86400000).toISOString(), compu: null, txt: 'Snoozeada sin fecha'}; }
+function snzSinFecha(){
+  var sw = estado.sw, c = sw && sw.snzCtx; if(!sw || sw.sheet !== 'snz' || !c || sw.snzBusy || !estado.token) return;
+  snzGuardar(sw, c, 'bm_snoozear_sin_fecha', {}, snzSinFechaLocal());
+}
 function snzCompu(){
   var sw = estado.sw, c = sw && sw.snzCtx; if(!sw || sw.sheet !== 'snz' || !c || sw.snzBusy || !estado.token) return;
   snzGuardar(sw, c, 'bm_para_compu', {}, compuLocal());
@@ -3793,7 +3813,7 @@ function snzGuardar(sw, c, rpc, params, loc){
   sw.snzBusy = true;
   Array.prototype.forEach.call(sw.sheetEl.querySelectorAll(SNZ_BTNS), function(x){ x.disabled = true; });
   var er = sw.sheetEl.querySelector('.sw-snz-err'); if(er) er.textContent = '';
-  function falla(motivo){ sw.snzBusy = false; if(estado.sw === sw && sw.sheet === 'snz' && sw.snzCtx === c) snzError(sw, motivo, rpc === 'bm_para_compu' ? 'guardar' : ''); }
+  function falla(motivo){ sw.snzBusy = false; if(estado.sw === sw && sw.sheet === 'snz' && sw.snzCtx === c) snzError(sw, motivo, rpc === 'bm_para_compu' ? 'guardar' : rpc === 'bm_snoozear_sin_fecha' ? 'patear' : ''); }
   var args = {p_token: token, p_clave: c.clave};
   Object.keys(params).forEach(function(k){ args[k] = params[k]; });
   sb.rpc(rpc, args).then(function(r){
@@ -3873,7 +3893,7 @@ function snzSacarDormidas(){
 }
 /* ----- aviso «Snoozeada hasta … · Deshacer» (5 s): vive aparte del mazo (hijo del mazo, no de la card) y se anuncia en la region viva ----- */
 function snzAnunciar(txt){ var l = document.getElementById('snz-live'); if(l) l.textContent = txt; }
-// `txt`: un aviso propio sin Deshacer (el «Ahora no: N cards» de ahListo: la respuesta ya salio, no hay vuelta)
+// `txt`: un aviso propio (sin Deshacer salvo que `conDeshacer`: «Guardada para la compu», «Snoozeada sin fecha»)
 function snzToastMostrar(clave, cuando, sel, txt, conDeshacer){   // conDeshacer: un aviso propio (txt) que igual se puede deshacer («Guardada para la compu»)
   snzToastQuitar();
   var el = document.createElement('div');
@@ -3936,8 +3956,13 @@ function snoozeadasHTML(H){
   var l = H.dormidas; if(!l.length) return '';
   var abierta = estado.snzAbierta !== false, env = estado.snzEnv || {};
   // las guardadas para la compu van primero (H.dormidas ya las trae asi): el encabezado las cuenta y, si hay otras, dice cuando vuelve la proxima
-  var nc = l.filter(function(d){ return d.compu; }).length, otras = l.filter(function(d){ return !d.compu; });
-  var sub = nc ? nc + ' para la compu' + (otras.length ? ' · la próxima vuelve ' + snzCuando(otras[0].hasta) : '') : (l.length === 1 ? 'Vuelve ' : 'La próxima vuelve ') + snzCuando(l[0].hasta);
+  // las sin fecha van al final y se cuentan aparte: nunca se muestra su hora (a 100 años)
+  var nc = l.filter(function(d){ return d.compu; }).length, ns = l.filter(function(d){ return d.sinf; }).length, otras = l.filter(function(d){ return !d.compu && !d.sinf; });
+  var partes = [];
+  if(nc) partes.push(nc + ' para la compu');
+  if(ns) partes.push(ns + ' sin fecha');
+  if(otras.length) partes.push(nc || ns ? 'la próxima vuelve ' + snzCuando(otras[0].hasta) : (otras.length === 1 ? 'Vuelve ' : 'La próxima vuelve ') + snzCuando(otras[0].hasta));
+  var sub = partes.join(' · ');
   return '<div class="hsnz"><button type="button" class="hsnz-h" data-home="snz-abrir" aria-expanded="' + abierta + '">' +
     '<span class="hic">' + SNZ_RELOJ + '</span><span class="htx"><b>' + esc('Snoozeadas (' + l.length + ')') + '</b><span class="hs">' +
     esc(sub) + '</span></span>' +
@@ -3946,7 +3971,7 @@ function snoozeadasHTML(H){
       var e = env[d.clave] || '';
       if(d.compu) return '<div class="hsnz-i compu" data-clave="' + esc(d.clave) + '"><span class="htx"><b>' + esc(d.titulo) + '</b><span class="hs lap">' + COMPU_LAP + 'para la compu</span></span>' +
         '<button type="button" class="sw-b" data-home="compu-ver" data-clave="' + esc(d.clave) + '"' + (estado.compuAbriendo === d.clave ? ' disabled' : '') + '>' + (estado.compuAbriendo === d.clave ? 'Abriendo…' : 'Verla acá') + '</button></div>';
-      return '<div class="hsnz-i" data-clave="' + esc(d.clave) + '"><span class="htx"><b>' + esc(d.titulo) + '</b><span class="hs">' + SNZ_RELOJ + esc('vuelve ' + snzCuando(d.hasta)) + '</span>' +
+      return '<div class="hsnz-i" data-clave="' + esc(d.clave) + '"><span class="htx"><b>' + esc(d.titulo) + '</b>' + (d.sinf ? '<span class="hs sinf">' + SIN_FECHA_PIE + 'sin fecha</span>' : '<span class="hs">' + SNZ_RELOJ + esc('vuelve ' + snzCuando(d.hasta)) + '</span>') +
         (/^error/.test(e) ? '<span class="hs mal">' + esc('No se pudo despertar: ' + e.slice(7) + '. Probá de nuevo.') + '</span>' : '') + '</span>' +
         '<button type="button" class="sw-b" data-home="despertar" data-clave="' + esc(d.clave) + '"' + (e === 'despertando' ? ' disabled' : '') + '>' + (e === 'despertando' ? 'Despertando…' : 'Despertar ahora') + '</button></div>';
     }).join('') : '') + '</div>';
@@ -4002,59 +4027,13 @@ var COMPU_LAP = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" w
 function compuOpHTML(){
   if(esCompu()) return '';   // en la compu el sheet queda como el snooze de siempre: «En la compu» solo se ofrece desde el celu
   return '<button type="button" class="sw-snz-compu" data-a="snz-compu"><span class="op-l">' + COMPU_LAP +
-    '<span class="op-t">En la compu<span class="op-s">Vuelve sola cuando abras la compu</span></span></span></button>' +
-    '<div class="sw-snz-sep">O a una hora</div>';
+    '<span class="op-t">En la compu<span class="op-s">Vuelve sola cuando abras la compu</span></span></span></button>';
 }
-/* ----- «Ahora no» ----- */
-// En el sheet ¿Cuándo vuelve?: las cards sin marcar pasan a «después» y la respuesta sale con bm_decidir_pin,
-// con una nota «Ahora no · seguí sin estas respuestas» para que la sesión no se quede esperándolas
-function ahSinMarcar(clave, b){ return (b && b.items || []).filter(function(it){ return !marcaDe(clave, it.n).m; }); }
-function ahBotonHTML(clave, b){
-  var n = ahSinMarcar(clave, b).length; if(!n) return '';   // todas marcadas: no aparece
-  return '<button type="button" class="sw-snz-ahora" data-a="snz-ahora"><span class="op-l"><span class="rot">Ahora no</span>' +
-    '<span class="op-s">' + esc(pl(n, 'card sin marcar va', 'cards sin marcar van') + ' a Después · la sesión sigue sin ' + (n === 1 ? 'esa respuesta' : 'esas respuestas')) + '</span></span></button>';
-}
-function ahMandar(){
-  var sw = estado.sw, c = sw && sw.snzCtx; if(!sw || sw.sheet !== 'snz' || !c || sw.snzBusy) return;
-  if(sw.enviando || (sw.envio && sw.envio.st === 'enviando')) return;   // con un envio en curso no hace nada
-  var clave = c.clave, b = swBotInfo(sw, clave), token = estado.token; if(!b || !token || estado.bloqueadas[clave]) return;
-  var sin = ahSinMarcar(clave, b); if(!sin.length) return;
-  sw.snzBusy = true; estado.bloqueadas[clave] = true;
-  Array.prototype.forEach.call(sw.sheetEl.querySelectorAll(SNZ_BTNS), function(x){ x.disabled = true; });
-  var er = sw.sheetEl.querySelector('.sw-snz-err'); if(er) er.textContent = '';
-  sin.forEach(function(it){ setMarca(clave, it.n, 'm', 'de'); });
-  function sacar(){ sin.forEach(function(it){ if(marcaDe(clave, it.n).m === 'de') setMarca(clave, it.n, 'm', ''); }); }
-  function falla(motivo){   // se sacan las marcas que puso el boton; el sheet queda abierto con el motivo
-    estado.bloqueadas[clave] = false; sw.snzBusy = false;
-    sacar();
-    if(estado.sw === sw && sw.sheet === 'snz' && sw.snzCtx === c) snzError(sw, motivo, 'mandar a Después');
-  }
-  sb.rpc('bm_decidir_pin', {p_token: token, p_clave: clave, p_respuesta: textoDe(clave, b.items, 'Ahora no · seguí sin las respuestas de ' + (sin.length === 1 ? 'esta card' : 'estas ' + sin.length + ' cards') + ': ' + (sin.length === 1 ? 'va' : 'van') + ' a Después, no las esperes.'), p_version: (b.d && b.d.updated_at) || null}).then(function(r){
-    if(token !== estado.token){ estado.bloqueadas[clave] = false; sacar(); return; }
-    if(r.error && tokenMalo(r.error)){ estado.bloqueadas[clave] = false; sacar(); sesionVencida(); return; }
-    if(r.error){ falla(r.error.message || 'error'); return; }
-    // la version del mazo no se refresca sola: reintentar daria «cambio» otra vez, asi que se dice como salir
-    if(r.data === 'cambio'){ falla('la botonera cambió mientras decidías. Salí del mazo y volvé a entrar'); cargarLista(); return; }
-    if(r.data !== 'decidida'){ falla('ya estaba ' + r.data); cargarLista(); return; }
-    estado.bloqueadas[clave] = false; sw.snzBusy = false;
-    delete estado.marcas[clave]; persistirMarcas();   // salio: sus marcas ya no sirven, este o no el mazo abierto
-    var f = snzFila(clave); if(f) f.estado = 'decidida';   // la proxima bm_lista lo confirma; asi el home ya no la ofrece
-    if(estado.sw !== sw){ homeCargar(); homePintar(); cargarLista(); return; }
-    var ocupado = sw.arr || sw.anim || (sw.sheet && sw.sheet !== 'snz');   // cancelaron el sheet y siguieron swipeando: se espera a que se libere
-    if(ocupado) sw.ahPend = {clave: clave, n: sin.length};
-    else ahListo(sw, clave, sin.length);
-  }, function(err){ if(token === estado.token) falla((err && err.message) || 'sin conexión'); else { estado.bloqueadas[clave] = false; sacar(); } });
-}
-// salio: la botonera deja el mazo (como el snooze, pero sin Deshacer) y aparece «Ahora no: N cards»
-function ahListo(sw, clave, n){
-  estado.tandasDe = null;
-  homeCargar();
-  var sel = sw.multi ? null : estado.sel;
-  if(sw.sheet) swipeCerrarHoja();
-  snzToastMostrar(clave, null, sel, 'Ahora no: ' + pl(n, 'card', 'cards') + ' a Después');
-  if(sw.multi){ snzQuitar(sw, clave); if(sw.snz) delete sw.snz[clave]; sw.ultN = null; swipeRender(); }
-  else volverALista();
-  homeCargar(); homePintar(); cargarLista();
+// «Patear»: abajo de las horas, siempre (celu y compu), junto a «En la compu». Mismo formato, con una zapatilla que patea una pelotita
+var SIN_FECHA_PIE = '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(3 -3) rotate(-26 9 16) scale(.88)"><path d="M1.5 20v-9h4.2l2.8 3.4h5.2c2.4 0 4 1.2 4 2.8V20z"/></g><circle cx="21" cy="6.6" r="1.6"/><path d="M2 3.8h4.5M2 7h3"/></svg>';
+function sinFechaOpHTML(){
+  return '<button type="button" class="sw-snz-sinfecha" data-a="snz-sinfecha"><span class="op-l">' + SIN_FECHA_PIE +
+    '<span class="op-t">Patear<span class="op-s">Sin fecha · queda en Snoozeadas hasta que la despiertes</span></span></span></button>';
 }
 // solo para pruebas locales: los grupos del Registro con los titulos de cada uno
 window.__registro = function(){
@@ -4241,10 +4220,10 @@ function homeCalc(){
   var dormidas = [], mapaT = tandas().mapa;
   Object.keys(mapaT).forEach(function(b){
     var t = mapaT[b], d = t.dormida || (t.abierta && t.abierta.clave === estado.compuAbriendo && t.abierta.para_compu_at ? t.abierta : null);   // la que se esta abriendo con «Verla acá» sigue en la lista
-    if(d) dormidas.push({clave: d.clave, titulo: t.entrada.titulo, hasta: ms(d.snooze_hasta), compu: d.para_compu_at ? ms(d.para_compu_at) : 0});
+    if(d) dormidas.push({clave: d.clave, titulo: t.entrada.titulo, hasta: ms(d.snooze_hasta), compu: d.para_compu_at ? ms(d.para_compu_at) : 0, sinf: sinFecha(d)});
   });
-  // las guardadas para la compu primero (la mas vieja arriba); despues las que vuelven antes
-  dormidas.sort(function(a, b){ return (!!b.compu - !!a.compu) || (a.compu - b.compu) || (a.hasta - b.hasta) || (a.clave < b.clave ? -1 : 1); });
+  // las guardadas para la compu primero (la mas vieja arriba); despues las que vuelven antes; al final las sin fecha, la mas vieja primero
+  dormidas.sort(function(a, b){ return (!!a.sinf - !!b.sinf) || (!!b.compu - !!a.compu) || (a.compu - b.compu) || (a.hasta - b.hasta) || (a.clave < b.clave ? -1 : 1); });
   return {bots: bots, listas: listas, cats: filas, todasCats: cats, pend: tot.pend, hoy: tot.hoy, nbots: tot.bots, cargando: cargando, fallan: fallan, dormidas: dormidas};
 }
 // una fila de categoria: icono, cards pendientes, avance y play. attr dice quien la escucha (el home o el mazo)

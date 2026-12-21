@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.8.0 · 2026-12-21
+
+**Patear una botonera sin fecha.**
+
+- **El sheet «¿Cuándo vuelve?» se ordena.** Primero las horas, cada una con un relojito a la izquierda. Abajo, juntas y separadas de las horas por aire (sin rótulos de texto: se fue «O a una hora»): «En la compu» (solo en el celu, ahora blanca, sin el celeste) y **«Patear»**, con una zapatilla que patea una pelotita. «Ahora no» desaparece del sheet.
+- **«Patear» deja la botonera sin fecha.** Sale del mazo, duerme en Snoozeadas hasta que la despiertes y avisa «Snoozeada sin fecha» con «Deshacer». Si la base falla, el sheet sigue abierto con el motivo.
+- **En Snoozeadas** la fila dice la zapatilla y «sin fecha», nunca una hora, y va al final (la más vieja primero). El encabezado suma «N sin fecha». En la compu una botonera sin fecha sigue dormida.
+- **`esperar.py`** imprime una vez `maestro: <clave> snoozeada sin fecha` y sale 0, como con «guardada para la compu»: la sesión relanza la misma espera, sin `marcar.py`. `SKILL.md` lo suma a las salidas posibles.
+- **Una migración nueva** (`20261221000000_bm_snoozear_sin_fecha.sql`): `bm_snoozear_sin_fecha` guarda con un snooze de 100 años, sin la marca de la compu y sin tocar `updated_at`. `install.sh` la suma sola y se puede repetir. No cambia ninguna fila existente.
+- **Pruebas:** `tests/e2e-sin-fecha.js` (17 casos: el sheet en celu y en compu con su orden, relojitos, sin rótulos y sin color; Patear con su RPC, aviso, Deshacer y error; Snoozeadas con «sin fecha» al final y el encabezado). El arnés suma el escenario `sinfecha` y la RPC. `e2e-snooze.js` y `e2e-para-la-compu.js` dejan de mirar «Ahora no», «O a una hora» y el celeste.
+
 ## 1.7.0 · 2026-12-21
 
 **Guardar una botonera para la compu.**
