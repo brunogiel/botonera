@@ -534,10 +534,18 @@ def main():
         registrar(st >= 400 and "rol bot: no publica errores" in mensaje(res), "el secret de bot no publica errores", f"{st} {res}")
         for nombre, cuerpo in (("bm_obstaculo_publicar", {"p_titulo": "x", "p_por_que": "", "p_de": "", "p_frena": "", "p_link": "https://ejemplo.com", "p_comando": ""}),
                                ("bm_obstaculos_resueltos", {}), ("bm_obstaculo_llevado", {"p_id": 1}),
-                               ("bm_vuelo_anotar", {"p_session_id": "bot-x", "p_titulo": "x", "p_que_hace": "x", "p_proximo": "x"}),
-                               ("bm_vuelo_cerrar", {"p_session_id": "bot-x"}), ("bm_trabadas", {"p_horas": 0})):
+                               ("bm_trabadas", {"p_horas": 0})):
             st, res = rpc(nombre, dict(cuerpo, p_secret=bs))
             registrar(st >= 400 and "secret invalido" in mensaje(res), f"{nombre} no acepta el secret de bot (obstáculos, vuelos y trabadas son del dueño)", f"{st} {res}")
+        # vuelos: el bot anota y cierra solo los suyos (session_id bot-); los de las sesiones de Claude Code no
+        st, res = rpc("bm_vuelo_anotar", {"p_secret": bs, "p_session_id": "bot-tarea-1", "p_titulo": "Tarea de prueba", "p_que_hace": "x", "p_proximo": "y"})
+        registrar(st == 200 and isinstance(res, dict) and res.get("estado") == "trabajando", "bm_vuelo_anotar con el secret de bot anota un session_id bot-", f"{st} {res}")
+        st, res = rpc("bm_vuelo_anotar", {"p_secret": bs, "p_session_id": "local_ajena", "p_titulo": "x", "p_que_hace": "x", "p_proximo": "x"})
+        registrar(st >= 400 and "rol bot: solo session_id bot-" in mensaje(res), "bm_vuelo_anotar con el secret de bot no escribe un session_id ajeno", f"{st} {res}")
+        st, res = rpc("bm_vuelo_cerrar", {"p_secret": bs, "p_session_id": "local_ajena"})
+        registrar(st >= 400 and "rol bot: solo session_id bot-" in mensaje(res), "bm_vuelo_cerrar con el secret de bot no cierra un session_id ajeno", f"{st} {res}")
+        st, res = rpc("bm_vuelo_cerrar", {"p_secret": bs, "p_session_id": "bot-tarea-1"})
+        registrar(st == 200 and isinstance(res, dict) and res.get("cerrada") is True, "bm_vuelo_cerrar con el secret de bot cierra el suyo", f"{st} {res}")
         st, res = rpc("bm_reemplazar", {"p_secret": bs, "p_clave": clave, "p_n": 1, "p_por": f"{cb}#1"})
         registrar(st >= 400 and "rol bot: solo claves bot-" in mensaje(res), "bm_reemplazar con el secret de bot no toca una clave ajena", f"{st} {res}")
         r = py("colgadas.py")
