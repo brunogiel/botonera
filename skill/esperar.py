@@ -28,6 +28,11 @@ Salida de la espera normal:
                            `snooze_hasta` de 100 años que NUNCA se imprime), imprime UNA vez por clave
                            `maestro: <clave> guardada para la compu` y sale 0. Igual que el snooze: la sesión relanza esta
                            misma espera, sin marcar.py. Usa el mismo estado local por clave (hasta = «para_compu:<snooze_hasta>»: guardarla de nuevo tras Deshacer se anuncia otra vez).
+  - abierta y snoozeada sin fecha -> si la persona la pateó «sin fecha» (bm_recibir trae un `snooze_hasta` a más de 1 año, SIN
+                           `para_compu`; la base lo guarda a 100 años y NUNCA se imprime), imprime UNA vez por clave
+                           `maestro: <clave> snoozeada sin fecha` y sale 0. Mismo patrón que la guardada para la compu: la sesión
+                           relanza esta misma espera, sin marcar.py. Mismo estado local por clave (hasta = «sin_fecha:<snooze_hasta>»:
+                           patearla de nuevo tras Deshacer se anuncia otra vez).
   - abierta             -> duerme N segundos y vuelve a preguntar
 Un corte de red o un 5xx no matan la espera: reintenta con el mismo intervalo. Un 4xx (salvo 408 y 429)
 3 veces seguidas sí: imprime `maestro: esperar.py se rindió: <motivo>` y sale 1. Tope de 8 días
@@ -40,7 +45,7 @@ import os
 import re
 import sys
 import time
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import maestro
@@ -48,6 +53,8 @@ import maestro
 TOPE_SEGUNDOS = 8 * 24 * 3600  # bm_snoozear acepta hasta 8 días; con 7 una botonera snoozeada al máximo se quedaba sin espera
 OLVIDAR_SNOOZE_TRAS = 30 * 24 * 3600  # entradas del estado local más viejas que esto se sacan
 PARA_COMPU = "para_compu"  # prefijo de lo que se anota en el estado local cuando la guardaron para la compu: `para_compu:<snooze_hasta>` (la fecha nunca se imprime)
+SIN_FECHA = "sin_fecha"  # prefijo del estado local cuando la patearon «sin fecha»: `sin_fecha:<snooze_hasta>` (la fecha nunca se imprime)
+SIN_FECHA_MIN = timedelta(days=365)  # un snooze_hasta a mas de 1 año es «sin fecha» (la base lo guarda a 100); bm_snoozear acepta hasta 8 dias
 MESES = ("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
 MAX_4XX = 3  # 4xx seguidos (salvo 408/429) antes de rendirse: no se arreglan solos
 
@@ -125,6 +132,14 @@ def parsear_utc(texto):
     elif ":" not in zona:
         zona = zona[:3] + ":" + zona[3:]
     return datetime.fromisoformat(f"{dia}T{hora}.{frac}{zona}")
+
+
+def sin_fecha(texto):
+    """True si el snooze_hasta cae a más de 1 año de ahora (un ilegible no cuenta: lo trata la rama normal)."""
+    try:
+        return parsear_utc(texto) - datetime.now(timezone.utc) > SIN_FECHA_MIN
+    except ValueError:
+        return False
 
 
 def cuando_local(texto):
@@ -233,6 +248,11 @@ def main():
             # de nuevo sí (cada guardada trae un snooze_hasta distinto, now()+100 años).
             if snooze_nuevo(clave, PARA_COMPU + ":" + hasta, ya_avisadas):
                 print(f"maestro: {clave} guardada para la compu", flush=True)
+                return
+        elif hasta and sin_fecha(hasta):
+            # Sin fecha: snooze_hasta es de 100 años y NO se imprime nunca; misma regla que para la compu, con otro prefijo
+            if snooze_nuevo(clave, SIN_FECHA + ":" + hasta, ya_avisadas):
+                print(f"maestro: {clave} snoozeada sin fecha", flush=True)
                 return
         elif hasta:
             try:

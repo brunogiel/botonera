@@ -36,17 +36,17 @@ const marcas = (page, cat) => page.evaluate(c => { const r = document.querySelec
   try {
     await A.levantar();
 
-    // 1) el sheet en el celu: «En la compu» arriba, «O a una hora» y después las horas
+    // 1) el sheet en el celu: las horas arriba y «En la compu» abajo, blanca, sin rótulos de texto
     let { ctx, page } = await A.ctxNuevo(A.escenario('snooze'));
     try {
       await abrirA(page);
       await A.tap(page, '[data-a="snooze"]'); await page.waitForSelector('.sw-snz-op', { timeout: 5000 }); await A.sleep(300);
       const x = await page.evaluate(() => {
-        const h = document.querySelector('.sw-snz-hoja'), c = h.querySelector('.sw-snz-compu'), sep = h.querySelector('.sw-snz-sep'), op = h.querySelector('.sw-snz-op');
-        return { hay: !!c, laptop: !!(c && c.querySelector('svg rect')), baja: c && c.querySelector('.op-s').textContent, sep: sep && sep.textContent,
-          orden: !!(c && sep && op && (c.compareDocumentPosition(sep) & 4) && (sep.compareDocumentPosition(op) & 4)) };
+        const h = document.querySelector('.sw-snz-hoja'), c = h.querySelector('.sw-snz-compu'), op = [...h.querySelectorAll('.sw-snz-op')].pop();
+        return { hay: !!c, laptop: !!(c && c.querySelector('svg rect')), baja: c && c.querySelector('.op-s').textContent, sep: h.querySelectorAll('.sw-snz-sep').length, fondo: c && getComputedStyle(c).backgroundColor,
+          orden: !!(c && op && (op.compareDocumentPosition(c) & 4)), rotulo: /O a una hora/.test(h.innerText) };
       });
-      R.reg('sheet-celu', 'En el celu el sheet trae «En la compu» (laptop y bajada) arriba, «O a una hora» y después las horas', x.hay && x.laptop && x.orden && x.sep === 'O a una hora' && x.baja === 'Vuelve sola cuando abras la compu', J(x));
+      R.reg('sheet-celu', 'En el celu el sheet trae las horas arriba y «En la compu» (laptop y bajada) abajo, blanca y sin rótulo «O a una hora»', x.hay && x.laptop && x.orden && x.sep === 0 && !x.rotulo && x.fondo === 'rgb(255, 255, 255)' && x.baja === 'Vuelve sola cuando abras la compu', J(x));
       R.reg('errores-1', 'Sin errores de página ni de consola', page.errores.length === 0 && page.consola.length === 0, page.errores.concat(page.consola).join(' | '));
     } finally { await ctx.close(); }
 
@@ -56,7 +56,7 @@ const marcas = (page, cat) => page.evaluate(c => { const r = document.querySelec
       await abrirA(page, null, true);
       await tap(page, '[data-a="snooze"]', true); await page.waitForSelector('.sw-snz-op', { timeout: 5000 }); await A.sleep(300);
       const x = await page.evaluate(() => ({ compu: document.querySelectorAll('.sw-snz-compu').length, sep: document.querySelectorAll('.sw-snz-sep').length, horas: document.querySelectorAll('.sw-snz-op').length }));
-      R.reg('sheet-compu', 'En la compu el sheet queda como el snooze de siempre: sin «En la compu» ni rótulo, con sus horas', x.compu === 0 && x.sep === 0 && x.horas >= 1, J(x));
+      R.reg('sheet-compu', 'En la compu el sheet no ofrece «En la compu» ni rótulos, y trae sus horas', x.compu === 0 && x.sep === 0 && x.horas >= 1, J(x));
     } finally { await ctx.close(); }
 
     // 3) guardar desde el celu: RPC, aviso con Deshacer, primera en Snoozeadas con laptop y «Verla acá»; Deshacer despierta

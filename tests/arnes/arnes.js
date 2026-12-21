@@ -83,7 +83,7 @@ function escenario(nombre, extra) {
   if (nombre === 'simple') {   // dos mazos de «Trabajo» (3 + 2 cards) y uno de «Casa» (1)
     const casa = fila('e2e-casa', 'Mazo de casa', cards('c', 1), { cat: 'casa' });
     base.filas = [fila('e2e-trabajo-a', 'Mazo de trabajo A', cards('a', 3)), fila('e2e-trabajo-b', 'Mazo de trabajo B', cards('b', 2)), casa];
-  } else if (nombre === 'card') {   // 1 mazo de 4 cards: detalle+imagen, lisa con regla, «ya no aplica», y una para «Ahora no»
+  } else if (nombre === 'card') {   // 1 mazo de 4 cards: detalle+imagen, lisa con regla, «ya no aplica», y una de reserva
     base.filas = [fila('e2e-card', 'Mazo de la card', [
       card(1, 'Subir el precio de los envíos', { detalle: 'El detalle plegado: cuánto cuesta hoy cada envío y desde cuándo.', imagen: { src: PNG, alt: 'Captura de prueba' }, antecedentes: ['Se subió hace un año.'] }),
       card(2, 'Archivar los pedidos viejos'),
@@ -98,6 +98,12 @@ function escenario(nombre, extra) {
       fila('e2e-compu-d1', 'Botonera D1', cards('e', 2), { created_at: iso(10800000), snooze_hasta: cien, para_compu_at: iso(1800e3) }),
       fila('e2e-compu-b', 'Botonera B', cards('b', 2), { created_at: iso(3600000) }),
       fila('e2e-compu-d', 'Botonera dormida', cards('d', 2), { snooze_hasta: new Date(ahora + 6 * 3600e3).toISOString() })];
+  } else if (nombre === 'sinfecha') {   // A y D1 pateadas sin fecha (A hace 2 h, D1 hace 1 h; la más vieja va primero), B abierta y una dormida con hora
+    const cien = ahora + 100 * 365.25 * 86400000;
+    base.filas = [fila('e2e-sf-a', 'Botonera A', cards('a', 3), { created_at: iso(7200000), snooze_hasta: new Date(cien - 7200e3).toISOString() }),
+      fila('e2e-sf-d1', 'Botonera D1', cards('e', 2), { created_at: iso(10800000), snooze_hasta: new Date(cien - 3600e3).toISOString() }),
+      fila('e2e-sf-b', 'Botonera B', cards('b', 2), { created_at: iso(3600000) }),
+      fila('e2e-sf-d', 'Botonera dormida', cards('d', 2), { snooze_hasta: new Date(ahora + 6 * 3600e3).toISOString() })];
   } else if (nombre === 'sesiones') {   // tandas ya mandadas en varios estados + «En vuelo»
     const H = 3600e3;
     base.filas = [
@@ -173,6 +179,11 @@ function stub(FX, TOKEN) {
       const g = buscar(a.p_clave); if (!g) return ok('no_existe');
       if (g.row.estado !== 'abierta') return ok(g.row.estado);
       g.row.para_compu_at = new Date().toISOString(); g.row.snooze_hasta = new Date(Date.now() + 100 * 365.25 * 86400000).toISOString(); return ok('abierta');
+    }
+    if (nombre === 'bm_snoozear_sin_fecha') {   // 100 años de snooze, sin la marca de «para la compu»
+      const g = buscar(a.p_clave); if (!g) return ok('no_existe');
+      if (g.row.estado !== 'abierta') return ok(g.row.estado);
+      g.row.para_compu_at = null; g.row.snooze_hasta = new Date(Date.now() + 100 * 365.25 * 86400000).toISOString(); return ok('abierta');
     }
     if (nombre === 'bm_despertar') {
       const g = buscar(a.p_clave); if (!g) return ok('no_existe');

@@ -73,6 +73,7 @@ genera en tu máquina y nunca sale de ahí.
 - **«Ya no aplica»** en una tarjeta que el agente reemplazó por otra.
 - **Snooze** para dejar una botonera entera para más tarde (hasta 8 días). Duerme sin avisos y vuelve sola arriba con tus marcas.
 - **Para la compu**: desde el celu, «En la compu» deja una botonera guardada para cuando estés en la pantalla grande. En la compu vuelve a su categoría con una laptop chica. Las que vuelven del snooze llevan un reloj.
+- **Patear**: en «¿Cuándo vuelve?», «Patear» deja una botonera en Snoozeadas sin fecha, hasta que la despiertes. En la lista dice «sin fecha» y va al final.
 
 La web tiene tres pestañas abajo, una vista por vez: **Sesiones** (qué hace cada sesión del agente y lo
 que ya terminó hoy), **Decisiones** (las botoneras) y **Bloqueos** (lo que solo vos podés hacer y lo que

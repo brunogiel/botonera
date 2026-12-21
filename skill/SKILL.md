@@ -250,6 +250,7 @@ Otros estados:
 - Si la salida de `esperar.py` arranca con `maestro: REENTREGA`, chequeá si ya la aplicaste antes de repetir.
 - Si la salida de `esperar.py` es `maestro: <clave> snoozeada hasta …`, la botonera sigue abierta: relanzá `esperar.py <clave>`, sin `marcar.py`.
 - Si la salida de `esperar.py` es `maestro: <clave> guardada para la compu`: igual que el snooze, relanzá `esperar.py <clave>`, sin `marcar.py`.
+- Si la salida de `esperar.py` es `maestro: <clave> snoozeada sin fecha`: igual, relanzá `esperar.py <clave>`, sin `marcar.py`.
 
 ## La versión fácil (la página privada de Claude)
 
