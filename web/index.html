@@ -4668,7 +4668,9 @@ function segGrupos(){
   }
   Object.keys(T.mapa).forEach(function(b){
     var t = T.mapa[b], e = t.entrada, est = e.estado;
-    var base = {titulo: e.titulo || b, ses: e.sesion_titulo || '', sid: e.session_id || '', todas: t.vueltas.map(function(f){ return f.clave; }), trabada: false};
+    // una conversación de la app se llama como en la app, para poder encontrarla; el título de la tanda pasa al detalle
+    var conv = /^local_/.test(e.session_id || '') ? e.sesion_titulo || '' : '';
+    var base = {titulo: conv || e.titulo || b, ses: conv ? (e.titulo === conv ? '' : e.titulo || '') : e.sesion_titulo || '', sid: e.session_id || '', todas: t.vueltas.map(function(f){ return f.clave; }), trabada: false};
     function nuevo(kk, estX, extra){ var x = {clave: kk, est: estX, claves: []}; Object.keys(base).forEach(function(k){ x[k] = base[k]; }); Object.keys(extra || {}).forEach(function(k){ x[k] = extra[k]; }); return x; }
     var dTrab = t.trabajando ? ms(e.trab_desde) : 0, viejaTrab = !!dTrab && !/^bot-/.test(b) && ahora - dTrab > SEG_TRABADA_MS;
     // caso raro: una vuelta abierta o esperando y otra anterior trabada: la trabada igual va a Trabadas (con su propia clave, para archivarla sola)

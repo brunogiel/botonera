@@ -76,6 +76,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 import maestro
+import vuelo
 
 AQUI = Path(__file__).resolve().parent
 ICONOS = json.loads((AQUI / "iconos.json").read_text(encoding="utf-8"))
@@ -1006,7 +1007,7 @@ def publicar(datos):
             "p_secret": maestro.config()["BM_SECRET"],
             "p_clave": datos["clave"],
             "p_session_id": id_sesion(),
-            "p_sesion_titulo": origen.get("sesion_titulo"),
+            "p_sesion_titulo": vuelo.titulo_app(id_sesion()) or origen.get("sesion_titulo"),
             "p_skill": origen.get("skill") or "botonera",
             "p_proyecto": origen.get("proyecto"),
             "p_titulo": datos["titulo"],

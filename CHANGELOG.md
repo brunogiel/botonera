@@ -2,6 +2,11 @@
 
 ## Sin publicar
 
+**Sesiones usa el mismo título que la app de Claude.**
+
+- Cada fila de una conversación de Claude Code se llama como en la app, para poder encontrarla (antes: carpeta y branch, o el título de la tanda). En las filas de una tanda, el título de la tanda pasa al detalle.
+- `vuelo.py` y `armar.py` leen ese título de los datos locales de la app; si no está (otro agente), queda lo de antes. **Hay que volver a instalar el skill.**
+
 **Limpieza: se saca de la web el código de las pantallas Hoy y Resultados, que ya no existen.**
 
 - Se borran 14 funciones sin uso (Hoy, «Lo urgente», borradores, la lista de Tareas y la salud de Vada), el buscador de resultados y 61 reglas de CSS que solo esas pantallas usaban. La web deja de consultar `bm_hoy` en cada actualización (una llamada por minuto para una pantalla que no está).

@@ -349,7 +349,7 @@ python3 ~/.claude/skills/botonera/vuelo.py anotar "<qué hago>" "<próximo paso>
 python3 ~/.claude/skills/botonera/vuelo.py cerrar      # al terminar
 ```
 
-Es opcional y nunca debe trabar el trabajo: sin session id o sin config, avisa y sale 0.
+La fila se llama como la conversación en la app de Claude; no hace falta `--titulo`. Es opcional y nunca debe trabar el trabajo: sin session id o sin config, avisa y sale 0.
 
 ## Un bot con su propio secreto
 

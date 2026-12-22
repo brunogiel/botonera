@@ -11,14 +11,17 @@ Una fila que nadie toca en 48 h deja de mostrarse sola.
 
 El session_id sale como en armar.py: CLAUDE_CODE_HOST_SESSION_ID o, si no, BM_SESSION_ID. Sin session_id avisa por stderr y sale 0
 sin escribir nada (una sesión sin id no tiene fila que anotar). Lo mismo sin config de la botonera. El título por defecto sale de la
-carpeta y el branch de git donde corre; `--titulo` lo pisa. Cada campo se recorta a 140 caracteres con «…».
+título de la conversación en la app de Claude
+(si no se puede leer, de la carpeta y el branch de git donde corre); `--titulo` lo pisa. Cada campo se recorta a 140 caracteres con «…».
 `--seco` imprime lo que mandaría (sin el secret) y no llama a la red.
 
 Sale 0 siempre que no sea un error de uso: anotar el vuelo nunca tiene que trabar el laburo de la sesión.
 """
 import argparse
+import glob
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -38,6 +41,27 @@ def recortar(texto, tope=MAX):
     """Una sola línea, sin espacios de más; si pasa el tope, corta y cierra con «…» (el total queda en `tope`)."""
     t = " ".join(str(texto if texto is not None else "").split())
     return t if len(t) <= tope else t[:tope - 1].rstrip() + "…"
+
+
+# donde la app de Claude guarda sus datos: macOS, Linux y Windows
+DIRS_APP = ("~/Library/Application Support/Claude", "~/.config/Claude", "~/AppData/Roaming/Claude")
+
+
+def titulo_app(sid):
+    """El título con que la app de Claude muestra esta conversación, o None (otro agente, sin app o sin título)."""
+    if not re.fullmatch(r"local_[A-Za-z0-9_-]+", sid or ""):
+        return None
+    for base in DIRS_APP:
+        patron = os.path.join(glob.escape(os.path.expanduser(base)), "claude-code-sessions", "*", "*", sid + ".json")
+        for ruta in glob.glob(patron):
+            try:
+                with open(ruta, encoding="utf-8") as f:
+                    titulo = json.load(f).get("title")
+            except (OSError, ValueError, AttributeError):
+                continue
+            if isinstance(titulo, str) and titulo.strip():
+                return titulo.strip()
+    return None
 
 
 def titulo_por_defecto(cwd=None):
@@ -76,7 +100,7 @@ def main(argv=None):
     if args.cmd == "anotar":
         nombre = "bm_vuelo_anotar"
         body = {"p_session_id": sid,
-                "p_titulo": recortar(args.titulo or titulo_por_defecto()),
+                "p_titulo": recortar(args.titulo or titulo_app(sid) or titulo_por_defecto()),
                 "p_que_hace": recortar(args.que_hace),
                 "p_proximo": recortar(args.proximo),
                 "p_estado": args.estado}
