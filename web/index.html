@@ -175,36 +175,7 @@
   .inf-b p{margin:0 0 6px;font-size:14.5px;line-height:1.45;color:#2d2b2a;overflow-wrap:anywhere}
   .inf a,.lector a.lnk{color:#1C1B1B;text-decoration:underline;overflow-wrap:anywhere}
   .inf-b ul{margin:2px 0 6px 18px;padding:0;font-size:14.5px}
-  .res-i{display:flex;align-items:flex-start;gap:8px;width:100%;padding:10px 0;border:0;border-top:.5px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-  .hoy-sec.res .hoy-h + .res-i{border-top:0}
-  .res-t{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
-  .res-t b{font-size:14.5px;font-weight:700;overflow-wrap:anywhere}
-  .res-r{font-size:13px;line-height:1.35;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .res-w{font-size:12px;color:var(--faint)}
-  .res-pend{font-style:normal;font-weight:800;color:#A3341F}
-  .hoy-cab1{font-size:14px;color:#55514b;margin:0 2px 10px}
-  .hoy-cab1 b{color:var(--ink);font-weight:800}
-  .hoy-agenda summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--ink)}
-  .tar-i{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-top:.5px solid #E5E0D6;color:#1C1B1B}
-  .tar-i .hoy-lnk{flex:none;margin:2px 0 0;font-size:13px}
-  .res-g.tar-espera{color:#8a3b2a}
   .vs{margin-top:18px}
-  .vs-f{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:.5px solid #E5E0D6;font-size:14px;color:#1C1B1B}
-  .vs-n{font-weight:800}
-  .vs-v{text-align:right;min-width:0;overflow-wrap:anywhere}
-  .vs-v.ok{color:#1F6F4B}
-  .vs-v.mal{color:#8a3b2a;font-weight:700}
-  .vs-v.nd{color:#6B6862}
-  .vs-av{margin:0 0 6px 18px;padding:0;font-size:13px;color:#8a3b2a}
-  .resp{color:#1C1B1B}
-  .res-q{display:block;width:100%;margin:10px 0;padding:12px 14px;border:1px solid #cfc8bb;border-radius:12px;background:#fff;font-size:16px;color:#1C1B1B}
-  .res-fil{display:flex;gap:8px;margin-bottom:6px}
-  .res-c{padding:8px 14px;border:1.5px solid #1C1B1B;border-radius:99px;background:#fff;color:#1C1B1B;font-size:13px;font-weight:700}
-  .res-c.on{background:#1C1B1B;color:#fff}
-  .res-g{margin:14px 0 2px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#6B6862}
-  .resp .res-i{border-top:.5px solid #E5E0D6;color:#1C1B1B}
-  .resp .res-g + .res-i{border-top:0}
-  .resp .res-r{color:#4a4743}
   .res-f{flex:none;font-size:20px;color:var(--faint);line-height:1.2}
   .lector{position:fixed;inset:0;z-index:70;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#F5F0E8;color:#1C1B1B;font-family:Manrope,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
   .lec-in{max-width:640px;margin:0 auto;padding:16px 18px 40px}
@@ -568,8 +539,6 @@
   .home-go span span{display:block;margin-top:2px;font-size:12.5px;opacity:.75}
   .home-go .hpl{width:44px;height:44px;background:#fff}
   .home-go .hpl svg{fill:#1C1B1B}
-  .hoy-mini{margin-bottom:12px}
-  .hoy-mini .hoy-sec{border:1px solid #E0DACE;background:#fff}
   .home > .hoy-mini + .home-go,.home > .home-go:first-child{margin-top:0}
   .hic img{display:block;width:26px;height:26px}
   .htx{flex:1;min-width:0;display:block}
@@ -783,37 +752,7 @@
   /* ---------- Hoy ---------- */
   /* el home es siempre crema con tinta oscura, también en modo oscuro: Hoy usa esa paleta fija, no las variables del tema */
   .hoy{display:flex;flex-direction:column;gap:12px;--surface:#fff;--surface-2:#F5F0E8;--ink:#1C1B1B;--muted:#6B6862;--faint:#8a857d;--line:#E5E0D6;--line-strong:#1C1B1B;--go:#2E7D4F;color:var(--ink)}
-  .hoy-act{font-size:12px;color:var(--muted)}
-  .hoy-act.viejo{color:#8a3b2a;font-weight:700}
-  .hoy-sec{background:var(--surface);border:1px solid #E0DACE;box-shadow:0 1px 2px rgba(28,27,27,.05);border-radius:var(--r-m);padding:14px}
-  .hoy-cab .home-k{color:var(--muted);opacity:1}
-  .hoy-t{margin:4px 0 2px;font:400 26px/1.15 "Noto Serif",Georgia,"Times New Roman",serif}
-  .hoy-clima{margin:0 0 4px;font-size:14px}
-  .hoy-h{margin:12px 0 4px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
-  .hoy-sec > .hoy-h:first-child{margin-top:0}
-  .hoy-ul{margin:0;padding-left:18px;font-size:14px}
   .hoy-nd{margin:4px 0;font-size:13px;color:var(--muted)}
-  .hoy-ok{margin:4px 0;font-size:14px;color:var(--go)}
-  .hoy-fila{display:flex;gap:10px}
-  .hoy-btn{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px;border:.5px solid var(--line-strong);border-radius:var(--r-m);background:var(--surface-2);color:var(--ink);font:inherit;cursor:pointer;text-align:left}
-  .hoy-btn b{font-size:26px;line-height:1}
-  .hoy-btn span{font-size:12.5px;color:var(--muted)}
-  .hoy-g{margin-top:8px}
-  .hoy-gt{font-size:12.5px;font-weight:700}
-  .hoy-gt.espera,.hoy-gt.fallo{color:#8a3b2a}
-  .hoy-tarea{padding:6px 0;border-top:.5px solid var(--line);font-size:14px}
-  .hoy-preg{margin-top:2px;font-size:13px;color:var(--muted)}
-  .hoy-lnk{font-size:12.5px;margin-left:6px;color:var(--ink);font-weight:600}
-  .hoy-urg .hoy-u{display:flex;align-items:flex-start;gap:10px;width:100%;padding:9px 0;border:0;border-top:.5px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;text-decoration:none;cursor:pointer}
-  .hoy-urg .hoy-h + .hoy-u{border-top:0}
-  .hoy-ut{display:flex;flex-direction:column;min-width:0}
-  .hoy-ut b{font-size:14.5px;font-weight:600;overflow-wrap:anywhere}
-  .hoy-ut span{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
-  .hoy-d{flex:none;width:12px;height:12px;margin-top:4px;border-radius:50%;border:1.5px solid #1C1B1B;display:inline-block}
-  .hoy-bor{list-style:none;padding-left:0}
-  .hoy-bor li{padding:6px 0;border-top:.5px solid var(--line)}
-  .hoy-bor .hoy-d{margin:0 8px 0 0}
-  .hoy-mas{margin-top:10px;padding:0;border:0;background:none;color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 
   /* ---------- Seguimiento: la fila del final del home, con sus grupos apilados ---------- */
   .hseg{margin-top:10px;background:#fff;border:2px solid #1C1B1B;border-radius:16px;overflow:hidden}
@@ -1622,7 +1561,6 @@ function cargarLista(){
   var token = estado.token;
   if(!token) return Promise.resolve();
   segCargar();          // Sesiones: «En vuelo», en cada poll
-  hoyCargar(false);   // Hoy y la franja «Lo urgente» de Decidir: el documento que publica Vada, como mucho una vez por minuto
   var seq = estado.listaSeq = (estado.listaSeq || 0) + 1;   // numero de pedido: una respuesta pedida antes de un snooze/despertar no lo pisa (snzLocal)
   return sb.rpc('bm_lista', {p_token: token})
     .then(function(r){
@@ -4861,11 +4799,6 @@ function sesionesHTML(){
   }
   return h;
 }
-// Bloqueos: todo lo que solo vos podés destrabar, sin tope: lo que falló («Con error»), obstáculos (Listo / No puedo / Comentar) y trabadas (Archivar)
-// Bloqueos: pantalla propia, solo lo que te espera (y la salud de Vada). Lo que las sesiones están haciendo vive en la pestaña de la izquierda
-function bloqueosHTML(){
-  return bloqueosBase() + saludHTML();
-}
 function bloqueosBase(){
   var A = estado.acc, G = segGrupos(), h = '';
   var items = A && A.d ? accOrden(accItems()) : [], trab = G.trabadas, er = erroresHTML();
@@ -5062,56 +4995,6 @@ function resCargar(clave, alTerminar){
     if(alTerminar) alTerminar(); else homePintar();
   }, function(){ c.enVuelo = false; c.error = true; });
 }
-// una línea para la lista: la primera frase del primer bloque del informe
-function resResumen(dat){
-  var b = dat && Array.isArray(dat.intro) ? dat.intro.filter(function(x){ return x && x.texto; })[0] : null;
-  if(!b) return '';
-  var t = String(b.texto).replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim(), m = /^.{40,220}?[.!?](\s|$)/.exec(t);
-  return m ? m[0].trim() : t.slice(0, 200);
-}
-// la pestaña Resultados: todo lo que dejaron las tareas, para sentarse a revisarlo. Busca por título y por lo que dice el resumen; filtra por sin revisar
-function resFechaGrupo(f){
-  var d = new Date(ms(f.created_at)), h = new Date(), ayer = new Date(h.getTime() - 86400000);
-  function ymd(x){ return x.getFullYear() + '-' + x.getMonth() + '-' + x.getDate(); }
-  if(ymd(d) === ymd(h)) return 'Hoy';
-  if(ymd(d) === ymd(ayer)) return 'Ayer';
-  return d.getDate() + '/' + (d.getMonth() + 1);
-}
-function resFilasHTML(){
-  var L = resultados(), q = String(estado.resQ || '').trim().toLowerCase(), solo = estado.resF === 'pend';
-  L.slice(0, 60).forEach(function(f){ resCargar(f.clave); });
-  var vis = L.filter(function(f){
-    if(solo && f.estado !== 'abierta') return false;
-    if(!q) return true;
-    var d = resDatos(f.clave), txt = (f.titulo || '') + ' ' + (d ? JSON.stringify([d.intro, d.items]) : '');
-    return txt.toLowerCase().indexOf(q) >= 0;
-  });
-  if(!vis.length) return '<p class="hoy-nd">' + (L.length ? 'Nada coincide.' : 'Todavía no hay resultados.') + '</p>';
-  var h = '', ult = '';
-  vis.forEach(function(f){
-    var g = resFechaGrupo(f);
-    if(g !== ult){ h += '<div class="res-g">' + esc(g) + '</div>'; ult = g; }
-    var d = resDatos(f.clave), resu = d ? resResumen(d) : '', pend = f.estado === 'abierta';
-    h += '<button type="button" class="res-i" data-home="res-abrir" data-clave="' + esc(f.clave) + '"><span class="res-t"><b>' + esc(f.titulo || f.clave) + '</b>' +
-      (resu ? '<span class="res-r">' + esc(resu) + '</span>' : '') + '<span class="res-w">' + (pend ? '<i class="res-pend">sin revisar</i>' : 'revisado') + ' · ' + esc(haceCuanto(f.created_at) || '') + '</span></span><span class="res-f">›</span></button>';
-  });
-  return h;
-}
-function resultadosHTML(){
-  if(!estado.listaCargada) return '<div class="home-carga">Cargando…</div>';
-  var L = resultados(), pend = L.filter(function(f){ return f.estado === 'abierta'; }).length;
-  var seg = segHTML(segGrupos(), true);   // «Trabajando ahora» (sesiones en curso y en vuelo) y el archivo; lo hecho hoy ya está en Resultados
-  return '<div class="resp"><h2 class="h2 bl-h">Tareas</h2>' + seg + tareasGruposHTML() + '<h3 class="res-g">Resultados · ' + L.length + '</h3>' +
-    '<input type="search" class="res-q" id="res-q" placeholder="Buscar en los resultados" value="' + esc(estado.resQ || '') + '" autocomplete="off" aria-label="Buscar en los resultados">' +
-    '<div class="res-fil"><button type="button" class="res-c' + (estado.resF !== 'pend' ? ' on' : '') + '" data-home="res-f" data-f="todos">Todos · ' + L.length + '</button>' +
-    '<button type="button" class="res-c' + (estado.resF === 'pend' ? ' on' : '') + '" data-home="res-f" data-f="pend">Sin revisar · ' + pend + '</button></div>' +
-    '<div id="res-lista" class="res-lista">' + resFilasHTML() + '</div></div>';
-}
-document.addEventListener('input', function(e){
-  if(!e.target || e.target.id !== 'res-q') return;
-  estado.resQ = e.target.value;
-  var l = document.getElementById('res-lista'); if(l) l.innerHTML = resFilasHTML();
-});
 function resAbrir(clave){
   var f = (estado.filas || []).filter(function(x){ return x.clave === clave; })[0];
   var ov = document.getElementById('lector');
@@ -5502,127 +5385,6 @@ var ACC_VENTANA = 10 * 60000;       // cuanto dura ese «hace poco»
 /* ---------- Hoy: lo que Vada publica (bm_hoy) y los conteos que la web ya tiene ----------
    El documento es uno solo (v1): {dia, manana, tareas, salud}. Lo escribe el bot en cada tick; esta pestaña solo lo pinta.
    Un pedazo en null es «sin datos». Si la RPC no existe todavía (migración sin aplicar) o falla, la pestaña sigue con los conteos de Decidir y Bloqueos. */
-var HOY_CADA = 60000;               // una lectura por minuto como mucho
-var HOY_VIEJO = 15 * 60000;         // el tick corre cada 2 min: con más de 15 sin documento nuevo, Vada probablemente está caída
-function hoyCargar(forzar){
-  var token = estado.token; if(!token) return;
-  var X = estado.hoy || (estado.hoy = {d: null, upd: null, err: false, t: 0, busy: false});
-  if(X.busy || (!forzar && X.t && Date.now() - X.t < HOY_CADA)) return;
-  X.busy = true; X.t = Date.now();   // también con error: sin la RPC no se la vuelve a pedir en cada poll
-  sb.rpc('bm_hoy', {p_token: token}).then(function(r){
-    X.busy = false;
-    if(token !== estado.token) return;
-    if(r.error && tokenMalo(r.error)){ sesionVencida(); return; }
-    var d = r.data && r.data.datos;
-    if(r.error || !d || typeof d !== 'object'){ X.err = !!r.error; X.d = null; X.upd = null; }
-    else { X.err = false; X.d = (d.v === 1) ? d : null; X.upd = r.data.updated_at || null; }   // una versión que esta web no conoce se trata como sin datos
-    homePintar();
-  }, function(){ X.busy = false; X.err = true; homePintar(); });
-}
-function hoyFecha(iso){
-  var d = iso ? new Date(iso + 'T12:00:00') : new Date();
-  var dias = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
-  var f = dias[d.getDay()]; f = f.charAt(0).toUpperCase() + f.slice(1);
-  return f + ' ' + d.getDate() + ' de ' + ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][d.getMonth()];
-}
-function hoyLista(items, vacio){
-  if(!Array.isArray(items)) return '<p class="hoy-nd">sin datos</p>';
-  if(!items.length) return '<p class="hoy-nd">' + esc(vacio) + '</p>';
-  return '<ul class="hoy-ul">' + items.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>';
-}
-// «Lo urgente»: lo que necesita a Piotr hoy, en este orden y hasta 5. Sale de lo que la web ya lee (decisiones, Bloqueos) y del documento de Vada.
-var HOY_URGENTE_MAX = 5, HOY_PRONTO = 3 * 3600000;
-function hoyColor(c){ return c && typeof c.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(c.color) ? c.color : ''; }
-function hoyPunto(c){ var k = hoyColor(c); return k ? '<i class="hoy-d" style="background:' + k + '" title="' + esc(c.nombre || '') + '"></i>' : ''; }
-function hoyHttps(u){ return typeof u === 'string' && /^https:\/\//.test(u) ? u : ''; }
-function hoyUrgente(d, H, bloqueos, ahora){
-  var u = [], iso = ahora.getFullYear() + '-' + ('0' + (ahora.getMonth() + 1)).slice(-2) + '-' + ('0' + ahora.getDate()).slice(-2);
-  var m = d && d.manana && d.manana.dia === iso ? d.manana : null;
-  (d && Array.isArray(d.tareas) ? d.tareas : []).forEach(function(t){
-    if(t && t.estado === 'espera') u.push({k: 'tarea', txt: String(t.titulo || 'Tarea'), sub: t.pregunta ? String(t.pregunta) : 'Necesita tu respuesta', cat: t.cat, href: hoyHttps(t.link), go: 'resultados'});
-  });
-  (m && Array.isArray(m.agenda) ? m.agenda : []).forEach(function(e){
-    var hm = e && /^(\d{1,2}):(\d{2})$/.exec(String(e.hora || '')); if(!hm) return;   // «Todo el día» no es un evento que empieza
-    var falta = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate(), +hm[1], +hm[2]).getTime() - ahora.getTime();
-    if(falta >= 0 && falta <= HOY_PRONTO) u.push({k: 'evento', txt: e.hora + ' ' + String(e.titulo || ''), sub: falta < 3600000 ? 'en ' + Math.max(1, Math.round(falta / 60000)) + ' min' : 'en ' + Math.round(falta / 360000) / 10 + ' h', cat: e.cat, href: '', go: ''});
-  });
-  if(H && H.hoy > 0) u.push({k: 'vence', txt: pl(H.hoy, 'decisión vence hoy', 'decisiones vencen hoy'), sub: 'En Decidir', cat: null, href: '', go: 'decisiones'});
-  (bloqueos || []).forEach(function(b){ u.push({k: 'bloqueo', txt: String(b.titulo || b.title || 'Bloqueo'), sub: 'Bloqueo', cat: b.categoria, href: '', go: 'bloqueos'}); });
-  (d && Array.isArray(d.borradores) ? d.borradores : []).forEach(function(b){
-    if(b && typeof b.asunto === 'string') u.push({k: 'borrador', txt: b.asunto, sub: 'Borrador listo' + (b.para ? ' para ' + b.para : ''), cat: b.cat, href: hoyHttps(b.link), go: ''});
-  });
-  (m && Array.isArray(m.mails) ? m.mails : []).forEach(function(x){ u.push({k: 'mail', txt: String(x), sub: 'Mail sin contestar', cat: null, href: 'https://mail.google.com/mail/#inbox', go: ''}); });
-  return u.slice(0, HOY_URGENTE_MAX);
-}
-function hoyUrgenteHTML(u){
-  var cuerpo = u.length ? u.map(function(x){
-    var in_ = hoyPunto(x.cat) + '<span class="hoy-ut"><b>' + esc(x.txt) + '</b><span>' + esc(x.sub) + '</span></span>';
-    if(x.href) return '<a class="hoy-u" href="' + esc(x.href) + '" target="_blank" rel="noopener">' + in_ + '</a>';
-    if(x.go) return '<button type="button" class="hoy-u" data-home="hoy-ir-' + x.go + '">' + in_ + '</button>';
-    return '<div class="hoy-u">' + in_ + '</div>';
-  }).join('') : '<p class="hoy-nd">Nada urgente</p>';
-  return '<section class="hoy-sec hoy-urg"><h3 class="hoy-h">Lo urgente</h3>' + cuerpo + '</section>';
-}
-// ----- Hoy (centro): la fecha y el clima en una línea, lo urgente, Decidir, los borradores y la agenda plegada -----
-function hoyViejo(){ var X = estado.hoy || {}; return !X.upd || Date.now() - ms(X.upd) > HOY_VIEJO; }
-function hoyCabeceraHTML(){
-  var X = estado.hoy || {}, d = X.d, m = d && d.manana, h = '';
-  h += '<div class="hoy-cab1"><b>' + esc(hoyFecha(d && d.dia)) + '</b>' + (m && m.clima ? ' · ' + esc(m.clima.resumen) + (m.clima.lluvia >= 50 ? ' · llevá paraguas' : '') : '') + '</div>';
-  if(d && X.upd && hoyViejo()) h += '<div class="hoy-act viejo">Vada no actualiza hace ' + esc(segDur(ms(X.upd))) + ' · puede estar caída</div>';
-  return '<div class="hoy">' + h + '</div>';
-}
-function hoyPieHTML(){
-  var X = estado.hoy || {}, d = X.d, m = d && d.manana, h = '';
-  var B = d && Array.isArray(d.borradores) ? d.borradores.filter(function(b){ return b && typeof b.asunto === 'string'; }) : [];
-  if(B.length) h += '<section class="hoy-sec"><h3 class="hoy-h">Borradores listos · ' + B.length + '</h3><ul class="hoy-ul hoy-bor">' + B.slice(0, 10).map(function(b){
-    var l = typeof b.link === 'string' && /^https:\/\//.test(b.link) ? ' <a class="hoy-lnk" href="' + esc(b.link) + '" target="_blank" rel="noopener">abrir</a>' : '';
-    return '<li>' + hoyPunto(b.cat) + esc(b.asunto) + (b.para ? ' <span class="hoy-nd">para ' + esc(b.para) + '</span>' : '') + l + '</li>';
-  }).join('') + '</ul></section>';
-  if(m){
-    var ag = Array.isArray(m.agenda) ? m.agenda : [];
-    h += '<details class="hoy-sec hoy-agenda"><summary>Agenda de hoy · ' + pl(ag.length, 'evento', 'eventos') + '</summary>' +
-      hoyLista(ag.map(function(e){ return '<b>' + esc(e.hora) + '</b> ' + esc(e.titulo); }), 'Sin eventos hoy.') +
-      (m.cumples && m.cumples.length ? '<h3 class="hoy-h">Cumpleaños</h3>' + hoyLista(m.cumples.map(esc), '') : '') + '</details>';
-    if(m.mails && m.mails.length) h += '<details class="hoy-sec hoy-agenda hoy-mails"><summary>Mail sin contestar · ' + m.mails.length + '</summary>' + hoyLista(m.mails.map(esc), '') + '</details>';
-  }
-  return h ? '<div class="hoy">' + h + '</div>' : '';
-}
-// ----- Tareas (izquierda): lo que necesita tu respuesta, lo que corre y los resultados -----
-function tareasDoc(){ var d = (estado.hoy || {}).d; return d && Array.isArray(d.tareas) ? d.tareas : []; }
-function tareasN(){
-  var e = tareasDoc().filter(function(t){ return t && t.estado === 'espera'; }).length;
-  var p = resultados().filter(function(f){ return f.estado === 'abierta'; }).length;
-  return e + p;
-}
-function tareasGruposHTML(){
-  var T = tareasDoc(), ROT = {espera: 'Necesitan tu respuesta', 'en curso': 'En curso', fallo: 'Fallaron'}, h = '';
-  ['espera', 'en curso', 'fallo'].forEach(function(est){
-    var g = T.filter(function(t){ return t && t.estado === est; });
-    if(!g.length) return;
-    h += '<div class="res-g tar-' + est.replace(' ', '-') + '">' + ROT[est] + ' · ' + g.length + '</div>' + g.map(function(t){
-      var l = typeof t.link === 'string' && /^https:\/\//.test(t.link) ? '<a class="hoy-lnk" href="' + esc(t.link) + '" target="_blank" rel="noopener noreferrer">abrir ↗</a>' : '';
-      return '<div class="tar-i"><span class="res-t"><b>' + esc(t.titulo) + '</b>' + (t.pregunta ? '<span class="res-r">' + esc(t.pregunta) + '</span>' : '') + '</span>' + l + '</div>';
-    }).join('');
-  });
-  return h;
-}
-// ----- Bloqueos (derecha): lo que te espera y la salud de Vada y del cerebro -----
-function saludHTML(){
-  var X = estado.hoy || {}, d = X.d, S = d && d.salud, h = '<section class="vs"><h3 class="res-g">Salud</h3>';
-  function fila(nom, ok, txt, extra){ return '<div class="vs-f"><span class="vs-n">' + esc(nom) + '</span><span class="vs-v ' + (ok === true ? 'ok' : ok === false ? 'mal' : 'nd') + '">' + esc(txt) + '</span></div>' + (extra || ''); }
-  if(!S){ return h + fila('Vada', null, d ? 'sin datos del tick' : (X.err ? 'sin datos de Vada' : estado.hoy && X.t ? 'sin datos todavía' : 'cargando…')) + '</section>'; }
-  var av = Array.isArray(S.avisos) ? S.avisos : [], viejo = hoyViejo();
-  h += fila('Vada', S.ok && !viejo, viejo ? 'no actualiza hace ' + (X.upd ? segDur(ms(X.upd)) : '—') : S.ok ? 'todo en orden' : (av[0] || 'hay un problema')) +
-    (!S.ok && av.length > 1 ? '<ul class="vs-av">' + av.slice(1).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '');
-  var C = S.cerebro && typeof S.cerebro === 'object' ? S.cerebro : null;
-  if(C){
-    var cav = Array.isArray(C.avisos) ? C.avisos : [], sync = C.sync_at ? ms(C.sync_at) : 0;
-    var txt = (C.paginas ? String(C.paginas).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' páginas' : '') + (sync ? ' · sincronizado hace ' + segDur(sync) : '');
-    h += fila('Cerebro', C.ok !== false && !cav.length, cav.length ? (cav[0] + (txt ? ' · ' + txt : '')) : (txt || 'sin datos'),
-      (cav.length > 1 ? '<ul class="vs-av">' + cav.slice(1).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : ''));
-  } else h += fila('Cerebro', null, 'sin datos todavía');
-  return h + '</section>';
-}
 var TABS = [
   {id: 'sesiones', nom: 'Sesiones', cls: 'rj', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l1.5 1.5L8 5"/><path d="M4 12l1.5 1.5L8 11"/><path d="M4 18l1.5 1.5L8 17"/><path d="M11 6.5h9M11 12.5h9M11 18.5h9"/></svg>'},
   {id: 'decisiones', nom: 'Decidir', cls: 'rj', dec: true, ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg>'},
@@ -5697,12 +5459,12 @@ function tabIr(id){
   if(id === 'decisiones') estado.homeCat = null;   // tocar Decidir deja el home de decisiones, tambien estando ya ahi
   if(estado.tab === id){ if(id === 'decisiones'){ estado.homeSig = null; homePintar(); } try{ window.scrollTo(0, 0); }catch(e){} return; }
   estado.tab = id; estado.homeSig = null;
-  hoyCargar(false); accionesCargar(false); erroresCargar(); segCargar();
+  accionesCargar(false); erroresCargar(); segCargar();
   homePintar();
   try{ window.scrollTo(0, 0); }catch(e){}
 }
 function pestanasReset(){
-  estado.tab = 'decisiones'; estado.acc = null; estado.hoy = null;
+  estado.tab = 'decisiones'; estado.acc = null;
   document.body.classList.remove('con-barra');
 }
 // el estado para las pruebas: la pestaña y los numeros
@@ -5710,8 +5472,6 @@ window.__pestanas = function(){
   var n = tabsNums(), nav = document.getElementById('tabs');
   return {tab: estado.tab, badges: n, barra: !!(nav && nav.getBoundingClientRect().height > 0 && getComputedStyle(nav).display !== 'none'), rojo: accRojo(), regRojo: regRojo(), regN: regN(), decPunto: n.decisiones > 0};
 };
-window.__hoyUrgente = function(d, H, b, ahora){ return hoyUrgente(d, H, b, ahora); };   // solo para pruebas: «Lo urgente» es una función pura
-window.__hoyUrgenteHTML = function(u){ return hoyUrgenteHTML(u); };
 window.__pestanas.ir = function(id){ tabIr(id); };   // solo para pruebas: abre una pestaña por id
 function lecFecha(iso){   // «10-nov»
   var t = ms(iso); if(!t) return '';
