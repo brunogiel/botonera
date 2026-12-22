@@ -2,6 +2,12 @@
 
 ## Sin publicar
 
+**Sesiones guarda el informe de las tareas del bot que ya terminaron.**
+
+- Una tarea que Vada pidió por WhatsApp y terminó hoy aparece en **«Hechas hoy»** como Hecha. Al abrir la fila hay un botón **«Ver el informe»**, que abre el lector con el informe completo y el link para seguir en Claude. Pasadas 24 horas va al archivo, también con su informe.
+- Mientras corre ya se veía en «Trabajando ahora» (vuelo del bot, #19); ahora queda a la vista cuando termina.
+- **Pruebas:** `e2e-informe.js` (la fila de hoy y la vieja, el botón, el lector y volver).
+
 **El bot (Vada) anota sus tareas en curso en Sesiones, y se ve quién hace qué.**
 
 - **`20261221000000_bm_vuelo_bot.sql`:** el secret de bot puede anotar y cerrar vuelos, solo los que tienen `session_id` con prefijo `bot-` (como ya hacía con sus claves y sus obstáculos). No toca los de las sesiones de Claude Code. Se puede correr más de una vez; no cambia ninguna fila.
