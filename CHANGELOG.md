@@ -2,6 +2,12 @@
 
 ## Sin publicar
 
+**Limpieza: se saca de la web el código de las pantallas Hoy y Resultados, que ya no existen.**
+
+- Se borran 14 funciones sin uso (Hoy, «Lo urgente», borradores, la lista de Tareas y la salud de Vada), el buscador de resultados y 61 reglas de CSS que solo esas pantallas usaban. La web deja de consultar `bm_hoy` en cada actualización (una llamada por minuto para una pantalla que no está).
+- No cambia nada de lo que se ve: Sesiones, Decidir y Bloqueos quedan igual, y el lector de informes («Ver el informe») sigue andando.
+- **Pruebas:** pasan las 12 suites e2e y `check-css.py`.
+
 **Sesiones guarda el informe de las tareas del bot que ya terminaron.**
 
 - Una tarea que Vada pidió por WhatsApp y terminó hoy aparece en **«Hechas hoy»** como Hecha. Al abrir la fila hay un botón **«Ver el informe»**, que abre el lector con el informe completo y el link para seguir en Claude. Pasadas 24 horas va al archivo, también con su informe.
