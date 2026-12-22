@@ -128,6 +128,17 @@ function escenario(nombre, extra) {
       return f;
     };
     base.filas = base.filas.concat([mk('bot-tarea-t1-r1', 'Investigación LLM Wiki', 'aplicada', 5 * 3600e3), mk('bot-tarea-t2-r1', 'Mercado gastronómico', 'abierta', 3600e3)]);
+  } else if (nombre === 'informe') {   // Sesiones con dos tareas del bot terminadas (el bot retiró su resultado): una de hoy y una de hace dos días
+    const g = escenario('sesiones');
+    base.filas = g.filas; base.seguimiento = g.seguimiento;
+    const rev = { n: 1, tipo: 'revision', titulo: 'Juguetes de Navidad', hice: 'Busqué los más vendidos.', verifique: 'Tres fuentes.', mirar: 'Revisá los precios.', link: 'https://claude.ai/code/session_e2e' };
+    const mk = (clave, titulo, atras) => {
+      const f = fila(clave, titulo, [rev], { estado: 'archivada', created_at: iso(atras + 120e3), updated_at: iso(atras), cat: 'otras' });
+      f.row.proyecto = 'tareas'; f.row.skill = 'vada-tareas'; f.row.session_id = 'bot-tarea-x';
+      f.datos.intro = [{ titulo: 'Los más vendidos', texto: 'Lidera la categoría de construcción. Precio medio de 40 USD.', items: [] }, { titulo: 'Fuentes', texto: 'Primaria: https://ejemplo.com/juguetes', items: [] }];
+      return f;
+    };
+    base.filas = base.filas.concat([mk('bot-tarea-t5-r1', 'Juguetes de Navidad', 3600e3), mk('bot-tarea-t4-r1', 'Guía vieja de Hermes', 50 * 3600e3)]);
   } else if (nombre === 'completo') {   // todo junto: mazos abiertos + sesiones + bloqueos + errores + vuelo
     const s = escenario('simple'), b = escenario('bloqueos'), g = escenario('sesiones');
     base.filas = s.filas.concat(b.filas); base.acciones = b.acciones; base.errores = b.errores; base.seguimiento = g.seguimiento;

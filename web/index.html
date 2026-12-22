@@ -4755,7 +4755,10 @@ function segGrupos(){
         if(ahora - x.cuando <= SEG_APLICADA_MS) G.hechas.push(x); else if(ahora - x.cuando <= SEG_ARCHIVO_MS) G.archivadas.push(x);   // una aplicada de las últimas 24 h es «Hecha hoy»
       } else {
         x.cuando = ms(e.updated_at) || ms(e.created_at);
-        if(ahora - x.cuando <= SEG_ARCHIVO_MS) G.archivadas.push(x);
+        // la tarea que Vada pidió por WhatsApp y ya terminó: su informe lo retira el bot de Decidir (no hay nada que decidir),
+        // y queda acá como «Hecha hoy» con su informe a un toque
+        if(/^bot-tarea-t\d/.test(b) && ahora - x.cuando <= SEG_APLICADA_MS){ x.est = 'aplicada'; G.hechas.push(x); }
+        else if(ahora - x.cuando <= SEG_ARCHIVO_MS) G.archivadas.push(x);
       }
     }
   });
@@ -4819,6 +4822,7 @@ function segFilaHTML(x){
   if(!ab) return fila;
   var url = urlSesion(x.sid), a = '';
   if(url) a += '<a class="lnk-ses" href="' + esc(url) + '">Abrir la conversación ↗</a>';
+  if(/^bot-tarea-/.test(k) && x.todas && x.todas.length) a += '<button type="button" class="hseg-b" data-home="res-abrir" data-clave="' + esc(x.todas[x.todas.length - 1]) + '">Ver el informe</button>';
   if(!x.vuelo && x.est !== 'aplicada' && x.est !== 'archivada') a += '<button type="button" class="hseg-b" data-home="seg-archivar" data-clave="' + esc(k) + '" aria-label="' + esc('Archivar: ' + x.titulo) + '">Archivar</button>';
   return '<div class="hfin-ab" data-clave="' + esc(k) + '">' + fila + segFilaDetalle(x) + (a ? '<div class="hseg-a">' + a + '</div>' : '') + '</div>';
 }
