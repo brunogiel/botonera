@@ -22,10 +22,11 @@ async function abrir(page) { await page.goto(A.url()); await page.waitForSelecto
       const filas = await A.textos(page, '.hfin b');
       R.reg('estados', 'Cada fila lleva su pastilla (Te espera, Trabajando, Mandada)', /Te espera/.test(t) && /Mandada/.test(t) && filas.length === 6, filas.join(' | '));
       // detalle de una tanda recibida
-      await page.locator('.hfin', { hasText: 'Cambiar el precio' }).tap(); await A.sleep(300);
+      await page.locator('.hfin', { hasText: 'Precios de la tienda' }).tap(); await A.sleep(300);
       const ab = await page.evaluate(() => document.querySelector('.hfin-ab').innerText);
       const href = await page.locator('.hfin-ab .lnk-ses').getAttribute('href').catch(() => null);
       R.reg('detalle', 'Abrir una fila dice «El agente está trabajando · hace N min» y trae el link a la conversación y «Archivar»', /El agente está trabajando · hace \d+ min/.test(ab) && href === 'claude://claude.ai/epitaxy/local_sesion-e2e' && /Archivar/.test(ab), ab.replace(/\n/g, ' / ') + ' · ' + href);
+      R.reg('titulo-app', 'La fila de una conversación usa el título de la app; el de la tanda va en el detalle', filas.includes('Precios de la tienda') && !filas.includes('Cambiar el precio') && /Cambiar el precio/.test(ab), filas.join(' | '));
       // En vuelo
       await page.locator('.hfin', { hasText: 'Armando el informe' }).tap(); await A.sleep(300);
       const vu = await page.locator('.hfin-ab', { hasText: 'Armando el informe' }).innerText();

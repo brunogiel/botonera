@@ -101,12 +101,12 @@ function escenario(nombre, extra) {
   } else if (nombre === 'sesiones') {   // tandas ya mandadas en varios estados + «En vuelo»
     const H = 3600e3;
     base.filas = [
-      fila('e2e-recibida', 'Cambiar el precio', cards('r', 1), { estado: 'recibida', received_at: iso(5 * 60e3), decided_at: iso(10 * 60e3), trab_desde: iso(5 * 60e3), trab_recibida: true, updated_at: iso(5 * 60e3) }),
-      fila('e2e-decidida', 'Revisar los avisos', cards('d', 1), { estado: 'decidida', decided_at: iso(40 * 60e3), trab_desde: iso(40 * 60e3), updated_at: iso(40 * 60e3) }),
-      fila('e2e-esperando', 'Aprobar el texto', cards('e', 1), { estado: 'esperando', esperando_at: iso(2 * H), espera_motivo: 'Falta tu OK', updated_at: iso(2 * H) }),
+      fila('e2e-recibida', 'Cambiar el precio', cards('r', 1), { sesion_titulo: 'Precios de la tienda', estado: 'recibida', received_at: iso(5 * 60e3), decided_at: iso(10 * 60e3), trab_desde: iso(5 * 60e3), trab_recibida: true, updated_at: iso(5 * 60e3) }),
+      fila('e2e-decidida', 'Revisar los avisos', cards('d', 1), { sesion_titulo: 'Revisar los avisos', estado: 'decidida', decided_at: iso(40 * 60e3), trab_desde: iso(40 * 60e3), updated_at: iso(40 * 60e3) }),
+      fila('e2e-esperando', 'Aprobar el texto', cards('e', 1), { sesion_titulo: 'Aprobar el texto', estado: 'esperando', esperando_at: iso(2 * H), espera_motivo: 'Falta tu OK', updated_at: iso(2 * H) }),
       fila('e2e-aplicada', 'Ordenar la carpeta', cards('a', 1), { estado: 'aplicada', applied_at: iso(2 * H), updated_at: iso(2 * H) }),
-      fila('e2e-vieja', 'Una tanda de hace una semana', cards('v', 1), { estado: 'archivada', updated_at: iso(7 * 24 * H) }),
-      fila('e2e-trabada', 'Tanda trabada', cards('t', 1), { estado: 'recibida', received_at: iso(30 * H), decided_at: iso(31 * H), trab_desde: iso(30 * H), trab_recibida: true, updated_at: iso(30 * H) }),
+      fila('e2e-vieja', 'Una tanda de hace una semana', cards('v', 1), { sesion_titulo: 'Una tanda de hace una semana', estado: 'archivada', updated_at: iso(7 * 24 * H) }),
+      fila('e2e-trabada', 'Tanda trabada', cards('t', 1), { sesion_titulo: 'Tanda trabada', estado: 'recibida', received_at: iso(30 * H), decided_at: iso(31 * H), trab_desde: iso(30 * H), trab_recibida: true, updated_at: iso(30 * H) }),
       fila('bot-pausa', 'Tanda de un bot', cards('b', 1), { estado: 'decidida', decided_at: iso(5 * 24 * H), trab_desde: iso(5 * 24 * H), updated_at: iso(5 * 24 * H), session_id: 'bot-x' })];
     base.seguimiento.vuelo = [{ session_id: 'local_vuelo-1', titulo: 'Armando el informe', que_hace: 'Ordena los números', proximo: 'Publicar la card', estado: 'abierta', updated_at: iso(4 * 60e3), desde: iso(30 * 60e3) }];
   } else if (nombre === 'bloqueos') {   // obstáculos abiertos + trabada + errores
