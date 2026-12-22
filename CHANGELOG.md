@@ -6,6 +6,7 @@
 
 - Una tarea que Vada pidió por WhatsApp y terminó hoy aparece en **«Hechas hoy»** como Hecha. Al abrir la fila hay un botón **«Ver el informe»**, que abre el lector con el informe completo y el link para seguir en Claude. Pasadas 24 horas va al archivo, también con su informe.
 - Mientras corre ya se veía en «Trabajando ahora» (vuelo del bot, #19); ahora queda a la vista cuando termina.
+- **El informe nunca pasa por Decidir:** una migración nueva (`20261222000000_bm_informe_nace_archivado.sql`) agrega un disparador que deja archivado, al crearlo, el resultado de una tarea de WhatsApp (`bot-tarea-t<N>-r<M>`) que solo trae una card de revisión y no empieza con «Pregunta:». Un resultado que pregunta, o que trae una decisión, nace abierto. Repetible; no cambia filas existentes.
 - **Pruebas:** `e2e-informe.js` (la fila de hoy y la vieja, el botón, el lector y volver).
 
 **El bot (Vada) anota sus tareas en curso en Sesiones, y se ve quién hace qué.**

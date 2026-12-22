@@ -514,6 +514,21 @@ def main():
         st, lista = rpc("bm_lista", {"p_token": token})
         fb = next((x for x in lista if x.get("clave") == cb), {}) if isinstance(lista, list) else {}
         registrar(fb.get("skill") == "bot" and fb.get("session_id") == "bot-agente", "el servidor fuerza skill = bot", str(fb)[:200])
+        # el informe de una tarea de WhatsApp (solo revisión, sin «Pregunta:») nace archivado: nunca pasa por Decidir
+        def publicar_informe(c, titulo, tipo="revision"):
+            d = {"titulo": titulo, "clave": c, "items": [{"n": 1, "tipo": tipo, "titulo": titulo}]}
+            return rpc("bm_publicar", {"p_secret": bs, "p_clave": c, "p_session_id": "bot-agente", "p_sesion_titulo": "Bot",
+                                       "p_skill": "otro", "p_proyecto": "tareas", "p_titulo": titulo, "p_n_items": 1,
+                                       "p_datos": d, "p_html": "<html></html>"})
+        t0 = int(time.time())
+        casos = ((f"bot-tarea-t{t0}-r1", "Resultado de la tarea", "revision", "archivada"),
+                 (f"bot-tarea-t{t0 + 1}-r1", "Pregunta: ¿para qué ciudad?", "revision", "abierta"),
+                 (f"bot-tarea-t{t0 + 2}-r1", "Algo para decidir", "decision", "abierta"),
+                 (f"bot-aviso-informe-{t0}", "Un aviso que no es tarea", "revision", "abierta"))
+        for clave_i, titulo_i, tipo_i, esperado in casos:
+            st, res = publicar_informe(clave_i, titulo_i, tipo_i)
+            estado_i = sql(f"select estado from public.botoneras where clave = '{clave_i}';")
+            registrar(st == 200 and esperado in str(estado_i), f"el informe «{titulo_i}» ({tipo_i}) nace {esperado}", f"{st} {res} {estado_i}")
         st, res = publicar_bot("tanda-comun", "bot-agente")
         registrar(st >= 400 and "rol bot: solo claves bot-" in mensaje(res), "el secret de bot no publica una clave que no empieza con bot-", f"{st} {res}")
         st, res = publicar_bot(cb, "sesion-de-claude-code")
