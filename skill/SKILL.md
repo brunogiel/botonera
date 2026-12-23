@@ -126,7 +126,8 @@ Un bot (sin persona al lado) puede repetir `--una-vez` cada tanto, o usar la esp
     "dibujo": {"viewBox": "0 0 240 100", "alt": "qué muestra", "svg": "… (opcional)"},
     "imagen": {"path": "png/jpg local", "alt": "qué muestra", "link": "https://… (opcional)"},
     "porque": "opcional, plegado", "si_va": "opcional", "si_no_va": "opcional",
-    "fuente": "opcional", "accent": "warning | danger (opcional)", "icono": "opcional"
+    "fuente": "opcional", "accent": "warning | danger (opcional)", "icono": "opcional",
+    "critica": ["opcional: 1 o 2 motivos, ver §Card crítica"]
   }],
   "fyi": {"titulo": "Lo que no es decisión", "grupos": [{"titulo": "Tema", "items": ["…"]}]}
 }
@@ -155,6 +156,8 @@ Un bot (sin persona al lado) puede repetir `--una-vez` cada tanto, o usar la esp
   (por ejemplo, a 420 px de ancho y calidad 50 con `sips`, o con ImageMagick) o partí el mazo en dos tandas.
 - **`accent`** solo con semántica: `danger` = borra, mueve plata, toca credenciales o sale a un tercero sin
   vuelta. `warning` = algo sensible.
+- **`critica`** (opcional, 1 o 2 motivos, primero el que más pesa): la card donde la persona tiene que frenar. Antes de publicar,
+  pasá cada card por [§Card crítica](#card-crítica). Si ningún motivo es claro, dejá el campo afuera.
 - **`clave`** única por tanda: encabeza la respuesta para saber a qué tanda contesta.
 
 ### El tipo de card
@@ -189,6 +192,31 @@ Editar permite elegir (o no) una opción y escribir qué se cambia; no lleva `ca
  "hice": "Armé la landing con el texto aprobado.", "verifique": "Corrí los links y el formulario en celu y escritorio.",
  "mirar": "El tono del título y el color del botón.", "link": "https://ejemplo.com/landing-preview"}
 ```
+
+### Card crítica
+
+`critica` marca la card donde la persona tiene que frenar. Sale con borde rojo y una franja con un fuego, «Crítica» y el motivo;
+reemplaza al «ojo» o «sensible» de `accent`. Mirá **qué decide** la card, no el paso técnico: si fija uno de estos temas, cuenta
+aunque aprobar solo arme la propuesta o el PR. Con un motivo claro alcanza.
+
+- **`plata`** (mueve plata): cambia cuánta plata sale o entra, de una vez o por mes, por un monto que a la persona le importa.
+  Preguntale una vez cuál es su piso y anotalo. Si sube o corta un presupuesto y no dice el monto, cuenta.
+  No: repartir distinto el mismo gasto, dejar un presupuesto como está, elegir el medio de pago.
+- **`rumbo`** (cambia el rumbo): cambia un precio, la forma de cobrar o qué proyecto sigue.
+  No: anotar en un documento de trabajo algo que se sigue charlando, llevar un tema a una reunión.
+- **`compromete`** (compromete hacia afuera): sale algo que después hay que cumplir (un precio, condiciones, una promesa pública),
+  un envío a varias personas que no lo pidieron, o un reporte que llega a un cliente sin que la persona lo lea.
+  No: un mensaje suelto sin precio ni promesa, un aviso operativo.
+- **`sinvuelta`** (sin vuelta atrás): borra, cancela o da de baja algo que no se recupera: claves, tablas, cuentas, historial,
+  o los respaldos mismos. No: limpiar material descartable que tiene copia.
+- **`base`** (cambia la lógica de la base): en una base con datos de clientes o usuarios, cambia cómo se calcula o se guarda un dato
+  que se usa, quién puede ver qué, o fusiona y reescribe fichas en bloque.
+  No: sumar una columna o una función, corregir unas pocas fichas con copia.
+- **`clientes`** (cambia a quién se atiende): cambia a quién se atiende y a quién se descarta (tipo de cliente, zona).
+  No: cómo contesta, insiste o deriva un bot.
+
+**Pocas.** Si pasa del 5 % de tus cards, el criterio se aflojó: recortalo. Una marca que sale siempre deja de frenar.
+No va en una card de revisión. Los ids y sus textos viven en `armar.py`, `plantilla.html` y la web, y tienen que coincidir.
 
 ## Reglas de contenido
 

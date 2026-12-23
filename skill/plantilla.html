@@ -111,6 +111,11 @@
   .tag { font: 600 11px var(--sans); border-radius: 99px; padding: 1px 8px; margin-left: 6px; }
   .tag.warning { color: var(--warn); background: var(--warn-bg); }
   .tag.danger { color: var(--no); background: var(--no-bg); }
+  .card.critica, .card.critica.go, .card.critica.vc, .card.critica.no { border: 4px solid #C8102E; overflow: hidden; }
+  .crit-banda { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin: -18px -18px 6px; padding: 9px 16px;
+                background: #C8102E; color: #fff; font: 800 14px var(--sans); }
+  .crit-banda svg { width: 20px; height: 20px; flex: none; }
+  .crit-banda span { font-weight: 600; }
   h2 { font-size: 18px; font-weight: 650; line-height: 1.3; margin-top: 2px; text-wrap: balance; }
   .ctx { color: var(--muted); font-size: 15px; }
   .reco { grid-column: 2; font-size: 14px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
@@ -307,6 +312,9 @@ function revisionHTML(it) {
 }
 const EMBEBIDO = window.self !== window.top;   // va en el iframe de la página de la web (ver el contrato más abajo)
 
+// card crítica: mismos motivos que CRITICA en armar.py; un id desconocido queda como «Crítica» sola
+const CRITICA = { plata: 'mueve plata', rumbo: 'cambia el rumbo', compromete: 'compromete hacia afuera', sinvuelta: 'sin vuelta atrás', base: 'cambia la lógica de la base', clientes: 'cambia a quién se atiende' };
+const CRIT_FUEGO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.2 1.6c.5 3.4-1 5.2-2.7 7.1C8.7 10.7 7 12.5 7 15.5c0 .5.1 1 .2 1.5-1.3-.7-2-2-2.1-3.6C3.8 15 3 16.5 3 18.3 3 21.2 6.8 23.2 12 23.2s9-2.6 9-7.2c0-4.2-2.7-6.2-4.1-8.7-.3 1.6-.9 2.6-1.9 3.3.4-3.6-.1-6.7-1.8-9z"/></svg>';
 // vence (AAAA-MM-DD) -> «25-oct»; vencido = hoy o antes (comparación de texto AAAA-MM-DD, sin husos).
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 function chipVence(v) {
@@ -369,6 +377,7 @@ function render() {
     root.appendChild(h);
    }
    g.items.forEach(it => {
+    const crit = it.tipo !== 'revision' && Array.isArray(it.critica) && it.critica.length ? it.critica : null;
     const st = state[it.n] || (state[it.n] = { m: '', c: '', f: {} });
     const cs = camposDe(it);
     const panel = st.m === 'vc' && cs.length
@@ -377,8 +386,8 @@ function render() {
     const card = document.createElement('article');
     card.id = 'd-' + it.n;
     const conPic = !it.dibujo && (it.svg || it.icono);
-    card.className = 'card' + (conPic ? '' : ' uno') + (it.accent ? ' ' + it.accent : '') + (it.tipo === 'revision' ? ' revision' : '') + (st.m ? ' ' + st.m : '');
-    const tag = it.accent === 'danger' ? '<span class="tag danger">ojo</span>' : it.accent === 'warning' ? '<span class="tag warning">sensible</span>' : '';
+    card.className = 'card' + (conPic ? '' : ' uno') + (crit ? ' critica' : it.accent ? ' ' + it.accent : '') + (it.tipo === 'revision' ? ' revision' : '') + (st.m ? ' ' + st.m : '');
+    const tag = crit ? '' : it.accent === 'danger' ? '<span class="tag danger">ojo</span>' : it.accent === 'warning' ? '<span class="tag warning">sensible</span>' : '';
     const imp = it.impacto && (it.impacto.positivo || it.impacto.negativo)
       ? `<div class="imp"><div class="pos"><b>Impacto positivo</b>${esc(it.impacto.positivo || 'nada relevante')}</div>` +
         `<div class="neg"><b>Impacto negativo</b>${esc(it.impacto.negativo || 'nada relevante')}</div></div>` : '';
@@ -390,6 +399,7 @@ function render() {
       it.fuente && `<p><span>Fuente:</span> ${/https:\/\//.test(it.fuente) ? lnk(it.fuente) : `<code>${esc(it.fuente)}</code>`}</p>`
     ].filter(Boolean).join('');
     card.innerHTML =
+      (crit ? `<div class="crit-banda">${CRIT_FUEGO}<div>Crítica${crit.filter(k => CRITICA[k]).map(k => ` <span>· ${CRITICA[k]}</span>`).join('')}</div></div>` : '') +
       (conPic ? `<div class="pic">${svgFor(it)}</div>` : '') +
       `<div><span class="num">${it.n}</span>${tag}${chipVence(it.vence)}<h2>${esc(it.titulo)}</h2></div>` +
       (it.dibujo ? `<div class="dib"><svg viewBox="${esc(it.dibujo.viewBox || '0 0 240 100')}" role="img" aria-label="${esc(it.dibujo.alt || '')}">${it.dibujo.svg}</svg></div>` : '') +

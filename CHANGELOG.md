@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.9.0 · 2026-12-23
+
+**Cards críticas: las que piden frenar se notan.**
+
+- **Campo nuevo `critica`** en una card de decisión: una lista de 1 o 2 motivos. La card sale con borde rojo y una franja arriba con un fuego, «Crítica» y el motivo. Se ve en el mazo, el Detalle y la lista; en una fila pendiente va el rótulo «crítica». Reemplaza al «ojo» y al «sensible» de esa card.
+- **Seis motivos:** `plata` (mueve plata), `rumbo` (cambia el rumbo), `compromete` (compromete hacia afuera), `sinvuelta` (sin vuelta atrás), `base` (cambia la lógica de la base) y `clientes` (cambia a quién se atiende). `SKILL.md` §Card crítica dice cuándo va cada uno, cuándo no, y pone un techo del 5 % de las cards.
+- **`armar.py` valida el campo:** frena con una lista vacía, más de dos motivos, uno repetido o uno que no existe, y en una card de revisión. La web no se rompe con un motivo que no conoce: muestra «Crítica» sola.
+- **Sin el campo, nada cambia.** Las tandas viejas salen igual y no hay migración. Para ver la franja hay que actualizar el skill y volver a publicar la web.
+- **La versión fácil también la muestra.** Su página suma solo este cambio: sigue sin «En la compu» ni «Patear» (1.7.0 y 1.8.0).
+- **Pruebas:** `tests/e2e-critica.js` (mazo, Detalle y lista, celu y compu, valores raros y la respuesta) y `tests/prueba_critica.py` (el campo en `armar.py`, y que los motivos coincidan en todos lados).
+
 ## 1.8.0 · 2026-12-21
 
 **Patear una botonera sin fecha.**

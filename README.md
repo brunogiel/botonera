@@ -69,6 +69,8 @@ genera en tu máquina y nunca sale de ahí.
 - **«Esto es regla»** en el detalle: el agente anota la decisión como regla permanente.
 - **«Después»** para no decidir ahora; el agente no aplica nada y lo deja anotado.
 - **Si no decidís**, qué pasó hasta acá y, plegado, el impacto de cada lado. Un **detalle** plegado para lo que no entra en el contexto.
+- **Tarjetas críticas**: las que mueven plata, no tienen vuelta atrás o cambian algo de fondo llevan borde rojo y una franja con
+  un fuego y el motivo, para que frenes ahí ([captura](docs/card-critica.png)).
 - **Tarjetas de revisión** («mirá esto que hice»), con un solo botón: Revisado.
 - **«Ya no aplica»** en una tarjeta que el agente reemplazó por otra.
 - **Snooze** para dejar una botonera entera para más tarde (hasta 8 días). Duerme sin avisos y vuelve sola arriba con tus marcas.
@@ -319,6 +321,7 @@ Con Docker y el CLI de Supabase, y los puertos 54321 en adelante libres:
 supabase start                       # aplica las migraciones solas
 python3 tests/prueba_local.py        # publica, entra (de las tres formas), decide, recibe, marca y retoma
 bash tests/prueba_instalador.sh      # el instalador y los scripts de config, sin red y con un HOME temporal
+python3 -B tests/prueba_critica.py   # el campo `critica` de armar.py, sin red ni Docker
 ```
 
 La web tiene sus propias pruebas, sin Supabase (Playwright, de a un archivo por vez): `cd tests && npm install && npx playwright install chromium`, y después `npm run e2e:todo` (o uno solo: `npm run e2e:simple`, `e2e:card`, `e2e:snooze`…).

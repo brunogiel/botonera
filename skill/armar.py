@@ -424,8 +424,26 @@ def validar_fyi(fyi):
 
 TECHOS_REVISION = {"titulo": 12, "hice": 25, "verifique": 25, "mirar": 25}
 OBLIGATORIOS_REVISION = ("n", "titulo", "hice", "verifique", "mirar")
-PROHIBIDOS_REVISION = ("reco", "reco_motivo", "accion_va", "accion_no_va", "antecedentes", "si_no_decidis", "impacto", "opciones", "campos")
+PROHIBIDOS_REVISION = ("reco", "reco_motivo", "accion_va", "accion_no_va", "antecedentes", "si_no_decidis", "impacto", "opciones", "campos", "critica")
 URL_HTTPS = re.compile(r"https://[^\s\"'<>]+")
+
+
+# Card crítica (`critica`: lista de 1 o 2 motivos): la web le pone borde rojo y una franja con el fuego y el motivo.
+# Los ids y textos son los mismos que CRIT_MOTIVOS en web/index.html y CRITICA en plantilla.html (lo cuida tests/prueba_critica.py).
+CRITICA = {"plata": "mueve plata", "rumbo": "cambia el rumbo", "compromete": "compromete hacia afuera",
+           "sinvuelta": "sin vuelta atrás", "base": "cambia la lógica de la base", "clientes": "cambia a quién se atiende"}
+
+
+def validar_critica(n, it):
+    c = it.get("critica")
+    if c is None:
+        return []
+    if not (isinstance(c, list) and 1 <= len(c) <= 2 and all(isinstance(x, str) for x in c)):
+        return [f"ítem {n}: 'critica' tiene que ser una lista de 1 o 2 motivos (el que más pesa, primero); si no es crítica, sacá el campo"]
+    malos = [x for x in c if x not in CRITICA]
+    if malos:
+        return [f"ítem {n}: motivo de 'critica' que no existe: {', '.join(malos)}. Valen: {', '.join(CRITICA)}"]
+    return [f"ítem {n}: motivo repetido en 'critica'"] if len(set(c)) != len(c) else []
 
 
 def es_revision(it):
@@ -548,6 +566,7 @@ def validar(d, artifact=False):
         errores += validar_imagen(n, it.get("imagen"))
         if it.get("accent") not in (None, "", "warning", "danger"):
             errores.append(f"ítem {n}: accent solo 'warning' o 'danger'")
+        errores += validar_critica(n, it)
         for campo, techo in TECHOS.items():
             if palabras(it.get(campo, "")) > techo:
                 errores.append(f"ítem {n}: '{campo}' tiene {palabras(it[campo])} palabras (techo {techo})")
@@ -905,7 +924,8 @@ def armar_inline(d):
             out.append(inline_revision(it))
             continue
         n, va = e(str(it["n"])), es_va(it)
-        tag = {"danger": " · ojo", "warning": " · sensible"}.get(it.get("accent") or "", "")
+        tag = (" · crítica: " + " y ".join(CRITICA[x] for x in it["critica"])) if it.get("critica") else \
+            {"danger": " · ojo", "warning": " · sensible"}.get(it.get("accent") or "", "")
         imp = it.get("impacto") or {}
         det_imp = (f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">'
                    f'<div style="padding:6px 8px;border-left:3px solid var(--text-success);background:var(--bg-success)"><span style="font-weight:500">Impacto positivo</span><br>{e(imp.get("positivo") or "nada relevante")}</div>'
