@@ -569,6 +569,15 @@
   .sw .ac-tag.warning{color:#8a5a10;background:#f6e2bf}
   .sw .ac-tag.danger{color:#a3263f;background:#f8d5dc}
   .sw-vence{color:#1C1B1B}
+  /* card crítica (`critica`: lista de motivos, la valida armar.py): borde rojo y franja arriba con fuego y motivo; reemplaza al «ojo» / «sensible» */
+  .sw-card.crit,.sw-dcard.crit{border:4px solid #C8102E}
+  .sw-card.crit .sw-ct{padding-top:0}
+  .sw-dcard.crit{padding-top:0;overflow:hidden}
+  .crit-banda{display:flex;align-items:center;gap:8px;flex:none;margin:0 -18px 2px;padding:9px 16px;background:#C8102E;box-shadow:0 0 0 2px #C8102E;color:#fff;font-size:14px;font-weight:800;line-height:1.25}
+  .sw-dcard .crit-banda{margin:0 -16px 2px}
+  .crit-banda svg{width:20px;height:20px;flex:none}
+  .crit-banda span{font-weight:600}
+  .ac-tag.critica,.sw .ac-tag.critica{color:#fff;background:#C8102E;border-color:#C8102E}
   .p-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:4px}
   .p-dib{display:block;width:100%;max-width:320px;max-height:150px;object-fit:contain;background:#FAF7F0;border-radius:8px;padding:8px;margin-top:8px}
   .p-ico{display:block;width:44px;height:44px;margin-top:6px;padding:5px;border-radius:10px;background:#FAF7F0}
@@ -1834,7 +1843,7 @@ function pendActivaHTML(it, nShow, clave, bloq){
   var sel = st.m === 'go' ? accVa : st.m === 'no' ? accNo : '';
   var an = Array.isArray(it.antecedentes) ? it.antecedentes.slice(0, 3) : [];
   var n = esc(it.n), dis = bloq ? ' disabled' : '';
-  var tags = swVence(it.vence) + acentoTag(it);
+  var tags = (esCritica(it) ? '<span class="ac-tag critica">crítica</span>' : '') + swVence(it.vence) + acentoTag(it);
   var h = '<div class="dec-fila pend"><span class="dec-n">' + esc(nShow) + '</span><div class="dec-x">' + (tags ? '<div class="p-tags">' + tags + '</div>' : '') + '<div>' + esc(it.titulo) + '</div>' +
     (sel ? '<div class="a">→ ' + esc(sel) + '</div>' : '') +
     (it.contexto ? '<div class="p-ctx">' + lnk(it.contexto) + '</div>' : '') + swDibujo(it, 'p-dib') + swIcono(it, 'p-ico') + imagenHTML(it, 'p-img');
@@ -2897,8 +2906,21 @@ function swDibujo(it, cls){
   var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb + '"><style>' + SW_CSS_DIB + '</style>' + String(d.svg) + '</svg>';
   return '<img class="' + cls + '" alt="' + esc(d.alt || '') + '" src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '">';
 }
-// accent de la card: danger = «ojo», warning = «sensible» (los mismos que la plantilla)
+// card crítica: `critica` es la lista de motivos (los ids de CRITICA en armar.py). Un id que la página no conoce no rompe: queda «Crítica» sin ese motivo.
+var CRIT_MOTIVOS = { plata: 'mueve plata', rumbo: 'cambia el rumbo', compromete: 'compromete hacia afuera', sinvuelta: 'sin vuelta atrás', base: 'cambia la lógica de la base', clientes: 'cambia a quién se atiende' };
+var CRIT_FUEGO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.2 1.6c.5 3.4-1 5.2-2.7 7.1C8.7 10.7 7 12.5 7 15.5c0 .5.1 1 .2 1.5-1.3-.7-2-2-2.1-3.6C3.8 15 3 16.5 3 18.3 3 21.2 6.8 23.2 12 23.2s9-2.6 9-7.2c0-4.2-2.7-6.2-4.1-8.7-.3 1.6-.9 2.6-1.9 3.3.4-3.6-.1-6.7-1.8-9z"/></svg>';
+function esCritica(it){ return !!(it && Array.isArray(it.critica) && it.critica.length) && !esRev(it); }
+function critMotivos(it){
+  return it.critica.filter(function(k){ return Object.prototype.hasOwnProperty.call(CRIT_MOTIVOS, k); }).map(function(k){ return CRIT_MOTIVOS[k]; }).join(' · ');
+}
+function critBandaHTML(it){
+  if(!esCritica(it)) return '';
+  var m = critMotivos(it);
+  return '<div class="crit-banda">' + CRIT_FUEGO + '<div>Crítica' + (m ? ' <span>· ' + esc(m) + '</span>' : '') + '</div></div>';
+}
+// accent de la card: danger = «ojo», warning = «sensible» (los mismos que la plantilla). En una crítica no sale: ya está la franja
 function acentoTag(it){
+  if(esCritica(it)) return '';
   var a = it && it.accent;
   return a === 'danger' ? '<span class="ac-tag danger">ojo</span>' : a === 'warning' ? '<span class="ac-tag warning">sensible</span>' : '';
 }
@@ -3090,8 +3112,8 @@ function swipeRender(){
         '<div class="sw-h go"><i>' + SW_ICO_GO + esc(a.va) + '</i></div>' +
         '<div class="sw-h no"><i>' + SW_ICO_NO + esc(a.no) + '</i></div>' +
         '<div class="sw-h up"><i>' + SW_ICO_UP + 'Al final</i></div></div>' +
-      '<div class="sw-card' + (esRev(it) ? ' rev' : '') + '" id="sw-card" tabindex="0" role="group" aria-label="Card ' + esc(pos) + ' de ' + esc(ct.tot) + '">' +
-        (esRev(it) ? '<div class="sw-ct">' + revCuerpoHTML(e, false) + '</div>' : '<div class="sw-ct">' + swChipHTML(e) + swTagsHTML(it) + '<h2>' + esc(it.titulo) + '</h2>' +
+      '<div class="sw-card' + (esRev(it) ? ' rev' : '') + (esCritica(it) ? ' crit' : '') + '" id="sw-card" tabindex="0" role="group" aria-label="Card ' + esc(pos) + ' de ' + esc(ct.tot) + '">' +
+        (esRev(it) ? '<div class="sw-ct">' + revCuerpoHTML(e, false) + '</div>' : '<div class="sw-ct">' + critBandaHTML(it) + swChipHTML(e) + swTagsHTML(it) + '<h2>' + esc(it.titulo) + '</h2>' +
         (it.contexto ? '<p class="sw-ctx">' + esc(it.contexto) + '</p>' : '') +
         swDibujo(it, 'sw-dib') + swIcono(it, 'sw-ico') + imagenHTML(it, 'sw-img', true) + swAntecHTML(it) + swDetalleHTML(it) + swRecoHTML(it) + swPendHTML(e) + '</div>') +
         '<div class="sw-fade" aria-hidden="true">Tocá para ver más</div></div></div>';
@@ -3342,7 +3364,7 @@ function swDetCuerpoHTML(e){
     ? '<div class="sw-imp"><div class="pos"><b>Impacto positivo</b>' + esc(it.impacto.positivo || 'nada relevante') + '</div>' +
       '<div class="neg"><b>Impacto negativo</b>' + esc(it.impacto.negativo || 'nada relevante') + '</div></div>' : '';
   function fila(rot, v){ return v ? '<p class="sw-s"><span>' + rot + ':</span> ' + esc(v) + '</p>' : ''; }
-  return swChipHTML(e, true) + swTagsHTML(it) + '<h2>' + esc(it.titulo) + '</h2>' +
+  return critBandaHTML(it) + swChipHTML(e, true) + swTagsHTML(it) + '<h2>' + esc(it.titulo) + '</h2>' +
     (it.contexto ? '<p class="sw-s">' + lnk(it.contexto) + '</p>' : '') + swDibujo(it, 'sw-dib') + swIcono(it, 'sw-ico') + imagenHTML(it, 'sw-img grande') +
     (an.length ? '<div class="sw-s"><b>Qué pasó hasta acá</b><ul>' + an.map(function(x){ return '<li>' + lnk(x) + '</li>'; }).join('') + '</ul></div>' : '') +
     fila('Si no decidís', it.si_no_decidis) + swDetalleHTML(it, true) + swRecoHTML(it) + swPendHTML(e) + imp +
@@ -3428,7 +3450,7 @@ function swListaRender(sw){
     return (varios ? '<h3 class="sw-lgrupo" id="sw-lg-' + i + '">' + esc(g.t || 'Otras') + '</h3>' + (g.nota ? '<p class="sw-lnota">' + esc(g.nota) + '</p>' : '') : '') +
       g.items.map(function(e){
         var it = e.it, st = marcaDe(e.clave, e.n), idc = 'sw-lc-' + esc(String(e.cid).replace(/[^\w-]/g, '_'));
-        var h2 = '<div class="sw-dcard sw-lcard' + (st.m ? ' hecha m-' + st.m : '') + '" data-lcid="' + esc(e.cid) + '">' + swDetCuerpoHTML(e);
+        var h2 = '<div class="sw-dcard sw-lcard' + (esCritica(it) ? ' crit' : '') + (st.m ? ' hecha m-' + st.m : '') + '" data-lcid="' + esc(e.cid) + '">' + swDetCuerpoHTML(e);
         if(st.m) return h2 + '<div class="sw-lhecha"><span class="sw-lmarca">' + esc(swMarcaTxt(e, st)) + '</span>' +
           (bloq ? '' : '<button type="button" class="sw-b" data-a="lista-cambiar">Cambiar</button>') +
           (st.c ? '<p class="sw-lcom">' + esc(st.c) + '</p>' : '') + '</div></div>';
@@ -3455,7 +3477,7 @@ function swipeDetalle(){
   var n = primeraActiva(sw), e = sw.por[n], it = e.it, a = swAcc(it), st = marcaDe(e.clave, e.n);
   sw.sheet = 'det'; sw.detC = st.c;
   sw.sheetEl.innerHTML = '<div class="sw-sheet-in"><div class="sw-top"><button type="button" class="sw-b" data-a="cerrar">‹ Volver</button><span class="sw-st">Detalle</span><span style="width:78px"></span></div>' +
-    '<div class="sw-dscroll"><div class="sw-dcard">' + swDetCuerpoHTML(e) + '</div>' +
+    '<div class="sw-dscroll"><div class="sw-dcard' + (esCritica(e.it) ? ' crit' : '') + '">' + swDetCuerpoHTML(e) + '</div>' +
     '<label class="sw-lbl" for="sw-com">Comentario</label>' +
     '<textarea id="sw-com" class="sw-com" data-com="1" data-cid="' + esc(n) + '" rows="3" placeholder="Opcional" autocomplete="off">' + esc(st.c) + '</textarea></div>' +
     swBarraCardHTML(sw, it, a, e) + '</div>';
