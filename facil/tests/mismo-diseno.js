@@ -77,8 +77,7 @@ async function recorrer(page, nombre) {   // home -> pantalla de contexto de un 
   await page.waitForSelector('.hrow', { timeout: 10000 }); await sleep(900);
   r.home = await medir(page, HOME);
   await page.screenshot({ path: OUT + nombre + '-home.png' });
-  await page.tap('.hrow');
-  await page.waitForSelector('.htanda', { timeout: 8000 }); await page.tap('.htanda');
+  await page.tap('.hrow');   // tocar una categoría va derecho al mazo
   await page.waitForSelector('[data-a="empezar"]', { timeout: 8000 }); await sleep(500);
   r.ctx = await medir(page, CARD);
   await page.screenshot({ path: OUT + nombre + '-contexto.png' });

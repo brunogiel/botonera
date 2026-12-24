@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Tus pendientes</title>
-<meta name="theme-color" content="#1F2D3D">
+<meta name="theme-color" content="#1C1B1B">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Noto+Serif:wght@400;600&display=swap">
@@ -162,6 +162,26 @@
   .espera-blq .et{font-size:13px;font-weight:600;color:var(--warn)}
   .espera-blq .em{font-size:14px;margin-top:2px;overflow-wrap:anywhere}
   .espera-blq .ef{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-top:6px;font-size:12.5px;color:var(--muted)}
+  .btn-mail{display:inline-block;margin:2px 6px 2px 0;padding:9px 14px;border-radius:99px;background:#1C1B1B;color:#fff;font-size:13px;font-weight:800;text-decoration:none}
+  .btn-mail.alt{background:transparent;color:#1C1B1B;border:1.5px solid #1C1B1B;padding:7.5px 13px}
+  .inf{margin-top:14px;padding-top:12px;border-top:1.5px dashed #cfc8bb}
+  .inf-b{margin-top:10px}
+  .inf-b h3{margin:0 0 3px;font-size:15px;font-weight:800;color:#1C1B1B}
+  .inf-b p{margin:0 0 6px;font-size:14.5px;line-height:1.45;color:#2d2b2a;overflow-wrap:anywhere}
+  .inf a,.lector a.lnk{color:#1C1B1B;text-decoration:underline;overflow-wrap:anywhere}
+  .inf-b ul{margin:2px 0 6px 18px;padding:0;font-size:14.5px}
+  .vs{margin-top:18px}
+  .res-f{flex:none;font-size:20px;color:var(--faint);line-height:1.2}
+  .lector{position:fixed;inset:0;z-index:70;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#F5F0E8;color:#1C1B1B;font-family:Manrope,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+  .lec-in{max-width:640px;margin:0 auto;padding:16px 18px 40px}
+  .lec-in h2{margin:6px 0 10px;font:600 24px/1.2 "Noto Serif",Georgia,"Times New Roman",serif}
+  .lec-v{border:1.5px solid #1C1B1B;border-radius:10px;background:#fff;color:#1C1B1B;font-size:13px;font-weight:700;padding:7px 12px;margin-bottom:12px}
+  .lec-acc{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:20px}
+  .lec-acc .btn-mail{margin:0}
+  .lec-claude{white-space:nowrap}
+  .lec-hecho{font-size:14px;font-weight:800;color:#1F6F4B}
+  .lec-ok[disabled]{opacity:.6}
+  body.con-lector{overflow:hidden}
   .lnk-ses{color:var(--brand);text-decoration:none;font-size:13px;white-space:nowrap}
   .lnk-ses:hover{text-decoration:underline}
   .lnk-ses.chico{flex:none;font-size:15px;line-height:1;padding:2px 4px;border-radius:var(--r-s)}
@@ -465,7 +485,7 @@
   /* ---------- home del swipe: paleta propia, igual en claro y en oscuro ---------- */
   .h-tit{margin:2px 2px 8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
   .home{
-    margin-bottom:16px;padding:14px;background:#F5F0E8;border:2px solid #1C1B1B;border-radius:22px;color:#1C1B1B;
+    margin-bottom:16px;padding:14px;background:#F5F0E8;border:1px solid #E0DACE;border-radius:22px;box-shadow:0 1px 3px rgba(28,27,27,.06);color:#1C1B1B;
     font-family:Manrope,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
   }
   .home:empty{display:none}
@@ -498,12 +518,23 @@
   .home-res .ok{color:#1F6F6B}
   .home-res .mal{color:#8a3b2a}
   .home-err{margin-top:10px;font-size:12.5px;font-weight:600;color:#8a3b2a}
-  .hrows{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+  .hrows{margin-top:12px;display:flex;flex-direction:column;gap:10px}
   .hrow{
-    display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;text-align:left;background:#fff;color:#1C1B1B;
-    border:2px solid #1C1B1B;border-radius:16px;
+    display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:12px 14px;text-align:left;background:#fff;color:#1C1B1B;
+    border:1px solid #E0DACE;border-radius:16px;box-shadow:0 1px 2px rgba(28,27,27,.06);
   }
-  .hic{width:46px;height:46px;flex:none;display:grid;place-items:center;border:1.5px solid #1C1B1B;border-radius:12px}
+  .hrow:active{background:#FAF7F1}
+  .home-posp{display:block;width:100%;margin-top:12px;padding:12px 14px;border:1px dashed #B9B2A3;border-radius:14px;background:transparent;color:#5b5750;font-size:13px;font-weight:700;text-align:center}
+  .home-posp[disabled]{opacity:.6}
+  .bl-ses{margin-top:22px}
+  @media (prefers-color-scheme: dark){.home{background:#E8E2D6;border-color:transparent;box-shadow:none}}
+  .hic{width:46px;height:46px;flex:none;display:grid;place-items:center;border:0;border-radius:14px}
+  .home-go{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:12px;padding:16px 16px 16px 20px;border:0;border-radius:18px;background:#1C1B1B;color:#fff;text-align:left}
+  .home-go b{display:block;font-size:18px;font-weight:800}
+  .home-go span span{display:block;margin-top:2px;font-size:12.5px;opacity:.75}
+  .home-go .hpl{width:44px;height:44px;background:#fff}
+  .home-go .hpl svg{fill:#1C1B1B}
+  .home > .hoy-mini + .home-go,.home > .home-go:first-child{margin-top:0}
   .hic img{display:block;width:26px;height:26px}
   .htx{flex:1;min-width:0;display:block}
   .htx b{display:block;font-size:15px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -536,7 +567,7 @@
   .hcat-env .home-acts{margin-top:10px;max-width:none}
   /* cada botonera de la categoria es un mazo chico: la misma carpeta de la portada (pestaña + hojas que asoman), en tamaño fila.
      --Y deja lugar arriba para la pestaña y las hojas; --tinte y --cat salen del color de la categoria */
-  .htanda{position:relative;display:block;width:100%;margin-top:var(--Y,36px);padding:14px 16px;text-align:left;border:2px solid #1C1B1B;border-radius:12px;background:var(--tinte,#F5F0E8);color:#1C1B1B;box-shadow:0 3px 0 #1C1B1B}
+  .htanda{position:relative;display:block;width:100%;margin-top:var(--Y,36px);padding:14px 16px;text-align:left;border:1.5px solid #1C1B1B;border-radius:12px;background:var(--tinte,#F5F0E8);color:#1C1B1B;box-shadow:0 2px 0 #1C1B1B}
   .htanda:active{transform:translateY(2px);box-shadow:0 1px 0 #1C1B1B}
   .htab{
     position:absolute;z-index:6;left:12px;top:-34px;height:34px;max-width:calc(100% - 20px);display:flex;align-items:center;gap:6px;padding:0 12px 0 9px;
@@ -681,6 +712,30 @@
   .hsnz-i .hs svg{width:13px;height:13px;flex:none;fill:none;stroke:#3A3837;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
   .hsnz-i .hs.mal{color:#8a3b2a}
   .hsnz-i .sw-b{flex:none;color:#1C1B1B;cursor:pointer}
+  /* para la compu: opcion del sheet, fila del home, guardadas en Snoozeadas y chip de la card negra */
+  .sw-snz-compu{
+    display:flex;align-items:center;gap:10px;width:100%;min-height:54px;margin-bottom:10px;border:2px solid #1C1B1B;border-radius:12px;
+    background:#DCEFEE;color:#1C1B1B;padding:8px 14px;text-align:left;line-height:1.25;font-size:15px;font-weight:700;cursor:pointer;
+  }
+  .sw-snz-compu[disabled]{opacity:.55;cursor:default}
+  .sw-snz-compu .op-l{display:flex;flex-direction:row;align-items:center;gap:10px;min-width:0}
+  .sw-snz-compu svg{width:24px;height:24px;flex:none;fill:none;stroke:#1C1B1B;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .sw-snz-compu .op-t{display:flex;flex-direction:column;gap:2px}
+  .sw-snz-compu .op-s{display:block;font-size:12.5px;font-weight:600;color:#3A3837}
+  .sw-snz-sep{margin:4px 2px 6px;font-size:12px;font-weight:700;color:#6B6866;text-transform:uppercase;letter-spacing:.05em}
+  .hsnz-i.compu{background:#F1F8F7}
+  .hsnz-i .hs.lap{color:#1F6F6B}
+  .hsnz-i .hs.lap svg{stroke:#1F6F6B;fill:none;stroke-width:2.4}
+  .hmarcas{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:3px;font-size:12.5px}
+  .hlap{display:inline-flex;align-items:center;gap:4px;font-weight:700;color:#1F6F6B;white-space:nowrap}
+  .hlap.snz{color:#8A5300}
+  .hlap.snz svg{stroke:#8A5300}
+  .chip-lap.snz{border-color:#8A5300;background:#FBEBCB;color:#8A5300}
+  .chip-lap.snz svg{stroke:#8A5300}
+  .hlap svg{width:14px;height:14px;flex:none;fill:none;stroke:#1F6F6B;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .sw-cx-lap{margin:0}
+  .chip-lap{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border:1.5px solid #1F6F6B;border-radius:99px;background:#DCEFEE;font-size:12px;font-weight:800;color:#1F6F6B}
+  .chip-lap svg{width:16px;height:16px;flex:none;fill:none;stroke:#1F6F6B;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
      /* el ▶ de cada item: el mismo circulo negro de las filas de arriba */
 
@@ -689,6 +744,10 @@
 
   .home > .hrows:first-child{margin-top:0}
   .home-carga{margin-top:12px;font-size:13px;font-weight:600;color:#6B6862}
+  /* ---------- Hoy ---------- */
+  /* el home es siempre crema con tinta oscura, también en modo oscuro: Hoy usa esa paleta fija, no las variables del tema */
+  .hoy{display:flex;flex-direction:column;gap:12px;--surface:#fff;--surface-2:#F5F0E8;--ink:#1C1B1B;--muted:#6B6862;--faint:#8a857d;--line:#E5E0D6;--line-strong:#1C1B1B;--go:#2E7D4F;color:var(--ink)}
+  .hoy-nd{margin:4px 0;font-size:13px;color:var(--muted)}
 
   /* ---------- Seguimiento: la fila del final del home, con sus grupos apilados ---------- */
   .hseg{margin-top:10px;background:#fff;border:2px solid #1C1B1B;border-radius:16px;overflow:hidden}
@@ -753,6 +812,10 @@
   .hfin .he.w{color:#8A5A10}
   .hfin .he.ok{color:#1F6F6B}
   .hfin .he.mudo{color:#6B6862}
+  .hfin.org-v b::before,.hfin.org-c b::before,.org-lg span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
+  .hfin.org-v b::before,.org-lg .org-v::before{background:#2E8E89}
+  .hfin.org-c b::before,.org-lg .org-c::before{background:#C8643C}
+  .org-lg{display:flex;gap:14px;margin:12px 2px 0;font-size:12px;font-weight:700;color:#6B6862}
   .hfin-ab{border-top:2px dashed #E5E5E5;background:#F3FAF4}
   .hseg.fino > .hfin-ab:first-child{border-top:0}
   .hfin-ab .hfin{border-top:0}
@@ -1226,12 +1289,24 @@ function esc(s){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
   });
 }
+// un link de Gmail es un botón «Abrir mail» (web); si el texto trae message://%3C<Message-ID>%3E (lo agrega Vada), el botón
+// principal es «Abrir en Mail»: abre el mail exacto en la app Mail del iPhone
+function mailBotones(url, conApp){
+  return '<a class="btn-mail' + (conApp ? ' alt' : '') + '" href="' + url + '" target="_blank" rel="noopener noreferrer">Abrir mail ↗</a>';
+}
 // esc + las URLs https como link que abre afuera
 function lnk(s){
-  return esc(s).replace(/https:\/\/[^\s<"']+/g, function(u){
+  var conApp = /message:\/\/%3C[^\s<>"'&]+%3E/.test(String(s));
+  var app = '';   // «Abrir en Mail» va primero: es el botón principal
+  var out = esc(s).replace(/message:\/\/%3C[^\s<>"'&]+%3E/g, function(u){
+    app += '<a class="btn-mail" href="' + u + '">Abrir en Mail</a>';
+    return '';
+  }).replace(/https:\/\/[^\s<"']+/g, function(u){
     var m = /[).,;:]+$/.exec(u), tail = m ? m[0] : '', url = tail ? u.slice(0, -tail.length) : u;
+    if(/^https:\/\/mail\.google\.com\/mail\//.test(url)) return mailBotones(url, conApp) + tail;
     return '<a class="lnk" href="' + url + '" target="_blank" rel="noopener noreferrer">' + url + '</a>' + tail;
   });
+  return app && /class="btn-mail alt"/.test(out) ? out.replace('<a class="btn-mail alt"', app + '<a class="btn-mail alt"') : out + app;
 }
 // imagen de lo que se aprueba (un mapa, una
 // sinLink: en la card del swipe el toque abre el detalle y el arrastre decide; un link ahí se dispararía sin querer
@@ -1333,7 +1408,16 @@ function fuenteHTML(it, cls){
 }
 function ms(t){ return t ? new Date(t).getTime() : 0; }
 // snooze: una botonera esta dormida si snooze_hasta > ahora. Un solo lugar para el filtro
-function dormida(f){ return !!f && f.estado === 'abierta' && !!f.snooze_hasta && ms(f.snooze_hasta) > Date.now(); }   // una fila cerrada con snooze_hasta futuro no duerme
+// para la compu: compu = pantalla ancha con puntero fino. Se evalua en cada uso (la ventana puede achicarse), nunca se cachea
+function esCompu(){ try{ return !!(window.matchMedia && window.matchMedia('(min-width: 860px) and (hover: hover) and (pointer: fine)').matches); }catch(e){ return false; } }
+// «Verla acá»: las guardadas para la compu que esta visita abrio en el celu. Solo en memoria; se borra al salir del mazo
+function compuVer(c){ return !!(estado.compuVer && estado.compuVer[c]); }
+// el filtro es UNO solo: una guardada para la compu no duerme en la compu ni mientras la miras con «Verla acá»
+function dormida(f){
+  if(!f || f.estado !== 'abierta' || !f.snooze_hasta || ms(f.snooze_hasta) <= Date.now()) return false;   // una fila cerrada con snooze_hasta futuro no duerme
+  if(f.para_compu_at && (esCompu() || compuVer(f.clave))) return false;
+  return true;
+}
 // la llegada de una fila: greatest(created_at, snooze_hasta) cuando ya desperto (la calcula bm_lista); sin ella, created_at
 function llegadaDe(f){ return f ? (f.llegada || f.created_at) : null; }
 function haceCuanto(t){
@@ -1431,7 +1515,8 @@ function armarTandas(filas){
 }
 // cache: se rearma solo cuando cambia el arreglo de filas
 function tandas(){
-  if(estado.tandasDe !== estado.filas){ estado.tandasDe = estado.filas; estado.tandasVal = armarTandas(estado.filas); }
+  var kc = (esCompu() ? 'c' : 'm') + '|' + Object.keys(estado.compuVer || {}).sort().join(',');   // compu o celu y «Verla acá»: cambian que filas duermen
+  if(estado.tandasDe !== estado.filas || estado.tandasK !== kc){ estado.tandasDe = estado.filas; estado.tandasK = kc; estado.tandasVal = armarTandas(estado.filas); }
   return estado.tandasVal;
 }
 function tandaSel(){ return estado.sel ? (tandas().mapa[estado.sel] || null) : null; }
@@ -1513,7 +1598,7 @@ function vistaApp(){
       '<div class="panel" id="panel"></div>' +
     '</div>' + tabsHTML();
   document.body.classList.add('con-barra');
-  estado.tab = 'decisiones'; estado.homeSig = null;
+  estado.tab = tabInicial(); estado.homeSig = null;
   document.getElementById('tabs').addEventListener('click', function(e){ var b = e.target.closest ? e.target.closest('[data-tab]') : null; if(b) tabIr(b.getAttribute('data-tab')); });
   document.getElementById('home').addEventListener('click', alClickPt);
   document.getElementById('home').addEventListener('input', alInputPt);
@@ -1562,7 +1647,7 @@ function itemHTML(f, conSesion){
   var cls = 'item' + (f.clave === estado.sel ? ' sel' : '');
   var pillEst = '';
   if(f.estado === 'decidida' || f.estado === 'recibida') pillEst = trabajandoHTML(f);
-  else if(f.estado === 'esperando') pillEst = '<span class="pill warn">te espera</span>';
+  else if(f.estado === 'esperando') pillEst = '<span class="pill warn">bloqueado</span>';
   else if(f.estado === 'aplicada') pillEst = '<span class="pill go">aplicada</span>';
   else if(f.estado === 'respondida_en_chat') pillEst = '<span class="pill go">en el chat</span>';
   var chips;
@@ -2775,7 +2860,10 @@ function swipeLlego(s){
 
 /* ----- el mazo ----- */
 function swipeMontar(deck){
+  var cv = estado.compuVer, cvQuedan = {};   // «Verla acá»: swipeDesmontar la borra; el mazo nuevo conserva solo la de sus propias botoneras
+  if(cv && deck && deck.bots) deck.bots.forEach(function(b){ if(cv[b.clave]) cvQuedan[b.clave] = true; });
   swipeDesmontar();
+  if(Object.keys(cvQuedan).length){ estado.compuVer = cvQuedan; estado.tandasDe = null; }
   deck = deck || swDeckUna(); if(!deck || !deck.temas.length) return;
   var root = document.createElement('div');
   root.className = 'sw'; root.id = 'sw';
@@ -2784,7 +2872,7 @@ function swipeMontar(deck){
   document.body.appendChild(root);
   document.documentElement.classList.add('sw-lock');
   var sw = estado.sw = {el: root, main: root.querySelector('#sw-main'), sheetEl: root.querySelector('#sw-sheet'), clave: deck.clave || null,
-    modo: deck.modo, multi: deck.modo !== 'una', temas: deck.temas, todas: deck.todas, por: deck.por, bots: deck.bots || null, catNombre: deck.catNombre || '', catId: deck.catId || '',
+    modo: deck.modo, titulo: deck.titulo || '', multi: deck.modo !== 'una', temas: deck.temas, todas: deck.todas, por: deck.por, bots: deck.bots || null, catNombre: deck.catNombre || '', catId: deck.catId || '',
     tema: 0, cola: [], salt: {}, hist: [], ctxVisto: {}, envio: null, envs: {}, enviando: false, enviadoAlgo: false, aviso: '', arr: false, anim: false, sheet: null,
     rearmar: false, resumen: false, lista: null, tw: null, g: null, px: 0, py: 0, d: null, ultN: null, pd: null};
   swipeArmar(sw, null);
@@ -2815,6 +2903,7 @@ function swipeDesmontar(){
     if(sw.el && sw.el.parentNode) sw.el.parentNode.removeChild(sw.el);
   }
   estado.sw = null;
+  if(estado.compuVer && Object.keys(estado.compuVer).length){ estado.compuVer = {}; estado.tandasDe = null; }   // «Verla acá» termina con el mazo: sin enviar, vuelve a Snoozeadas
   snzInert(false);
   document.documentElement.classList.remove('sw-lock');
   snzToastPoner();
@@ -2993,6 +3082,15 @@ function swCtxCarpeta(b){
   for(var i = 1; i <= k; i++) h += '<span class="sw-hoja" style="--i:' + i + '" aria-hidden="true"></span>';
   return h + '<div class="sw-tab">' + catIcono(b.cat) + '<span class="sw-tn">' + esc(b.cat.nombre) + '</span><span class="sw-tc"> · <b>' + b.items.length + '</b></span></div>';
 }
+// el chip «Guardada para la compu · <cuando>»: en la card negra de una botonera guardada, en celu y en compu
+function compuChipHTML(clave){
+  var f = clave ? snzFila(clave) : null; if(!f || f.estado !== 'abierta') return '';
+  if(!f.para_compu_at){   // volvio del snooze: el mismo chip, con el reloj
+    if(!f.snooze_hasta || ms(f.snooze_hasta) > Date.now()) return '';
+    return '<p class="sw-cx-lap"><span class="chip-lap snz">' + SNZ_RELOJ + esc('Volvió del snooze · ' + haceCuanto(f.snooze_hasta)) + '</span></p>';
+  }
+  return '<p class="sw-cx-lap"><span class="chip-lap">' + COMPU_LAP + esc('Guardada para la compu · ' + haceCuanto(f.para_compu_at)) + '</span></p>';
+}
 // cuerpo del card de contexto (el mismo en el mazo y en la hoja): titulo, contexto, sesion, temas, intro y fyi plegado. La categoria y el numero de cards van en la pestaña
 function swCtxCuerpo(b){
   var dat = b.dat, n = b.items.length, hace = haceCuanto(b.creada);
@@ -3001,7 +3099,7 @@ function swCtxCuerpo(b){
   var f = dat.fyi && typeof dat.fyi === 'object' ? dat.fyi : null;
   var h = '<div class="sw-cx-k">De qué va</div>' +
     '<h2>' + esc(b.titulo) + '</h2>' + (dat.contexto ? '<p class="sw-ctx">' + lnk(dat.contexto) + '</p>' : '') +
-    (ses ? '<p class="sw-cx-ses">' + esc(ses) + '</p>' : '') +
+    (ses ? '<p class="sw-cx-ses">' + esc(ses) + '</p>' : '') + compuChipHTML(b.clave) +
     '<p class="sw-cx-n">' + esc(b.nTemas > 1 ? 'Repartidas en ' + b.nTemas + ' temas' : pl(n, 'tarjeta', 'tarjetas')) + '</p>' +
     (b.d ? reemplazadasDeVuelta(b.d).map(function(it){
       return '<p class="sw-vieja"><b>Ya no aplica:</b> ' + esc(it.titulo) + ' · la reemplaza la tarjeta ' + esc(refReemplazo(it).split('#')[1]) + ' de otra botonera</p>';
@@ -3051,6 +3149,7 @@ function swipeRender(){
   if(sw.multi){
     // Swipear todo: «2 de 9 · 7/23 marcadas»; una categoria: «Casa · 2 de 9»
     if(sw.modo === 'cat') prog = '<b>' + esc(sw.catNombre) + '</b> · ' + (v === 'card' ? pos + ' de ' + ct.tot : ct.hechas + '/' + ct.tot + ' marcadas');
+    else if(sw.titulo) prog = '<b>' + esc(sw.titulo) + '</b> · ' + (v === 'card' ? pos + ' de ' + ct.tot + ' · ' : '') + c.hechas + '/' + c.tot + ' marcadas';   // «Para la compu · 2 de 9 · 0/9 marcadas»
     else prog = (v === 'card' ? '<b>' + pos + ' de ' + ct.tot + '</b> · ' : '') + c.hechas + '/' + c.tot + ' marcadas';
   } else if(v === 'fin') prog = c.hechas + '/' + c.tot + ' marcadas';
   else {
@@ -3472,7 +3571,7 @@ function swClick(e){
   // click fantasma: con el mouse (detail > 0) vale solo si la presion arranco en ese mismo boton, no en lo que haya quedado debajo del cursor
   if(e.detail > 0 && sw.pd && !b.contains(sw.pd)) return;
   var a = b.getAttribute('data-a');
-  if(sw.sheet === 'snz' && a !== 'snz-op' && a !== 'snz-cerrar' && a !== 'snz-ahora') return;   // con «¿Cuándo vuelve?» abierto, nada del mazo de atrás reacciona
+  if(sw.sheet === 'snz' && a !== 'snz-op' && a !== 'snz-compu' && a !== 'snz-cerrar' && a !== 'snz-ahora') return;   // con «¿Cuándo vuelve?» abierto, nada del mazo de atrás reacciona
   if(sw.sheet === 'det' && SW_BARRA[a]){
     // las casillas marcadas en el Detalle pasan a las de la card antes de que «Listo» las lea
     var chk = Array.prototype.map.call(sw.sheetEl.querySelectorAll('input[data-chk]'), function(i){ return i.checked; });
@@ -3518,6 +3617,7 @@ function swClick(e){
   if(a === 'snooze'){ snzAbrir(); return; }
   if(a === 'snz-cerrar'){ snzCerrar(sw); return; }
   if(a === 'snz-op'){ snzElegir(b.getAttribute('data-id')); return; }
+  if(a === 'snz-compu'){ snzCompu(); return; }
   if(a === 'snz-ahora'){ ahMandar(); return; }
   if(mqClick(sw, a, b) || revClick(sw, a, b)) return;
   if(a === 'salir'){ if(sw.multi) swipeSalirMulti(); else volverALista(); }
@@ -3711,9 +3811,9 @@ function snzOpciones(t){
 function snzFila(clave){ return estado.filas.filter(function(f){ return f.clave === clave; })[0] || null; }
 // lo que la pagina sabe y la proxima bm_lista todavia no refleja (snooze/despertar hechos aca): {hasta, ts}. ts = el numero de la ultima bm_lista
 // pedida cuando la base contesto el OK. Una respuesta de bm_lista pedida ANTES (seq <= ts) es vieja y se le reaplica; una pedida despues ya lo refleja y lo borra
-function snzFijarLocal(clave, hasta){
+function snzFijarLocal(clave, hasta, compu){   // compu: ISO de para_compu_at si la guardaron para la compu; sin el, la marca se limpia
   var L = estado.snzLocal || (estado.snzLocal = {});
-  L[clave] = {hasta: hasta, ts: estado.listaSeq || 0};
+  L[clave] = {hasta: hasta, compu: compu || null, ts: estado.listaSeq || 0};
 }
 function snzAplicarLocal(seq){
   var L = estado.snzLocal; if(!L) return;
@@ -3722,6 +3822,7 @@ function snzAplicarLocal(seq){
     if(seq > x.ts){ delete L[clave]; return; }   // pedida despues del OK: ya lo refleja
     var f = snzFila(clave); if(!f || f.estado !== 'abierta') return;
     f.snooze_hasta = x.hasta;
+    f.para_compu_at = x.compu || null;
     if(ms(x.hasta) <= Date.now()) f.llegada = x.hasta;   // despertada: vuelve arriba
   });
 }
@@ -3748,6 +3849,7 @@ function snzOpsHTML(ops){
       (o.antes ? '<span class="tag-warn">vence antes</span>' : '') + '</span><span class="op-w"><b>' + esc(o.cuando.slice(0, i)) + '</b> ' + esc(o.cuando.slice(i + 1)) + '</span></button>';
   }).join('');
 }
+var SNZ_BTNS = '.sw-snz-op,.sw-snz-compu,.sw-snz-ahora';   // todo lo que se apaga con una RPC en vuelo
 // el sheet «¿Cuando vuelve?»: sube desde abajo sobre la card oscurecida. Solo desde la card negra de contexto
 function snzAbrir(){
   var sw = estado.sw; if(!sw || sw.sheet || sw.anim) return false;
@@ -3759,7 +3861,7 @@ function snzAbrir(){
   sw.sheetEl.className = 'sw-sheet snz';
   sw.sheetEl.innerHTML = '<div class="sw-snz-scrim" data-a="snz-cerrar"></div><div class="sw-snz-pos"><div class="sw-snz-hoja" role="dialog" aria-modal="true" aria-labelledby="snz-tit" tabindex="-1">' +
     '<span class="sw-snz-asa" aria-hidden="true"></span><h3 id="snz-tit">¿Cuándo vuelve?</h3>' +
-    '<p class="sw-snz-sub">Se va de «Por decidir» y vuelve sola con tus marcas.</p><div class="sw-snz-ops">' + snzOpsHTML(ops) + '</div>' + ahBotonHTML(e.clave, b) + '<div class="sw-snz-err" role="alert"></div>' +
+    '<p class="sw-snz-sub">Se va de «Por decidir» y vuelve sola con tus marcas.</p>' + compuOpHTML() + '<div class="sw-snz-ops">' + snzOpsHTML(ops) + '</div>' + ahBotonHTML(e.clave, b) + '<div class="sw-snz-err" role="alert"></div>' +
     '<button type="button" class="sw-big alt" data-a="snz-cerrar">Cancelar</button></div></div>';
   snzInert(true);
   var dlg = sw.sheetEl.querySelector('.sw-snz-hoja'); if(dlg) try{ dlg.focus({preventScroll: true}); }catch(_){}   // el foco entra al sheet sin marcar ninguna opcion
@@ -3776,7 +3878,7 @@ function snzCerrar(sw){
 function snzError(sw, motivo, que){
   var er = sw.sheetEl.querySelector('.sw-snz-err');
   if(er) er.textContent = 'No se pudo ' + (que || 'snoozear') + ': ' + motivo + (/volvé a entrar$/.test(motivo) ? '.' : '. Probá de nuevo.');
-  Array.prototype.forEach.call(sw.sheetEl.querySelectorAll('.sw-snz-op,.sw-snz-ahora'), function(x){ x.disabled = false; });
+  Array.prototype.forEach.call(sw.sheetEl.querySelectorAll(SNZ_BTNS), function(x){ x.disabled = false; });
 }
 // la opcion elegida ya paso (el sheet estuvo abierto un buen rato): se recalculan las opciones con la hora de ahora
 function snzHoraVieja(sw, c){
@@ -3787,40 +3889,58 @@ function snzHoraVieja(sw, c){
   var er = sw.sheetEl.querySelector('.sw-snz-err'); if(er) er.textContent = 'Esa hora ya pasó, elegí otra.';
   var dlg = sw.sheetEl.querySelector('.sw-snz-hoja'); if(dlg) try{ dlg.focus({preventScroll: true}); }catch(_){}
 }
+// guardar para la compu: «En la compu» del sheet. 100 anios de snooze en la base; aca solo se ve la marca
+var COMPU_ANIOS = 100;
+function compuLocal(){
+  var ahora = Date.now();
+  return {hasta: new Date(ahora + COMPU_ANIOS * 365.25 * 86400000).toISOString(), compu: new Date(ahora).toISOString(), txt: 'Guardada para la compu'};
+}
 // elegir una opcion: bm_snoozear; recien con el OK la botonera sale del mazo
 function snzElegir(id){
   var sw = estado.sw, c = sw && sw.snzCtx; if(!sw || sw.sheet !== 'snz' || !c || sw.snzBusy) return;
-  var op = c.ops.filter(function(o){ return o.id === id; })[0], token = estado.token; if(!op || !token) return;
+  var op = c.ops.filter(function(o){ return o.id === id; })[0]; if(!op || !estado.token) return;
   var hasta = new Date(op.hasta).toISOString();
+  snzGuardar(sw, c, 'bm_snoozear', {p_hasta: hasta}, {hasta: hasta, compu: null, cuando: snzCuando(op.hasta)});
+}
+function snzCompu(){
+  var sw = estado.sw, c = sw && sw.snzCtx; if(!sw || sw.sheet !== 'snz' || !c || sw.snzBusy || !estado.token) return;
+  snzGuardar(sw, c, 'bm_para_compu', {}, compuLocal());
+}
+// la RPC de un snooze o de «para la compu»: mismo manejo de busy, cancelada, error y token. loc = lo que la pagina sabe apenas la base dice OK
+function snzGuardar(sw, c, rpc, params, loc){
+  var token = estado.token; if(!token) return;
   sw.snzBusy = true;
-  Array.prototype.forEach.call(sw.sheetEl.querySelectorAll('.sw-snz-op,.sw-snz-ahora'), function(x){ x.disabled = true; });
+  Array.prototype.forEach.call(sw.sheetEl.querySelectorAll(SNZ_BTNS), function(x){ x.disabled = true; });
   var er = sw.sheetEl.querySelector('.sw-snz-err'); if(er) er.textContent = '';
-  function falla(motivo){ sw.snzBusy = false; if(estado.sw === sw && sw.sheet === 'snz' && sw.snzCtx === c) snzError(sw, motivo); }
-  sb.rpc('bm_snoozear', {p_token: token, p_clave: c.clave, p_hasta: hasta}).then(function(r){
+  function falla(motivo){ sw.snzBusy = false; if(estado.sw === sw && sw.sheet === 'snz' && sw.snzCtx === c) snzError(sw, motivo, rpc === 'bm_para_compu' ? 'guardar' : ''); }
+  var args = {p_token: token, p_clave: c.clave};
+  Object.keys(params).forEach(function(k){ args[k] = params[k]; });
+  sb.rpc(rpc, args).then(function(r){
     if(token !== estado.token) return;
     if(r.error && tokenMalo(r.error)){ sesionVencida(); return; }
     if(c.cancelada){   // se cerro el sheet con la RPC en vuelo: no se saca nada del mazo; la proxima bm_lista manda
-      if(!r.error){ if(r.data === 'abierta') snzFijarLocal(c.clave, hasta); cargarLista(); }
+      if(!r.error){ if(r.data === 'abierta') snzFijarLocal(c.clave, loc.hasta, loc.compu); cargarLista(); }
       return;
     }
     if(r.error){
-      if(/hora inv[aá]lida/i.test(String(r.error.message || ''))) snzHoraVieja(sw, c); else falla(r.error.message || 'error');
+      if(rpc === 'bm_snoozear' && /hora inv[aá]lida/i.test(String(r.error.message || ''))) snzHoraVieja(sw, c); else falla(r.error.message || 'error');
       return;
     }
     if(r.data !== 'abierta'){ falla('ya estaba ' + r.data); cargarLista(); return; }   // otro dispositivo la decidio o la cerro
     sw.snzBusy = false;
-    if(estado.sw === sw) snzListo(sw, c, op, hasta);
+    if(estado.sw === sw) snzListo(sw, c, loc);
   }, function(err){ if(token === estado.token && !c.cancelada) falla((err && err.message) || 'sin conexión'); });
 }
 // la base dijo OK: la botonera duerme desde ya (el proximo bm_lista lo confirma), sale del mazo y aparece el aviso con Deshacer
-function snzListo(sw, c, op, hasta){
-  snzFijarLocal(c.clave, hasta);
-  var f = snzFila(c.clave); if(f) f.snooze_hasta = hasta;
+function snzListo(sw, c, loc){
+  snzFijarLocal(c.clave, loc.hasta, loc.compu);
+  var f = snzFila(c.clave); if(f){ f.snooze_hasta = loc.hasta; f.para_compu_at = loc.compu || null; }
+  if(loc.compu && estado.compuVer) delete estado.compuVer[c.clave];   // guardada desde «Verla acá»: sin el override, el home la saca de Por decidir
   estado.tandasDe = null;
   homeCargar();   // poda del home la que duerme ANTES de repintar el mazo: si no, la pantalla de fin la ofrece en «Seguí en …»
   var sel = sw.multi ? null : estado.sel;   // el mazo de una sola botonera se destruye al volver a la lista: el Deshacer necesita saber a cual volver
   swipeCerrarHoja();
-  snzToastMostrar(c.clave, snzCuando(op.hasta), sel);
+  if(loc.txt) snzToastMostrar(c.clave, null, sel, loc.txt, true); else snzToastMostrar(c.clave, loc.cuando, sel);
   if(sw.multi){ snzQuitar(sw, c.clave); sw.ultN = null; swipeRender(); }   // el mazo pasa a la siguiente botonera, o a la pantalla de fin
   else volverALista();
   homeCargar(); homePintar();
@@ -3873,15 +3993,15 @@ function snzSacarDormidas(){
 /* ----- aviso «Snoozeada hasta … · Deshacer» (5 s): vive aparte del mazo (hijo del mazo, no de la card) y se anuncia en la region viva ----- */
 function snzAnunciar(txt){ var l = document.getElementById('snz-live'); if(l) l.textContent = txt; }
 // `txt`: un aviso propio sin Deshacer (el «Ahora no: N cards» de ahListo: la respuesta ya salio, no hay vuelta)
-function snzToastMostrar(clave, cuando, sel, txt){
+function snzToastMostrar(clave, cuando, sel, txt, conDeshacer){   // conDeshacer: un aviso propio (txt) que igual se puede deshacer («Guardada para la compu»)
   snzToastQuitar();
   var el = document.createElement('div');
   el.className = 'snz-toast';
-  el.innerHTML = '<div class="snz-toast-in"><span class="snz-msg">' + esc(txt || 'Snoozeada hasta ' + cuando) + '</span>' + (txt ? '' : '<button type="button" data-snz="deshacer">Deshacer</button>') + '</div>' +
+  el.innerHTML = '<div class="snz-toast-in"><span class="snz-msg">' + esc(txt || 'Snoozeada hasta ' + cuando) + '</span>' + (txt && !conDeshacer ? '' : '<button type="button" data-snz="deshacer">Deshacer</button>') + '</div>' +
     '<span class="snz-toast-t" aria-hidden="true"><i></i></span>';
   el.addEventListener('click', function(ev){ if(ev.target.closest && ev.target.closest('[data-snz="deshacer"]')) snzDeshacer(); });
   var t = estado.snzToast = {el: el, clave: clave, sw: estado.sw, sel: sel || null, t0: performance.now(), busy: false, timer: setTimeout(snzToastQuitar, SNZ_TOAST_MS)};
-  setTimeout(function(){ if(estado.snzToast === t) snzAnunciar(txt ? txt + '.' : 'Snoozeada hasta ' + cuando + '. Podés deshacerlo.'); }, 60);   // la region ya existe vacia: el texto llega despues
+  setTimeout(function(){ if(estado.snzToast === t) snzAnunciar(txt ? txt + '.' + (conDeshacer ? ' Podés deshacerlo.' : '') : 'Snoozeada hasta ' + cuando + '. Podés deshacerlo.'); }, 60);   // la region ya existe vacia: el texto llega despues
   snzToastPoner();
 }
 function snzToastQuitar(){
@@ -3922,7 +4042,7 @@ function snzDeshacer(){
     if(estado.snzToast === t) snzToastQuitar();   // si ya hay otro aviso, no se lo saca
     var ahora = new Date().toISOString();
     snzFijarLocal(clave, ahora);
-    var f = snzFila(clave); if(f){ f.snooze_hasta = ahora; f.llegada = ahora; }
+    var f = snzFila(clave); if(f){ f.snooze_hasta = ahora; f.llegada = ahora; f.para_compu_at = null; }
     estado.tandasDe = null;
     if(sw && estado.sw === sw && sw.multi) snzVolver(sw, clave);
     else if(sw && !sw.multi && !estado.sw && !estado.sel && t.sel) elegir(t.sel);   // el mazo de una sola botonera ya no existe: se reabre (y vuelve a mostrar la card negra)
@@ -3934,16 +4054,46 @@ var SNZ_RELOJ = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy=
 function snoozeadasHTML(H){
   var l = H.dormidas; if(!l.length) return '';
   var abierta = estado.snzAbierta !== false, env = estado.snzEnv || {};
+  // las guardadas para la compu van primero (H.dormidas ya las trae asi): el encabezado las cuenta y, si hay otras, dice cuando vuelve la proxima
+  var nc = l.filter(function(d){ return d.compu; }).length, otras = l.filter(function(d){ return !d.compu; });
+  var sub = nc ? nc + ' para la compu' + (otras.length ? ' · la próxima vuelve ' + snzCuando(otras[0].hasta) : '') : (l.length === 1 ? 'Vuelve ' : 'La próxima vuelve ') + snzCuando(l[0].hasta);
   return '<div class="hsnz"><button type="button" class="hsnz-h" data-home="snz-abrir" aria-expanded="' + abierta + '">' +
     '<span class="hic">' + SNZ_RELOJ + '</span><span class="htx"><b>' + esc('Snoozeadas (' + l.length + ')') + '</b><span class="hs">' +
-    esc((l.length === 1 ? 'Vuelve ' : 'La próxima vuelve ') + snzCuando(l[0].hasta)) + '</span></span>' +
+    esc(sub) + '</span></span>' +
     '<span class="hchev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (abierta ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6') + '"/></svg></span></button>' +
     (abierta ? l.map(function(d){
       var e = env[d.clave] || '';
+      if(d.compu) return '<div class="hsnz-i compu" data-clave="' + esc(d.clave) + '"><span class="htx"><b>' + esc(d.titulo) + '</b><span class="hs lap">' + COMPU_LAP + 'para la compu</span></span>' +
+        '<button type="button" class="sw-b" data-home="compu-ver" data-clave="' + esc(d.clave) + '"' + (estado.compuAbriendo === d.clave ? ' disabled' : '') + '>' + (estado.compuAbriendo === d.clave ? 'Abriendo…' : 'Verla acá') + '</button></div>';
       return '<div class="hsnz-i" data-clave="' + esc(d.clave) + '"><span class="htx"><b>' + esc(d.titulo) + '</b><span class="hs">' + SNZ_RELOJ + esc('vuelve ' + snzCuando(d.hasta)) + '</span>' +
         (/^error/.test(e) ? '<span class="hs mal">' + esc('No se pudo despertar: ' + e.slice(7) + '. Probá de nuevo.') + '</span>' : '') + '</span>' +
         '<button type="button" class="sw-b" data-home="despertar" data-clave="' + esc(d.clave) + '"' + (e === 'despertando' ? ' disabled' : '') + '>' + (e === 'despertando' ? 'Despertando…' : 'Despertar ahora') + '</button></div>';
     }).join('') : '') + '</div>';
+}
+// la base dijo 'decidida': la fila local ya no esta abierta (la proxima bm_lista lo confirma); asi una guardada no parpadea en Snoozeadas
+function filaDecidida(clave){ var f = snzFila(clave); if(f && f.estado === 'abierta'){ f.estado = 'decidida'; estado.tandasDe = null; } }
+// Verla acá: abre en el celu el mazo de una guardada para la compu. Solo cambia la pagina: ninguna RPC de escritura.
+// La clave queda en estado.compuVer mientras el mazo esta abierto (si no, la proxima bm_lista la sacaria); al salir sin enviar se borra y vuelve a Snoozeadas
+function compuVerAca(clave){
+  if(!clave || estado.sw || estado.compuAbriendo) return;
+  estado.compuAbriendo = clave;   // mientras carga: el boton dice «Abriendo…» y la botonera NO pasa a Por decidir (homeCalc la deja afuera de cats y conteos)
+  (estado.compuVer || (estado.compuVer = {}))[clave] = true;
+  estado.tandasDe = null;
+  homeCargar(); homePintar();
+  var intentos = 0;
+  (function abrir(){
+    var r = estado.hd[clave];
+    if(estado.compuAbriendo !== clave) return;   // se cancelo mientras esperaba
+    if(!r || !r.listo){ if(++intentos > 60) compuSoltar(); else setTimeout(abrir, 150); return; }   // el JSON de la botonera todavia no llego
+    if(!r.error) homeSwipear(null, clave);
+    estado.compuAbriendo = null;
+    if(!estado.sw) compuSoltar();   // no abrio (error o sin cards pendientes): vuelve a Snoozeadas
+  })();
+}
+function compuSoltar(){
+  estado.compuAbriendo = null;
+  if(estado.compuVer && Object.keys(estado.compuVer).length){ estado.compuVer = {}; estado.tandasDe = null; }
+  homePintar();
 }
 // Despertar ahora: bm_despertar (snooze_hasta = ahora, sin push); vuelve arriba en «Por decidir»
 function snzDespertarAhora(clave){
@@ -3960,12 +4110,20 @@ function snzDespertarAhora(clave){
     delete env[clave];
     var ahora = new Date().toISOString();
     snzFijarLocal(clave, ahora);
-    var f = snzFila(clave); if(f){ f.snooze_hasta = ahora; f.llegada = ahora; }
+    var f = snzFila(clave); if(f){ f.snooze_hasta = ahora; f.llegada = ahora; f.para_compu_at = null; }
     estado.tandasDe = null;
     homeCargar(); homePintar(); cargarLista();
   }, function(err){ if(token === estado.token) falla((err && err.message) || 'sin conexión'); });
 }
 
+// «En la compu»: arriba de las horas, siempre. En la compu la guardada vuelve a su categoria como un snooze que desperto, con el laptop chico
+var COMPU_LAP = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>';
+function compuOpHTML(){
+  if(esCompu()) return '';   // en la compu el sheet queda como el snooze de siempre: «En la compu» solo se ofrece desde el celu
+  return '<button type="button" class="sw-snz-compu" data-a="snz-compu"><span class="op-l">' + COMPU_LAP +
+    '<span class="op-t">En la compu<span class="op-s">Vuelve sola cuando abras la compu</span></span></span></button>' +
+    '<div class="sw-snz-sep">O a una hora</div>';
+}
 /* ----- «Ahora no» ----- */
 // En el sheet ¿Cuándo vuelve?: las cards sin marcar pasan a «después» y la respuesta sale con bm_decidir_pin,
 // con una nota «Ahora no · seguí sin estas respuestas» para que la sesión no se quede esperándolas
@@ -3981,7 +4139,7 @@ function ahMandar(){
   var clave = c.clave, b = swBotInfo(sw, clave), token = estado.token; if(!b || !token || estado.bloqueadas[clave]) return;
   var sin = ahSinMarcar(clave, b); if(!sin.length) return;
   sw.snzBusy = true; estado.bloqueadas[clave] = true;
-  Array.prototype.forEach.call(sw.sheetEl.querySelectorAll('.sw-snz-op,.sw-snz-ahora'), function(x){ x.disabled = true; });
+  Array.prototype.forEach.call(sw.sheetEl.querySelectorAll(SNZ_BTNS), function(x){ x.disabled = true; });
   var er = sw.sheetEl.querySelector('.sw-snz-err'); if(er) er.textContent = '';
   sin.forEach(function(it){ setMarca(clave, it.n, 'm', 'de'); });
   function sacar(){ sin.forEach(function(it){ if(marcaDe(clave, it.n).m === 'de') setMarca(clave, it.n, 'm', ''); }); }
@@ -4064,6 +4222,7 @@ function enviarSwipe(){
       if(r.error && tokenMalo(r.error)){ sesionVencida(); return; }
       if(r.error){ falla(r.error.message || 'No se pudo enviar'); return; }
       if(r.data === 'decidida'){
+        filaDecidida(clave);
         if(estado.sw === sw){ sw.envio = {st: 'ok', msg: ''}; swipeRender(); }
         festejoTras(cargarLista().then(function(){ delete estado.marcas[clave]; persistirMarcas(); }));
       } else if(r.data === 'cambio'){
@@ -4176,14 +4335,24 @@ function homeCalc(){
     r.items.forEach(function(it){ if(marcaDe(r.clave, it.n).m) marc++; else { pend++; if(venceYa(it)) hoy++; } });
     r.pend = pend; r.hoy = hoy; r.marc = marc;
     r.titulo = (r.tanda && r.tanda.entrada.titulo) || r.clave;
+    // mazos viejos cuyo título era solo «Correo y agenda: <fecha>»: se nombran por lo que traen (los nuevos ya vienen así de Vada)
+    if(/^(Correo y agenda|WhatsApp|Para adelantar): /.test(r.titulo) && r.items.length && r.items[0].titulo) r.titulo = r.items[0].titulo + (r.items.length > 1 ? ' y ' + (r.items.length - 1) + ' más' : '');
     r.creada = prim ? ms(prim.created_at) : 0;
     r.llega = Math.max(r.creada, ms(llegadaDe(r.tanda && r.tanda.abierta)));   // una que desperto del snooze se ordena por su llegada
-    var c = cats[r.cat.id] || (cats[r.cat.id] = {id: r.cat.id, cat: r.cat, bots: [], pend: 0, hoy: 0, marc: 0, tot: 0});
+    var gc = r.tanda && r.tanda.abierta && r.tanda.abierta.para_compu_at;
+    r.compu = !!(gc && esCompu());   // en la compu la guardada vuelve a su categoria como un snooze que desperto; llega cuando la guardaste
+    if(r.compu) r.llega = Math.max(r.creada, ms(gc));
+    var sa = r.tanda && r.tanda.abierta;   // volvio del snooze: tiene snooze_hasta ya pasado y no es una guardada para la compu. Lleva su marca hasta que se manda
+    r.volvio = !gc && sa && sa.snooze_hasta && ms(sa.snooze_hasta) <= Date.now() ? ms(sa.snooze_hasta) : 0;
+    if(r.clave === estado.compuAbriendo) return;   // «Verla acá» cargando: queda en H.bots (homeSwipear la usa) pero no cuenta ni cae en una categoria
+    var c = cats[r.cat.id] || (cats[r.cat.id] = {id: r.cat.id, cat: r.cat, bots: [], pend: 0, hoy: 0, marc: 0, tot: 0, compu: 0, volvio: 0});
     c.bots.push(r); c.pend += pend; c.hoy += hoy; c.marc += marc; c.tot += r.items.length;
+    if(r.compu && pend) c.compu++;
+    if(r.volvio && pend) c.volvio++;
     if(pend){ tot.pend += pend; tot.hoy += hoy; tot.bots++; }
   });
   // listas para enviar: abiertas, con todas sus cards marcadas (las a medias vuelven en el proximo mazo)
-  var listas = bots.filter(function(r){ return r.pend === 0; });
+  var listas = bots.filter(function(r){ return r.pend === 0 && r.clave !== estado.compuAbriendo; });
   var filas = Object.keys(cats).map(function(k){ return cats[k]; }).filter(function(c){ return c.pend > 0; });
   filas.sort(function(a, b){
     var pa = catPos(a.cat), pb = catPos(b.cat);
@@ -4191,8 +4360,12 @@ function homeCalc(){
   });
   // dormidas: las tandas con una botonera abierta que duerme, la que vuelve antes primero
   var dormidas = [], mapaT = tandas().mapa;
-  Object.keys(mapaT).forEach(function(b){ var t = mapaT[b]; if(t.dormida) dormidas.push({clave: t.dormida.clave, titulo: t.entrada.titulo, hasta: ms(t.dormida.snooze_hasta)}); });
-  dormidas.sort(function(a, b){ return (a.hasta - b.hasta) || (a.clave < b.clave ? -1 : 1); });
+  Object.keys(mapaT).forEach(function(b){
+    var t = mapaT[b], d = t.dormida || (t.abierta && t.abierta.clave === estado.compuAbriendo && t.abierta.para_compu_at ? t.abierta : null);   // la que se esta abriendo con «Verla acá» sigue en la lista
+    if(d) dormidas.push({clave: d.clave, titulo: t.entrada.titulo, hasta: ms(d.snooze_hasta), compu: d.para_compu_at ? ms(d.para_compu_at) : 0});
+  });
+  // las guardadas para la compu primero (la mas vieja arriba); despues las que vuelven antes
+  dormidas.sort(function(a, b){ return (!!b.compu - !!a.compu) || (a.compu - b.compu) || (a.hasta - b.hasta) || (a.clave < b.clave ? -1 : 1); });
   return {bots: bots, listas: listas, cats: filas, todasCats: cats, pend: tot.pend, hoy: tot.hoy, nbots: tot.bots, cargando: cargando, fallan: fallan, dormidas: dormidas};
 }
 // una fila de categoria: icono, cards pendientes, avance y play. attr dice quien la escucha (el home o el mazo)
@@ -4200,9 +4373,16 @@ function catFilaHTML(c, attr){
   var pct = c.tot ? Math.round(c.marc / c.tot * 100) : 0;
   return '<button type="button" class="hrow" ' + attr + ' data-cat="' + esc(c.id) + '" aria-label="Swipear ' + esc(c.cat.nombre) + '">' +
     '<span class="hic" style="background:' + esc(c.cat.color) + '">' + catIcono(c.cat, '') + '</span>' +
-    '<span class="htx"><b>' + esc(c.cat.nombre) + '</b><span class="hs">' + esc(pl(c.bots.filter(function(b){ return b.pend > 0; }).length, 'mazo', 'mazos') + ' · ' + pl(c.pend, 'tarjeta', 'tarjetas') + (c.hoy ? ' · ' + venceTxt(c.hoy) : '')) + '</span>' +
+    '<span class="htx"><b>' + esc(c.cat.nombre) + '</b><span class="hs">' + esc(pl(c.bots.filter(function(b){ return b.pend > 0; }).length, 'mazo', 'mazos') + ' · ' + pl(c.pend, 'tarjeta', 'tarjetas') + (c.hoy ? ' · ' + venceTxt(c.hoy) : '') + catVieja(c)) + '</span>' +
+    (c.compu || c.volvio ? '<span class="hmarcas">' + (c.compu ? '<span class="hlap">' + COMPU_LAP + esc(c.compu + ' para la compu') + '</span>' : '') + (c.volvio ? '<span class="hlap snz">' + SNZ_RELOJ + esc(c.volvio + (c.volvio === 1 ? ' volvió' : ' volvieron') + ' del snooze') + '</span>' : '') + '</span>' : '') +
     '<span class="hbar"><i style="width:' + pct + '%"></i></span></span>' +
     '<span class="hpl">' + HOME_ICO_PLAY + '</span></button>';
+}
+// la botonera pendiente más vieja de la categoría, si ya pasó un día
+function catVieja(c){
+  var m = 0; c.bots.forEach(function(r){ if(r.pend > 0 && r.creada && (!m || r.creada < m)) m = r.creada; });
+  var d = m ? Math.floor((Date.now() - m) / 86400000) : 0;
+  return d >= 1 ? ' · la más vieja, hace ' + pl(d, 'día', 'días') : '';
 }
 function venceTxt(n){ return n + (n === 1 ? ' vence hoy' : ' vencen hoy'); }
 /* ARTIFACT: sin avisos al celu ni service worker (una página privada no puede registrar ninguno) */
@@ -4248,7 +4428,7 @@ function errorVisto(id){
 function homeHTML(){
   if(estado.tab === 'sesiones' || estado.tab === 'bloqueos'){
     if(estado.homeVisto) avisosIcono(homeCalc().pend);
-    return estado.tab === 'bloqueos' ? bloqueosHTML() : sesionesHTML();
+    return estado.tab === 'sesiones' ? sesionesHTML() : bloqueosBase();
   }
   return homeHTMLBase();
 }
@@ -4272,7 +4452,11 @@ function homeHTMLBase(){
     h = '<div class="hrows">' + H.cats.map(function(c){ return catFilaHTML(c, 'data-home="cat"'); }).join('') + '</div>';
   }
   // adentro de una categoria se ve solo esa categoria: Snoozeadas y avisos quedan en el home
-  if(!enCat) h += snoozeadasHTML(H);   // Seguimiento vive en Sesiones y Bloqueos, no en Decidir
+  if(!enCat){
+    var viejas = viejasPend(H);
+    if(viejas.length) h += '<button type="button" class="home-posp" data-home="posponer"' + (estado.homePosp ? ' disabled' : '') + '>' + (estado.homePosp ? 'Posponiendo…' : esc('Posponer lo de hace más de ' + POSP_DIAS + ' días · ' + pl(viejas.length, 'mazo', 'mazos'))) + '</button>';
+    h += snoozeadasHTML(H);
+  }   // Seguimiento vive en Sesiones y Bloqueos, no en Decidir
   var envs = estado.homeEnvs || {}, claves = Object.keys(envs);
   if(claves.length){
     h += '<div class="home-res" role="status">' + claves.map(function(c){
@@ -4284,6 +4468,31 @@ function homeHTMLBase(){
   avisosIcono(H.pend);
   if(H.fallan) h += '<div class="home-err" role="status">' + esc('No pude cargar ' + pl(H.fallan, 'botonera', 'botoneras') + '. Se reintenta solo.') + '</div>';
   return h;
+}
+var POSP_DIAS = 3;
+function viejasPend(H){ var lim = Date.now() - POSP_DIAS * 86400000; return H.bots.filter(function(r){ return r.pend > 0 && r.llega && r.llega < lim; }); }
+// pospone (snooze, se deshace desde «Snoozeadas») las botoneras que llevan más de POSP_DIAS días esperando: vuelven solas en POSP_DIAS días
+function homePosponerViejo(){
+  if(estado.homePosp || estado.sw) return;
+  var token = estado.token, cola = viejasPend(homeCalc()); if(!token || !cola.length) return;
+  if(!window.confirm('¿Posponer ' + cola.length + (cola.length === 1 ? ' mazo' : ' mazos') + ' con más de ' + POSP_DIAS + ' días? Salen de Decidir y vuelven solos en ' + POSP_DIAS + ' días; no se marca ninguna respuesta.')) return;
+  estado.homePosp = true; homePintar();
+  var hasta = new Date(Date.now() + POSP_DIAS * 86400000).toISOString(), i = 0, mal = 0;
+  function fin(){
+    estado.homePosp = false; estado.tandasDe = null; homeCargar(); homePintar(); cargarLista();
+    if(mal) alert('No pude posponer ' + mal + (mal === 1 ? ' mazo' : ' mazos') + '.');
+  }
+  function sig(){
+    if(i >= cola.length){ fin(); return; }
+    var clave = cola[i++].clave;
+    sb.rpc('bm_snoozear', {p_token: token, p_clave: clave, p_hasta: hasta}).then(function(r){
+      if(token !== estado.token) return;
+      if(r.error && tokenMalo(r.error)){ sesionVencida(); return; }
+      if(r.error || r.data !== 'abierta') mal++; else { snzFijarLocal(clave, hasta); var f = snzFila(clave); if(f) f.snooze_hasta = hasta; }
+      sig();
+    }, function(){ mal++; sig(); });
+  }
+  sig();
 }
 // la categoria abierta en el home (estado.homeCat) sigue abierta mientras le queden botoneras por decidir
 function homeCatAbierta(H){
@@ -4312,14 +4521,13 @@ function homeTandasHTML(c, attr, sinTop){
       hojas + '<span class="htab" aria-hidden="true">' + catIcono(c.cat) + '<span class="sw-tn">' + esc(c.cat.nombre) + '</span><span class="sw-tc"> · <b>' + r.pend + '</b></span></span>' +
       '<span class="hk">' + esc(k) + '</span><span class="ht">' + esc(r.titulo) + '</span>' +
       (dat.contexto ? '<span class="hc">' + esc(dat.contexto) + '</span>' : '') +
-      '<span class="hf"><span class="hn">Abrir →</span>' + (r.hoy ? '<span class="hv">' + esc(venceTxt(r.hoy)) + '</span>' : '') + '</span></button>';
+      '<span class="hf"><span class="hn">Abrir →</span>' + (r.compu ? '<span class="hlap">' + COMPU_LAP + 'para la compu</span>' : '') + (r.volvio ? '<span class="hlap snz">' + SNZ_RELOJ + 'volvió del snooze</span>' : '') + (r.hoy ? '<span class="hv">' + esc(venceTxt(r.hoy)) + '</span>' : '') + '</span></button>';
   }).join('') + '</div>';
 }
 // tocar una categoria: con 2+ botoneras pendientes se eligen en tarjetitas negras; con una sola, derecho al mazo
 function homeElegirCat(catId){
   var c = homeCalc().todasCats[catId]; if(!c) return;
-  if(c.bots.filter(function(r){ return r.pend > 0; }).length > 1){ estado.homeCat = catId; estado.homeSig = null; homePintar(); try{ window.scrollTo(0, 0); }catch(e){} }
-  else homeSwipear(catId);
+  homeSwipear(catId);   // siempre derecho al mazo: la lista de mazos era un toque de más (la más vieja va primero)
 }
 function homePintar(){
   var el = document.getElementById('home'); if(!el) return;
@@ -4365,10 +4573,16 @@ function alClickHome(e){
   else if(a === 'avisos') avisosActivar();
   else if(a === 'despertar') snzDespertarAhora(b.getAttribute('data-clave'));
   else if(a === 'snz-abrir'){ estado.snzAbierta = estado.snzAbierta === false; homePintar(); }
+  else if(a === 'compu-ver') compuVerAca(b.getAttribute('data-clave'));
   else if(a === 'visto') errorVisto(b.getAttribute('data-id'));
+  else if(a.indexOf('hoy-ir-') === 0) tabIr(a.slice(7));   // Hoy: «Decidir», «Bloqueos» y «Sesiones» llevan a su pestaña
   else if(a === 'cat') homeElegirCat(b.getAttribute('data-cat'));
   else if(a === 'volver'){ estado.homeCat = null; homePintar(); }
   else if(a === 'tanda') homeSwipear(null, b.getAttribute('data-clave'));
+  else if(a === 'todo') homeSwipear(null);
+  else if(a === 'posponer') homePosponerViejo();
+  else if(a === 'res-abrir') resAbrir(b.getAttribute('data-clave'));
+  else if(a === 'res-f'){ estado.resF = b.getAttribute('data-f'); homePintar(); }
   else homeSwipear(null);
 }
 // manda las botoneras listas (todas sus cards marcadas): una por una, con su propio bm_decidir_pin; una que falle no frena a las otras
@@ -4393,7 +4607,7 @@ function homeEnviar(claves){   // claves (opcional): solo esas listas; sin ellas
         if(token !== estado.token) return;
         if(res.error && tokenMalo(res.error)){ sesionVencida(); return; }
         if(res.error){ env.st = 'error'; env.msg = res.error.message || 'No se pudo enviar'; }
-        else if(res.data === 'decidida'){ env.st = 'ok'; oks++; }
+        else if(res.data === 'decidida'){ env.st = 'ok'; oks++; filaDecidida(clave); }
         else if(res.data === 'cambio') env.st = 'cambio';
         else { env.st = 'ya'; env.msg = 'ya estaba ' + res.data; }
         homePintar(); sig();
@@ -4412,6 +4626,7 @@ function homeEnviar(claves){   // claves (opcional): solo esas listas; sin ellas
    Los datos salen de bm_lista (las tandas) y de bm_seguimiento (En vuelo). Si bm_seguimiento falla o todavía no existe en la base, la fila anda igual sin En vuelo.
    Una tanda = la base y sus vueltas -rN (armarTandas). Trabada = decidida o recibida con más de 24 h sin cambio (las bot-* no). */
 var SEG_TRABADA_MS = 24 * 3600e3;   // del botonera-v2
+var SEG_QUIETA_MS = 2 * 3600e3;    // una anotada «trabajando» que nadie toca en este rato ya no se muestra como trabajando
 var SEG_APLICADA_MS = 24 * 3600e3;  // pasado ese tiempo una aplicada sale de En curso y va a Archivadas
 var SEG_ARCHIVO_MS = 30 * 24 * 3600e3;
 var SEG_MAX = 5;                    // más de 5 en un grupo: «Ver N más»
@@ -4461,7 +4676,9 @@ function segGrupos(){
   }
   Object.keys(T.mapa).forEach(function(b){
     var t = T.mapa[b], e = t.entrada, est = e.estado;
-    var base = {texto: e.estado_texto || '', titulo: e.titulo || b, ses: e.sesion_titulo || '', sid: e.session_id || '', todas: t.vueltas.map(function(f){ return f.clave; }), trabada: false};
+    // una conversación de la app se llama como en la app, para poder encontrarla; el título de la tanda pasa al detalle
+    var conv = /^local_/.test(e.session_id || '') ? e.sesion_titulo || '' : '';
+    var base = {texto: e.estado_texto || '', titulo: conv || e.titulo || b, ses: conv ? (e.titulo === conv ? '' : e.titulo || '') : e.sesion_titulo || '', sid: e.session_id || '', todas: t.vueltas.map(function(f){ return f.clave; }), trabada: false};
     function nuevo(kk, estX, extra){ var x = {clave: kk, est: estX, claves: []}; Object.keys(base).forEach(function(k){ x[k] = base[k]; }); Object.keys(extra || {}).forEach(function(k){ x[k] = extra[k]; }); return x; }
     var dTrab = t.trabajando ? ms(e.trab_desde) : 0, viejaTrab = !!dTrab && !/^bot-/.test(b) && ahora - dTrab > SEG_TRABADA_MS;
     // caso raro: una vuelta abierta o esperando y otra anterior trabada: la trabada igual va a Trabadas (con su propia clave, para archivarla sola)
@@ -4486,7 +4703,10 @@ function segGrupos(){
         if(ahora - x.cuando <= SEG_APLICADA_MS) G.hechas.push(x); else if(ahora - x.cuando <= SEG_ARCHIVO_MS) G.archivadas.push(x);   // una aplicada de las últimas 24 h es «Hecha hoy»
       } else {
         x.cuando = ms(e.updated_at) || ms(e.created_at);
-        if(ahora - x.cuando <= SEG_ARCHIVO_MS) G.archivadas.push(x);
+        // la tarea que Vada pidió por WhatsApp y ya terminó: su informe lo retira el bot de Decidir (no hay nada que decidir),
+        // y queda acá como «Hecha hoy» con su informe a un toque
+        if(/^bot-tarea-t\d/.test(b) && ahora - x.cuando <= SEG_APLICADA_MS){ x.est = 'aplicada'; G.hechas.push(x); }
+        else if(ahora - x.cuando <= SEG_ARCHIVO_MS) G.archivadas.push(x);
       }
     }
   });
@@ -4516,13 +4736,23 @@ function segTrabHTML(x){
   return blFila('t|' + x.clave, 'data-clave="' + cl + '"', true, x.titulo, 'Sin novedad hace ' + segDur(x.desde), false, h);
 }
 // la pastilla de una línea: una o dos palabras
+// quién la hace: Vada (las claves y sesiones bot-) o una sesión de Claude
+function segOrigen(x){ return /^(vuelo-)?bot-/.test(x.clave || '') || /^bot-/.test(x.sid || '') ? 'v' : 'c'; }
 function segFilaEstado(x){
-  if(x.vuelo) return {cls: '', txt: 'Trabajando'};
+  if(x.vuelo){
+    var g = segVueloGrupo(x.vuelo);
+    return g === 'bloqueadas' ? {cls: 'w', txt: 'Bloqueado'} : g === 'quietas' ? {cls: 'mudo', txt: 'Sin novedad'} : {cls: '', txt: 'Trabajando'};
+  }
   if(x.est === 'decidida') return {cls: '', txt: 'Mandada'};
   if(x.est === 'recibida') return {cls: '', txt: 'Trabajando'};
-  if(x.est === 'esperando') return {cls: 'w', txt: 'Te espera'};
+  if(x.est === 'esperando') return {cls: 'w', txt: 'Bloqueado'};
   if(x.est === 'aplicada') return {cls: 'ok', txt: 'Hecha'};
   return {cls: 'mudo', txt: 'Archivada'};
+}
+// una fila anotada va donde diga su estado: «esperando» está bloqueada; «trabajando» sin novedades hace rato, quieta
+function segVueloGrupo(v){
+  if(v.estado === 'esperando') return 'bloqueadas';
+  return Date.now() - ms(v.updated_at) > SEG_QUIETA_MS ? 'quietas' : 'trabajando';
 }
 // lo que se ve recién al abrir la fila: el detalle (en castellano), el resumen o la nota
 function segFilaDetalle(x){
@@ -4534,7 +4764,7 @@ function segFilaDetalle(x){
   } else {
     if(x.est === 'decidida') l.push('Mandada · esperando que la conversación la tome');
     else if(x.est === 'recibida') l.push('Claude está trabajando · hace ' + segDur(x.desde));
-    else if(x.est === 'esperando'){ l.push('Te espera en la conversación'); if(x.motivo) l.push(x.motivo); }
+    else if(x.est === 'esperando'){ l.push('Bloqueado: necesita que lo revises'); if(x.motivo) l.push(x.motivo); }
     else if(x.est === 'aplicada'){ if(x.enArchivo && x.cuando) l.push('Aplicada · ' + segFecha(x.cuando)); if(x.resumen) l.push(x.resumen); }
     else l.push('Archivada · ' + segFecha(x.cuando));
     if(x.texto && (x.est === 'decidida' || x.est === 'recibida')) l.push(x.texto);   /* ARTIFACT: lo que Claude va escribiendo */
@@ -4545,10 +4775,11 @@ function segFilaDetalle(x){
 // una fila fina de una línea; abierta, suma el detalle, el link (una sola vez) y los botones de esa entrada
 function segFilaHTML(x){
   var S = segEstado(), k = x.clave, ab = !!S.ab[k], est = segFilaEstado(x);
-  var fila = '<button type="button" class="hfin" data-home="seg-fila" data-clave="' + esc(k) + '" aria-expanded="' + ab + '"><b>' + esc(x.titulo) + '</b><span class="he ' + est.cls + '"><i></i>' + esc(est.txt) + '</span></button>';
+  var org = segOrigen(x), fila = '<button type="button" class="hfin org-' + org + '" title="' + (org === 'v' ? 'Vada' : 'Claude') + '" data-home="seg-fila" data-clave="' + esc(k) + '" aria-expanded="' + ab + '"><b>' + esc(x.titulo) + '</b><span class="he ' + est.cls + '"><i></i>' + esc(est.txt) + '</span></button>';
   if(!ab) return fila;
   var url = urlSesion(x.sid), a = '';
   if(url) a += '<a class="lnk-ses" href="' + esc(url) + '">Abrir la conversación ↗</a>';
+  if(/^bot-tarea-/.test(k) && x.todas && x.todas.length) a += '<button type="button" class="hseg-b" data-home="res-abrir" data-clave="' + esc(x.todas[x.todas.length - 1]) + '">Ver el informe</button>';
   if(!x.vuelo && x.est !== 'aplicada' && x.est !== 'archivada') a += '<button type="button" class="hseg-b" data-home="seg-archivar" data-clave="' + esc(k) + '" aria-label="' + esc('Archivar: ' + x.titulo) + '">Archivar</button>';
   return '<div class="hfin-ab" data-clave="' + esc(k) + '">' + fila + segFilaDetalle(x) + (a ? '<div class="hseg-a">' + a + '</div>' : '') + '</div>';
 }
@@ -4559,10 +4790,15 @@ function segSeccion(k, nom, lista){
   return '<div class="grp gs">' + esc(nom + ' · ' + lista.length) + '</div><div class="hseg reg fino" data-sec="' + k + '">' + ver.map(segFilaHTML).join('') +
     (lista.length > ver.length ? '<button type="button" class="hseg-mas" data-home="seg-mas" data-g="' + k + '">' + esc('Ver ' + (lista.length - ver.length) + ' más') + '</button>' : '') + '</div>';
 }
-function segHTML(G){
+function segHTML(G, sinHechas){
   var S = segEstado(), h = '';
-  var trabajando = G.encurso.concat(G.vuelo.map(function(v, i){ return {vuelo: v, clave: 'vuelo-' + (v.session_id || i), titulo: v.titulo || v.session_id || 'Conversación', sid: v.session_id || ''}; }));
-  h += segSeccion('trabajando', 'Trabajando ahora', trabajando) + segSeccion('hechas', 'Hechas hoy', G.hechas);
+  var filas = G.encurso.concat(G.vuelo.map(function(v, i){ return {vuelo: v, clave: 'vuelo-' + (v.session_id || i), titulo: v.titulo || v.session_id || 'Conversación', sid: v.session_id || ''}; }));
+  var por = {bloqueadas: [], trabajando: [], quietas: []};
+  filas.forEach(function(x){ por[x.vuelo ? segVueloGrupo(x.vuelo) : x.est === 'esperando' ? 'bloqueadas' : 'trabajando'].push(x); });
+  var orgs = {}; filas.forEach(function(x){ orgs[segOrigen(x)] = true; });
+  if(orgs.v && orgs.c) h += '<div class="org-lg" aria-label="Quién lo hace"><span class="org-v">Vada</span><span class="org-c">Claude</span></div>';
+  h += segSeccion('bloqueadas', 'Bloqueadas', por.bloqueadas) + segSeccion('trabajando', 'Trabajando ahora', por.trabajando) +
+    segSeccion('quietas', 'Sin novedad', por.quietas) + (sinHechas ? '' : segSeccion('hechas', 'Hechas hoy', G.hechas));
   if(G.archivadas.length){
     G.archivadas.forEach(function(x){ x.enArchivo = true; });
     h += '<button type="button" class="arch-l" data-home="seg-archivo" aria-expanded="' + !!S.arch + '">' + (S.arch ? 'Ocultar archivo' : esc('Archivo · ' + G.archivadas.length + ' ›')) + '</button>';
@@ -4585,8 +4821,7 @@ function sesionesHTML(){
   }
   return h;
 }
-// Bloqueos: todo lo que solo vos podés destrabar, sin tope: lo que falló («Con error»), obstáculos (Listo / No puedo / Comentar) y trabadas (Archivar)
-function bloqueosHTML(){
+function bloqueosBase(){
   var A = estado.acc, G = segGrupos(), h = '';
   var items = A && A.d ? accOrden(accItems()) : [], trab = G.trabadas, er = erroresHTML();
   if(A && A.err) h += '<div class="hl-err" role="status">No se pudo leer la lista' + (A.d ? ' · se ve la última que llegó' : '. Se reintenta solo') + '</div>';
@@ -4730,8 +4965,94 @@ function revCuerpoHTML(e, grande){
     '<a class="sw-rev-lnk" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(url.replace(/^https:\/\//, '').replace(/\/$/, '')) + ' ↗</a>' : '';
   function fila(r, v){ return v ? '<p class="sw-rev-l"><b>' + r + ':</b> ' + esc(v) + '</p>' : ''; }
   return '<div class="sw-rev-k">REVISIÓN' + (cat ? ' · ' + esc(cat) : '') + '</div><h2>' + esc(it.titulo) + '</h2>' +
-    fila('Qué hice', it.hice) + fila('Qué verifiqué', it.verifique) + fila('Qué te queda mirar', it.mirar) + imgH + linkH;
+    fila('Qué hice', it.hice) + fila('Qué verifiqué', it.verifique) + fila('Qué te queda mirar', it.mirar) + imgH + linkH +
+    (grande && b && b.dat ? informeHTML(b.dat.intro) : '');   // en el Detalle va el informe completo que dejó la tarea
 }
+// el informe de un resultado: los bloques {titulo, texto, items} de la intro de la botonera, con las URL como links
+function informeHTML(intro){
+  var bl = (Array.isArray(intro) ? intro : []).filter(function(x){ return x && typeof x === 'object' && (x.texto || (x.items && x.items.length)); });
+  if(!bl.length) return '';
+  return '<div class="inf"><div class="sw-rev-k">INFORME COMPLETO</div>' + bl.map(function(x){
+    return '<section class="inf-b">' + (x.titulo ? '<h3>' + esc(x.titulo) + '</h3>' : '') +
+      (x.texto ? String(x.texto).split(/\n\n+/).map(function(p){ return '<p>' + lnk(p) + '</p>'; }).join('') : '') +
+      (Array.isArray(x.items) && x.items.length ? '<ul>' + x.items.map(function(i){ return '<li>' + lnk(i) + '</li>'; }).join('') + '</ul>' : '') + '</section>';
+  }).join('') + '</div>';
+}
+/* ----- Resultados: lo que dejaron las tareas, para leerlo cuando quieras (Hoy → Resultados) -----
+   Salen de bm_lista (proyecto «tareas», clave bot-tarea-…); el informe se trae con bm_fila al abrirlo y queda en memoria. */
+var RES_VER = 3;
+function resultados(){
+  var por = {};
+  (estado.filas || []).forEach(function(f){
+    if(f.proyecto !== 'tareas' || !/^bot-tarea-/.test(f.clave)) return;
+    var b = baseDe(f.clave), cur = por[b];
+    if(!cur || ms(f.created_at) > ms(cur.created_at)) por[b] = f;
+  });
+  return Object.keys(por).map(function(k){ return por[k]; }).sort(function(a, b){ return ms(b.created_at) - ms(a.created_at); });
+}
+function resDatos(clave){
+  var c = (estado.res || {})[clave]; return c && c.d ? c.d : null;
+}
+function resCargar(clave, alTerminar){
+  var token = estado.token; if(!token) return;
+  estado.res = estado.res || {};
+  var c = estado.res[clave] || (estado.res[clave] = {d: null, enVuelo: false});
+  if(c.d || c.enVuelo){ if(c.d && alTerminar) alTerminar(); return; }
+  c.enVuelo = true;
+  sb.rpc('bm_fila', {p_token: token, p_clave: clave}).then(function(r){
+    c.enVuelo = false;
+    if(token !== estado.token) return;
+    if(r.error && tokenMalo(r.error)){ sesionVencida(); return; }
+    var d = Array.isArray(r.data) ? r.data[0] : r.data, dat = d && d.datos;
+    if(typeof dat === 'string'){ try{ dat = JSON.parse(dat); }catch(e){ dat = null; } }
+    if(r.error || !dat || typeof dat !== 'object'){ c.error = true; return; }
+    c.d = dat;
+    if(alTerminar) alTerminar(); else homePintar();
+  }, function(){ c.enVuelo = false; c.error = true; });
+}
+function resAbrir(clave){
+  var f = (estado.filas || []).filter(function(x){ return x.clave === clave; })[0];
+  var ov = document.getElementById('lector');
+  if(!ov){ ov = document.createElement('div'); ov.id = 'lector'; ov.className = 'lector'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); document.body.appendChild(ov); }
+  ov.innerHTML = '<div class="lec-in"><button type="button" class="lec-v" data-lec="cerrar">‹ Volver</button><p class="hoy-nd">Cargando…</p></div>';
+  document.body.classList.add('con-lector');
+  resCargar(clave, function(){
+    var dat = resDatos(clave) || {}, it = (Array.isArray(dat.items) ? dat.items : [])[0] || {}, url = revLink(it.link);
+    function fila(r, v){ return v ? '<p class="sw-rev-l"><b>' + r + ':</b> ' + esc(v) + '</p>' : ''; }
+    ov.innerHTML = '<div class="lec-in"><button type="button" class="lec-v" data-lec="cerrar">‹ Volver</button>' +
+      '<div class="sw-rev-k">RESULTADO' + (f ? ' · ' + esc(haceCuanto(f.created_at) || '') : '') + '</div><h2>' + esc(dat.titulo || (f && f.titulo) || clave) + '</h2>' +
+      fila('Qué hice', it.hice) + fila('Qué verifiqué', it.verifique) + fila('Qué te queda mirar', it.mirar) +
+      informeHTML(dat.intro) +
+      '<div class="lec-acc">' +
+      (f && f.estado === 'abierta' && esRev(it) ? '<button type="button" class="btn-mail lec-ok" data-lec="revisado" data-clave="' + esc(clave) + '" data-n="' + esc(it.n) + '">Marcar revisado</button>' : '<span class="lec-hecho">' + (f && f.estado !== 'abierta' ? 'Revisado ✓' : '') + '</span>') +
+      (url ? '<a class="btn-mail alt lec-claude" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Seguir en Claude ↗</a>' : '') + '</div></div>';
+    try{ ov.scrollTop = 0; }catch(e){}
+  });
+  if(!resDatos(clave) && (estado.res[clave] || {}).error) ov.innerHTML = '<div class="lec-in"><button type="button" class="lec-v" data-lec="cerrar">‹ Volver</button><p class="hoy-nd">No se pudo leer el resultado.</p></div>';
+}
+// «Marcar revisado» desde el lector: la misma marca «revisado» y el mismo envío (bm_decidir_pin) que el botón Revisado del mazo
+function resMarcarRevisado(btn){
+  var clave = btn.getAttribute('data-clave'), n = btn.getAttribute('data-n'), hd = estado.hd && estado.hd[clave];
+  function aviso(t){ var sp = document.createElement('span'); sp.className = 'lec-hecho'; sp.textContent = t; btn.replaceWith(sp); }
+  if(!hd || !hd.listo || !hd.items || !hd.items.length){ aviso('No se pudo marcar ahora; hacelo desde Decidir.'); return; }
+  btn.disabled = true; btn.textContent = 'Marcando…';
+  setMarca(clave, n, 'm', 'rv');
+  if(!homeCalc().listas.some(function(r){ return r.clave === clave; })){ aviso('No se pudo marcar ahora; hacelo desde Decidir.'); return; }
+  homeEnviar([clave]);
+  var t0 = Date.now(), iv = setInterval(function(){
+    var env = (estado.homeEnvs || {})[clave];
+    if(env && env.st === 'ok'){ clearInterval(iv); aviso('Revisado ✓'); }
+    else if(env && env.st !== 'enviando'){ clearInterval(iv); aviso(env.st === 'cambio' ? 'Cambió mientras tanto; abrilo de nuevo.' : env.st === 'ya' ? (env.msg || 'Ya estaba revisado.') : 'No se pudo marcar: ' + (env.msg || 'probá de nuevo.')); }
+    else if(Date.now() - t0 > 10000){ clearInterval(iv); aviso('Sigue enviándose; revisá en un rato.'); }
+  }, 300);
+}
+document.addEventListener('click', function(e){
+  var ok = e.target && e.target.closest ? e.target.closest('[data-lec="revisado"]') : null;
+  if(ok){ e.preventDefault(); resMarcarRevisado(ok); return; }
+  var c = e.target && e.target.closest ? e.target.closest('[data-lec="cerrar"]') : null; if(!c) return;
+  var ov = document.getElementById('lector'); if(ov) ov.remove();
+  document.body.classList.remove('con-lector');
+});
 function revBarraHTML(){
   return '<div class="sw-acc rev"><button type="button" class="sw-act rv" data-a="rev-ok"><span>Revisado</span></button>' +
     '<button type="button" class="sw-act cm" data-a="rev-com"><span>Comentar</span></button></div><p class="sw-rev-ley">Comentar sirve para pedir un cambio.</p>';
@@ -4935,7 +5256,7 @@ function homeSwipear(catId, soloClave){
   }
   if(!mazo.length) return;
   var cat = catId ? H.todasCats[catId].cat : null;
-  swipeMontar({modo: catId ? 'cat' : 'todo', catId: catId || '', catNombre: cat ? cat.nombre : '', temas: [{id: 'mazo', titulo: cat ? cat.nombre : 'Todo', items: mazo}], todas: todas, por: por, bots: recs});
+  swipeMontar({modo: catId ? 'cat' : 'todo', catId: catId || '', catNombre: cat ? cat.nombre : '', titulo: '', temas: [{id: 'mazo', titulo: cat ? cat.nombre : 'Todo', items: mazo}], todas: todas, por: por, bots: recs});
 }
 // resumen por botonera: las que tocaste (al menos una marca) o ya se mandaron en esta pasada
 function swResumen(sw){
@@ -5015,7 +5336,7 @@ function enviarMulti(medias){
         if(token !== estado.token) return;
         if(res.error && tokenMalo(res.error)){ sesionVencida(); return; }
         if(res.error){ env.st = 'error'; env.msg = res.error.message || 'No se pudo enviar'; }
-        else if(res.data === 'decidida'){ env.st = 'ok'; sw.enviadoAlgo = true; oks++; }
+        else if(res.data === 'decidida'){ env.st = 'ok'; sw.enviadoAlgo = true; oks++; filaDecidida(clave); }
         else if(res.data === 'cambio'){ env.st = 'cambio'; }
         else { env.st = 'ya'; env.msg = 'ya estaba ' + res.data; }
         pintar(); sig();
@@ -5037,6 +5358,17 @@ function swipeSalirMulti(){
 }
 // solo para pruebas locales: el filtro de dormidas, tal cual
 window.__dormida = dormida;
+// solo para pruebas locales: compu o celu, y una bm_lista a pedido
+window.__esCompu = esCompu;
+window.__cargarLista = function(){ return cargarLista(); };
+// si la ventana cruza el corte de la compu, el proximo pintado lo refleja (esCompu() se evalua en cada uso, no se cachea)
+(function(){
+  var ult = esCompu();
+  window.addEventListener('resize', function(){
+    var ya = esCompu(); if(ya === ult) return; ult = ya;
+    if(estado.token && estado.listaCargada && !estado.sw){ estado.tandasDe = null; homeCargar(); homePintar(); }
+  });
+})();
 // solo para pruebas locales: el mazo de todas las botoneras (el botón «Swipear todo» ya no está en el home: 6)
 window.__homeSwipear = function(){ homeSwipear(null); };
 // solo para pruebas locales: lo que muestra el home
@@ -5053,8 +5385,11 @@ window.__home = function(){
 var ACC_CADA = 5 * 60000;           // una lectura de Bloqueos cada 5 minutos
 var ACC_ACTIVO = 60000;             // con una accion hecha hace poco el agente puede volver a trabarse: se relee cada 60 s
 var ACC_VENTANA = 10 * 60000;       // cuanto dura ese «hace poco»
+/* ---------- Hoy: lo que Vada publica (bm_hoy) y los conteos que la web ya tiene ----------
+   El documento es uno solo (v1): {dia, manana, tareas, salud}. Lo escribe el bot en cada tick; esta pestaña solo lo pinta.
+   Un pedazo en null es «sin datos». Si la RPC no existe todavía (migración sin aplicar) o falla, la pestaña sigue con los conteos de Decidir y Bloqueos. */
 var TABS = [
-  {id: 'sesiones', nom: 'Sesiones', cls: '', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>'},
+  {id: 'sesiones', nom: 'Sesiones', cls: 'rj', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l1.5 1.5L8 5"/><path d="M4 12l1.5 1.5L8 11"/><path d="M4 18l1.5 1.5L8 17"/><path d="M11 6.5h9M11 12.5h9M11 18.5h9"/></svg>'},
   {id: 'decisiones', nom: 'Decidir', cls: 'rj', dec: true, ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg>'},
   {id: 'bloqueos', nom: 'Bloqueos', cls: 'rj', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3h7L21 8.5v7L15.5 21h-7L3 15.5v-7z"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg>'}
 ];
@@ -5065,7 +5400,7 @@ function tabsInHTML(){
     var on = t.id === (estado.tab || 'decisiones');
     // Decidir es el botón redondo del medio (sin número ni nombre visible); el punto rojo va adentro de él
     if(t.dec) return '<button type="button" class="tab tab-dec' + (on ? ' on' : '') + '" data-tab="' + t.id + '" aria-label="Decidir"' + (on ? ' aria-current="page"' : '') + '>' +
-      '<span class="dec-btn">' + t.ico + '<span class="bdg rj dot" hidden></span></span></button>';
+      '<span class="dec-btn">' + t.ico + '<span class="bdg rj dot" hidden></span></span><span class="tab-n">' + t.nom + '</span></button>';
     return '<button type="button" class="tab' + (on ? ' on' : '') + '" data-tab="' + t.id + '"' + (on ? ' aria-current="page"' : '') + '>' +
       '<span class="bdg ' + t.cls + '" hidden></span>' + t.ico + '<span class="tab-n">' + t.nom + '</span></button>';
   }).join('') + '</div>';
@@ -5091,7 +5426,7 @@ function tabsPintar(){
   var n = tabsNums();
   Array.prototype.forEach.call(nav.querySelectorAll('.tab'), function(b){
     var id = b.getAttribute('data-tab'), on = id === estado.tab, g = b.querySelector('.bdg'), nom = id === 'decisiones' ? 'Decidir' : b.querySelector('.tab-n').textContent;
-    var rn = id === 'bloqueos' ? regN() : 0;
+    var rn = id === 'bloqueos' ? regN() : 0;   // Bloqueos: lo que te frena
     var punto = id === 'bloqueos' ? rn > 0 : id === 'decisiones' ? n.decisiones > 0 : false;
     var excl = id === 'bloqueos' && accRojo();
     b.classList.toggle('on', on);
@@ -5107,12 +5442,27 @@ function tabsPintar(){
     b.setAttribute('aria-label', nom + (excl ? ', no se pudo leer' : punto ? (id === 'bloqueos' ? ', ' + pl(rn, 'te espera', 'te esperan') : ', hay tarjetas abiertas') : ''));
   });
 }
+// la pestaña con que abre: Decidir (lo que hay que decidir primero), salvo que el link pida una tanda (?c=) o una pestaña (?tab=); __tabInicial es para las pruebas
+// los nombres de siempre (hoy, sesiones, bloqueos, decisiones) y los nuevos (tareas, vada) llevan a la pestaña que corresponde
+function tabAlias(t){
+  t = String(t || '');
+  if(/^(hoy|decisiones|resultados|tareas)$/.test(t)) return 'decisiones';
+  if(t === 'sesiones') return 'sesiones';
+  if(/^(bloqueos|vada)$/.test(t)) return 'bloqueos';
+  return '';
+}
+function tabInicial(){
+  var q = new URLSearchParams(location.search), t = q.get('tab') || window.__tabInicial || '';
+  if(q.get('c')) return 'decisiones';
+  return tabAlias(t) || 'decisiones';
+}
 function tabIr(id){
-  if(!estado.token || !/^(sesiones|bloqueos|decisiones)$/.test(id)) return;
+  id = tabAlias(id);
+  if(!estado.token || !id) return;
   if(id === 'decisiones') estado.homeCat = null;   // tocar Decidir deja el home de decisiones, tambien estando ya ahi
   if(estado.tab === id){ if(id === 'decisiones'){ estado.homeSig = null; homePintar(); } try{ window.scrollTo(0, 0); }catch(e){} return; }
   estado.tab = id; estado.homeSig = null;
-  if(id === 'sesiones' || id === 'bloqueos'){ accionesCargar(false); erroresCargar(); segCargar(); }
+  accionesCargar(false); erroresCargar(); segCargar();
   homePintar();
   try{ window.scrollTo(0, 0); }catch(e){}
 }

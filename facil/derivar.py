@@ -47,6 +47,13 @@ class Derivador:
         self.src = self.src.replace(viejo, nuevo)
         self.cambios.append(nombre or viejo[:50])
 
+    def sub_re(self, patron, nuevo, nombre):
+        """Como `sub`, para líneas con un valor que cambia seguido (la versión de un ícono, el nombre de la app)."""
+        self.src, n = re.subn(patron, lambda m: nuevo, self.src)
+        if n != 1:
+            sys.exit(f"derivar: «{nombre}»: esperaba 1 aparición(es) y hay {n}. La web cambió por ese lado: revisá este cambio.")
+        self.cambios.append(nombre)
+
     def entre(self, ini, fin, nuevo, nombre, incluir_fin=False):
         """Reemplaza desde `ini` (incluido) hasta `fin` (excluido, o incluido con incluir_fin)."""
         if self.src.count(ini) != 1:
@@ -68,10 +75,10 @@ def derivar(web):
 
     # 1. <head>: título corto, sin íconos ni manifest por ruta (una página privada no sirve archivos aparte)
     d.sub("<title>Botonera</title>", "<title>Tus pendientes</title>", nombre="título")
-    for linea in ('<link rel="icon" type="image/svg+xml" href="/icon.svg?v=2">\n', '<link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png?v=2">\n',
-                  '<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">\n', '<link rel="manifest" href="/manifest.webmanifest">\n',
-                  '<meta name="apple-mobile-web-app-title" content="Botonera">\n'):
-        d.sub(linea, "", nombre="sin " + linea[:40].strip())
+    for patron, nombre in [(r'<link rel="icon" type="image/svg\+xml"[^>]*>\n', "sin ícono svg"), (r'<link rel="icon" type="image/png"[^>]*>\n', "sin ícono png"),
+                           (r'<link rel="apple-touch-icon"[^>]*>\n', "sin apple-touch-icon"), (r'<link rel="manifest"[^>]*>\n', "sin manifest"),
+                           (r'<meta name="apple-mobile-web-app-title"[^>]*>\n', "sin título de app")]:
+        d.sub_re(patron, "", nombre)
     d.sub("</style>\n</head>", CSS + "</style>\n</head>", nombre="css del aviso a Claude")
 
     # 2. los datos: sin supabase-js ni config.js, el adaptador va inline y contesta con la base de la página
@@ -159,7 +166,7 @@ function confetiCargar(){ return Promise.resolve(window.confetti); }   /* ARTIFA
 
     # 9. Sesiones: lo que Claude escribe en estado/<clave> se ve en la fila
     d.sub("      multi: t.vueltas.length > 1,\n", "      estado_texto: ref.estado_texto || '',   /* ARTIFACT */\n      multi: t.vueltas.length > 1,\n", nombre="estado de Claude en la entrada")
-    d.sub("var base = {titulo: e.titulo || b, ses: e.sesion_titulo || '',", "var base = {texto: e.estado_texto || '', titulo: e.titulo || b, ses: e.sesion_titulo || '',", nombre="estado de Claude en la fila")
+    d.sub("var base = {titulo: conv || e.titulo || b,", "var base = {texto: e.estado_texto || '', titulo: conv || e.titulo || b,", nombre="estado de Claude en la fila")
     d.sub("    if(x.ses && x.est !== 'aplicada' && x.est !== 'archivada') l.push(x.ses);\n",
           "    if(x.texto && (x.est === 'decidida' || x.est === 'recibida')) l.push(x.texto);   /* ARTIFACT: lo que Claude va escribiendo */\n    if(x.ses && x.est !== 'aplicada' && x.est !== 'archivada') l.push(x.ses);\n", nombre="estado de Claude en el detalle")
 
