@@ -16,11 +16,11 @@ async function abrir(page) { await page.goto(A.url()); await page.waitForSelecto
     try {
       await abrir(page);
       const t = await home(page);
-      R.reg('grupos', '«Trabajando ahora · 5» (4 tandas + 1 en vuelo) y «Hechas hoy · 1»; la trabada no está acá', /Trabajando ahora · 5/i.test(t) && /Hechas hoy · 1/i.test(t) && !/Tanda trabada/.test(t) && /Armando el informe/.test(t), t.slice(0, 260));
+      R.reg('grupos', '«Bloqueadas · 2», «Trabajando ahora · 4», «Sin novedad · 1» y «Hechas hoy · 1»; la trabada no está acá', /Bloqueadas · 2/i.test(t) && /Trabajando ahora · 4/i.test(t) && /Sin novedad · 1/i.test(t) && /Hechas hoy · 1/i.test(t) && !/Tanda trabada/.test(t) && /Armando el informe/.test(t), t.slice(0, 260));
       R.reg('archivo', 'Hay un «Archivo · 1 ›» al pie', /Archivo · 1/.test(t));
       R.reg('sin-resto', 'Sin «escucha», «reuniones», «retome» ni «Nueva tarea»', !/escucha|reuniones|retome|Nueva tarea|Retomando|En cola/i.test(t), t.slice(0, 100));
       const filas = await A.textos(page, '.hfin b');
-      R.reg('estados', 'Cada fila lleva su pastilla (Te espera, Trabajando, Mandada)', /Te espera/.test(t) && /Mandada/.test(t) && filas.length === 6, filas.join(' | '));
+      R.reg('estados', 'Cada fila lleva su pastilla (Bloqueado, Trabajando, Mandada, Sin novedad)', /Bloqueado/.test(t) && /Mandada/.test(t) && /Sin novedad/.test(t) && !/Te espera/.test(t) && filas.length === 8, filas.join(' | '));
       // detalle de una tanda recibida
       await page.locator('.hfin', { hasText: 'Precios de la tienda' }).tap(); await A.sleep(300);
       const ab = await page.evaluate(() => document.querySelector('.hfin-ab').innerText);

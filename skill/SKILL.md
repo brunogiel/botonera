@@ -349,6 +349,8 @@ python3 ~/.claude/skills/botonera/vuelo.py anotar "<qué hago>" "<próximo paso>
 python3 ~/.claude/skills/botonera/vuelo.py cerrar      # al terminar
 ```
 
+En Claude Code, para que una fila no quede en «Trabajando» cuando la sesión frenó, `vuelo.py hook` va como hook de `Stop`, `UserPromptSubmit` y `PostToolUse` en `~/.claude/settings.json` (comando `python3 ~/.claude/skills/botonera/vuelo.py hook`). Agregarlo es cambiar la configuración de la persona: pedile permiso.
+
 La fila se llama como la conversación en la app de Claude; no hace falta `--titulo`. Es opcional y nunca debe trabar el trabajo: sin session id o sin config, avisa y sale 0.
 
 ## Un bot con su propio secreto

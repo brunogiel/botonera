@@ -4,10 +4,15 @@
 Uso:
   python3 vuelo.py anotar "<qué hace>" "<próximo paso>" [--titulo T] [--estado trabajando|esperando] [--seco]
   python3 vuelo.py cerrar [--seco]
+  python3 vuelo.py hook                      # para los hooks de Claude Code (lee el evento por stdin)
 
 `anotar` hace upsert de la fila de esta sesión (`bm_vuelo_anotar`): al arrancar y cada vez que cambia el rumbo. Una sesión que
 queda esperando una respuesta del usuario usa `--estado esperando`. `cerrar` la saca de En vuelo (`bm_vuelo_cerrar`): al terminar.
 Una fila que nadie toca en 48 h deja de mostrarse sola.
+
+`hook` marca sola la fila como frenada cuando la sesión termina un turno (evento Stop) y la vuelve a «trabajando» cuando sigue
+(UserPromptSubmit o PostToolUse). Solo toca filas que esta máquina anotó (las recuerda en ~/.config/botonera/vuelo/); una que
+el agente puso en «esperando» a mano no se toca.
 
 El session_id sale como en armar.py: CLAUDE_CODE_HOST_SESSION_ID o, si no, BM_SESSION_ID. Sin session_id avisa por stderr y sale 0
 sin escribir nada (una sesión sin id no tiene fila que anotar). Lo mismo sin config de la botonera. El título por defecto sale de la
@@ -78,6 +83,63 @@ def titulo_por_defecto(cwd=None):
     return carpeta
 
 
+def ruta_fila(sid):
+    nombre = re.sub(r"[^A-Za-z0-9_-]", "_", sid)
+    return os.path.join(os.path.expanduser("~/.config/botonera/vuelo"), nombre + ".json")
+
+
+def leer_fila(sid):
+    try:
+        with open(ruta_fila(sid), encoding="utf-8") as f:
+            fila = json.load(f)
+        return fila if isinstance(fila, dict) and isinstance(fila.get("body"), dict) else None
+    except (OSError, ValueError):
+        return None
+
+
+def guardar_fila(sid, body, auto=False):
+    """Lo último anotado, para que el hook pueda cambiarle el estado. Si no se puede escribir, el hook no hace nada."""
+    ruta = ruta_fila(sid)
+    try:
+        os.makedirs(os.path.dirname(ruta), exist_ok=True)
+        with open(ruta, "w", encoding="utf-8") as f:
+            json.dump({"body": body, "auto": auto}, f, ensure_ascii=False)
+    except OSError:
+        pass
+
+
+def borrar_fila(sid):
+    try:
+        os.remove(ruta_fila(sid))
+    except OSError:
+        pass
+
+
+def hook(sid, evento):
+    """Stop frena una fila «trabajando»; cualquier señal de que la sesión sigue devuelve la que frenó el hook."""
+    fila = leer_fila(sid)
+    if not fila:
+        return 0
+    body, auto = fila["body"], bool(fila.get("auto"))
+    if evento == "Stop" and body.get("p_estado") == "trabajando":
+        nuevo, auto = "esperando", True
+    elif evento in ("UserPromptSubmit", "PostToolUse") and auto:
+        nuevo, auto = "trabajando", False
+    else:
+        return 0
+    cfg = maestro.config()
+    if not cfg:
+        return 0
+    body = {**body, "p_estado": nuevo}
+    try:
+        maestro.rpc("bm_vuelo_anotar", {"p_secret": cfg["BM_SECRET"], **body})
+    except maestro.ErrorMaestro as ex:
+        print(f"vuelo: no llegó a la base ({ex})", file=sys.stderr)
+        return 0
+    guardar_fila(sid, body, auto)
+    return 0
+
+
 def main(argv=None):
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(prog="vuelo.py", description="Anota o cierra la fila «En vuelo» de esta sesión.")
@@ -90,9 +152,16 @@ def main(argv=None):
     a.add_argument("--seco", action="store_true")
     c = sub.add_parser("cerrar", help="saca esta sesión de En vuelo")
     c.add_argument("--seco", action="store_true")
+    sub.add_parser("hook", help="lo llaman los hooks de Claude Code")
     args = ap.parse_args(argv)
 
     sid = id_sesion()
+    if args.cmd == "hook":   # corre en cada turno: callado, y sin nada que hacer no toca la red
+        try:
+            evento = json.load(sys.stdin).get("hook_event_name")
+        except (ValueError, AttributeError):
+            return 0
+        return hook(sid, evento) if sid else 0
     if not sid:
         print("vuelo: sin session_id (ni CLAUDE_CODE_HOST_SESSION_ID ni BM_SESSION_ID): no anoté nada", file=sys.stderr)
         return 0
@@ -120,6 +189,10 @@ def main(argv=None):
     except maestro.ErrorMaestro as ex:
         print(f"vuelo: no llegó a la base ({ex})", file=sys.stderr)
         return 0
+    if args.cmd == "anotar":
+        guardar_fila(sid, body)
+    else:
+        borrar_fila(sid)
     print(f"vuelo: {'anotado' if args.cmd == 'anotar' else 'cerrado'} · {sid}")
     return 0
 
