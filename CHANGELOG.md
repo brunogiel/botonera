@@ -2,6 +2,14 @@
 
 ## Sin publicar
 
+**Bloqueos deja de repetir tarjetas y de mostrar las ya resueltas.**
+
+- Publicar con el mismo comando que una tarjeta abierta ya no crea otra, aunque cambie el título.
+- `obstaculo.py --abiertos` lista lo que sigue abierto y `--resuelto <id>` cierra una tarjeta que ya se hizo sin tocar «Listo».
+- **Hay que aplicar la migración `20261224000000_bm_obstaculos_cerrar.sql` y volver a instalar el skill.**
+
+## Sin publicar
+
 **Sesiones deja de decir «Trabajando» cuando no hay nadie trabajando.**
 
 - Lo que necesita que lo revises aparece en **«Bloqueadas»** con la pastilla «Bloqueado» (antes «Te espera», mezclado con lo que corría).

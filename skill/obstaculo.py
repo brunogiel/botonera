@@ -8,6 +8,8 @@ Uso:
   python3 obstaculo.py --titulo "Iniciá sesión en el panel de analítica" --link https://ejemplo.com/panel \\
       --frena "el reporte semanal" [--por-que "pide un login tuyo"] [--retoma "cuando lo hagas, corro el reporte"] \\
       [--de "reportes"] [--categoria trabajo] [--seco]
+  python3 obstaculo.py --abiertos          # lo que sigue abierto en Bloqueos (mirar ANTES de publicar)
+  python3 obstaculo.py --resuelto <id> [--nota "cómo lo comprobé"]   # ya está hecho aunque nadie tocó «Listo»: sale de Bloqueos
   python3 obstaculo.py --llevado <id>      # ya recogí ese obstáculo resuelto (lo marca para que no vuelva a avisar)
 
   --titulo    qué hay que hacer, en una línea. Obligatorio.
@@ -20,7 +22,7 @@ Uso:
   --categoria id (o alias) de categorias.json: en qué grupo de Bloqueos sale. Sin esto sale de --de, y sin ninguno de los dos va a «Otras».
   --seco      imprime lo que mandaría y no llama a la red.
 
-Si ya hay un obstáculo abierto con el mismo título no publica otro (sale 0). Sale 1 y no publica nada si falta el título,
+Si ya hay un obstáculo abierto con el mismo título o el mismo comando no publica otro (sale 0). Sale 1 y no publica nada si falta el título,
 si falta tanto el link https como el comando, o si el servidor lo rechaza. Los obstáculos son del dueño de la botonera:
 el secret de bot no puede publicarlos.
 """
@@ -55,6 +57,41 @@ def cuerpo(a):
             "p_categoria": cat}
 
 
+def llamar(nombre, extra):
+    """RPC con el secret; devuelve (True, respuesta) o imprime el motivo y devuelve (False, None)."""
+    cfg = maestro.config()
+    if not cfg:
+        print("maestro: sin config (~/.config/botonera/env)", file=sys.stderr)
+        return False, None
+    try:
+        return True, maestro.rpc(nombre, {"p_secret": cfg["BM_SECRET"], **extra})
+    except maestro.ErrorMaestro as ex:
+        print(f"obstaculo: falló ({ex})", file=sys.stderr)
+        return False, None
+
+
+def abiertos():
+    ok, res = llamar("bm_obstaculos_abiertos", {})
+    if not ok:
+        return 1
+    # maestro.rpc deja una lista de una sola fila como dict
+    filas = [res] if isinstance(res, dict) else (res or [])
+    print(f"obstaculo: {len(filas)} abierto(s)")
+    for o in filas:
+        donde = o.get("comando") or o.get("link")
+        print(f"  #{o.get('id')} · {o.get('titulo')} · {donde}")
+    return 0
+
+
+def resuelto(ident, nota):
+    ok, res = llamar("bm_obstaculo_cerrar", {"p_id": ident, "p_nota": " ".join(nota.split())})
+    if not ok:
+        return 1
+    cerrado = isinstance(res, dict) and res.get("cerrado")
+    print(f"obstaculo: #{ident} " + ("cerrado" if cerrado else "ya estaba cerrado o no existe"))
+    return 0
+
+
 def main(argv=None):
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description="Publica un obstáculo en Bloqueos")
@@ -68,7 +105,15 @@ def main(argv=None):
     ap.add_argument("--categoria", default="")
     ap.add_argument("--seco", action="store_true")
     ap.add_argument("--llevado", type=int, metavar="ID")
+    ap.add_argument("--abiertos", action="store_true")
+    ap.add_argument("--resuelto", type=int, metavar="ID")
+    ap.add_argument("--nota", default="")
     a = ap.parse_args(argv)
+
+    if a.abiertos:
+        return abiertos()
+    if a.resuelto is not None:
+        return resuelto(a.resuelto, a.nota)
 
     if a.llevado is not None:
         cfg = maestro.config()
@@ -106,7 +151,7 @@ def main(argv=None):
     if res.get("nuevo"):
         print(f"obstaculo: publicado · #{res['id']} · {body['p_titulo']}")
     else:
-        print(f"obstaculo: ya había uno abierto con ese título · #{res['id']}")
+        print(f"obstaculo: ya había uno abierto con ese título o comando · #{res['id']}")
     return 0
 
 

@@ -775,6 +775,18 @@ def main():
         id_ob = int(m_ob.group(1)) if m_ob else 0
         r = py("obstaculo.py", "--titulo", "Iniciá sesión en el panel de ejemplo", "--link", "https://ejemplo.com/panel")
         registrar(r.returncode == 0 and "ya había uno abierto" in r.stdout, "el mismo título abierto no se publica dos veces", r.stderr or r.stdout)
+        r = py("obstaculo.py", "--titulo", "Corré el comando de ejemplo", "--comando", "echo confirmar")
+        m_cmd = re.search(r"#(\d+)", r.stdout)
+        id_cmd = m_cmd.group(1) if m_cmd else "0"
+        r = py("obstaculo.py", "--titulo", "Otro título para lo mismo", "--comando", "echo confirmar")
+        registrar(r.returncode == 0 and f"ya había uno abierto con ese título o comando · #{id_cmd}" in r.stdout,
+                  "el mismo comando abierto no se publica dos veces aunque cambie el título", r.stderr or r.stdout)
+        r = py("obstaculo.py", "--abiertos")
+        registrar(r.returncode == 0 and "2 abierto(s)" in r.stdout and f"#{id_cmd} " in r.stdout, "obstaculo.py --abiertos lista lo que sigue abierto", r.stderr or r.stdout)
+        r = py("obstaculo.py", "--resuelto", id_cmd, "--nota", "comprobado")
+        registrar(r.returncode == 0 and "cerrado" in r.stdout, "obstaculo.py --resuelto cierra sin que nadie toque «Listo»", r.stderr or r.stdout)
+        r = py("obstaculo.py", "--abiertos")
+        registrar("1 abierto(s)" in r.stdout, "lo cerrado ya no figura abierto", r.stderr or r.stdout)
         r = py("obstaculo.py", "--titulo", "Sin dónde")
         registrar(r.returncode == 1 and "falta el dónde" in r.stderr, "sin link ni comando se rechaza", r.stderr)
         r = py("obstaculo.py", "--titulo", "Link malo", "--link", "http://ejemplo.com")

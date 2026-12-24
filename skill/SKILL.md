@@ -336,7 +336,14 @@ python3 ~/.claude/skills/botonera/obstaculo.py --titulo "Iniciá sesión en el p
 ```
 
 `--titulo` es obligatorio, y hace falta un `--link` https o un `--comando`. Bloqueos agrupa por categoría, como Decidir: sale de `--de` (un alias del catálogo o un nombre libre) o de `--categoria <id>`; sin ninguno cae en «Otras». `--seco` muestra lo que mandaría sin publicar nada.
-Repetir el mismo título abierto no duplica. Cuando el usuario toca «Listo», `pendientes.py` lista el obstáculo resuelto: la
+**Antes de publicar, mirá lo que ya está abierto** (`obstaculo.py --abiertos`): si hay uno que pide lo mismo, aunque con otro
+título, no publiques otro. El servidor frena solo los de igual título o igual comando.
+
+**Lo resuelto se cierra, toque o no «Listo».** La persona suele hacerlo y no volver a la web. Cuando compruebes que ya está
+hecho (el PR mergeado, la página confirmada), o veas en `--abiertos` uno que ya lo está, cerralo con
+`obstaculo.py --resuelto <id> --nota "<cómo lo comprobaste>"`. Sin comprobarlo no se cierra.
+
+Cuando el usuario toca «Listo», `pendientes.py` lista el obstáculo resuelto: la
 sesión que lo abrió (o cualquier otra) retoma lo que estaba frenado y lo cierra con `obstaculo.py --llevado <id>`, para que no vuelva a listarse.
 Un bot con secreto limitado no puede publicar obstáculos ni anotar vuelos.
 
