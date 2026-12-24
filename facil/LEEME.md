@@ -19,7 +19,7 @@ Cada cambio exige que el texto original aparezca las veces esperadas. Si la web 
 6. **Confeti**: `confeti.js` (unas 40 líneas, inline) reemplaza a `canvas-confetti`; no se carga ningún script de afuera.
 7. **Rótulos**: «Claude recomienda», «Claude está trabajando», «Esto propuso Claude» en vez de «el agente»; «tarjeta/tarjetas» en vez de «card/cards» en los textos visibles (la lista exacta está en `derivar.py`).
 8. **Sin «Ver la botonera original»**: necesita el html de la tanda, que esta página no guarda.
-9. **Sesiones**: lo que Claude escribe en `estado/<clave>` se ve en el detalle de la fila.
+9. **Sesiones**: lo que Claude escribe en `estado/<clave>` se ve en el detalle de la fila. De las secciones de la web, acá aparecen «Bloqueadas» (`tandas.estado: "esperando"`), «Trabajando ahora» y «Hechas hoy»; «Sin novedad» sale solo de sesiones en vuelo, que esta versión no tiene.
 10. **Avisar a Claude** (`avisar.js`): después de Enviar, en las dos pantallas de cierre del mazo y en el home. Un botón «Avisar a Claude» (`room`), o «Avisarle a Claude con un comentario» (`comments`), y siempre «o volvé al chat y escribí “listo”» + «Copiar respuesta». Cada botón se bloquea tras el primer toque. El mensaje lleva `tipo: 'respuesta_tarjetas'`, `clave` y `texto`.
 11. **Arranque**: `init()` entra directo con la cuenta de Claude y espera al adaptador.
 
