@@ -2,6 +2,14 @@
 
 ## Sin publicar
 
+**Sesiones deja de decir «Trabajando» cuando no hay nadie trabajando.**
+
+- Lo que necesita que lo revises aparece en **«Bloqueadas»** con la pastilla «Bloqueado» (antes «Te espera», mezclado con lo que corría).
+- Una fila anotada sin novedades hace más de 2 horas pasa a **«Sin novedad»**.
+- `vuelo.py hook` marca sola como bloqueada la fila de una sesión que terminó su turno (hay que agregar el hook en Claude Code).
+
+## Sin publicar
+
 **Sesiones usa el mismo título que la app de Claude.**
 
 - Cada fila de una conversación de Claude Code se llama como en la app, para poder encontrarla (antes: carpeta y branch, o el título de la tanda). En las filas de una tanda, el título de la tanda pasa al detalle.

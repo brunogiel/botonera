@@ -108,7 +108,9 @@ function escenario(nombre, extra) {
       fila('e2e-vieja', 'Una tanda de hace una semana', cards('v', 1), { sesion_titulo: 'Una tanda de hace una semana', estado: 'archivada', updated_at: iso(7 * 24 * H) }),
       fila('e2e-trabada', 'Tanda trabada', cards('t', 1), { sesion_titulo: 'Tanda trabada', estado: 'recibida', received_at: iso(30 * H), decided_at: iso(31 * H), trab_desde: iso(30 * H), trab_recibida: true, updated_at: iso(30 * H) }),
       fila('bot-pausa', 'Tanda de un bot', cards('b', 1), { estado: 'decidida', decided_at: iso(5 * 24 * H), trab_desde: iso(5 * 24 * H), updated_at: iso(5 * 24 * H), session_id: 'bot-x' })];
-    base.seguimiento.vuelo = [{ session_id: 'local_vuelo-1', titulo: 'Armando el informe', que_hace: 'Ordena los números', proximo: 'Publicar la card', estado: 'abierta', updated_at: iso(4 * 60e3), desde: iso(30 * 60e3) }];
+    base.seguimiento.vuelo = [{ session_id: 'local_vuelo-1', titulo: 'Armando el informe', que_hace: 'Ordena los números', proximo: 'Publicar la card', estado: 'abierta', updated_at: iso(4 * 60e3), desde: iso(30 * 60e3) },
+      { session_id: 'local_vuelo-2', titulo: 'Instalar la base', que_hace: 'Ensayo de instalación', proximo: 'Esperando OK', estado: 'esperando', updated_at: iso(5 * 60e3), desde: iso(H) },
+      { session_id: 'local_vuelo-3', titulo: 'Migrar el catálogo', que_hace: 'Copia los datos', proximo: 'Verificar', estado: 'trabajando', updated_at: iso(20 * H), desde: iso(21 * H) }];
   } else if (nombre === 'bloqueos') {   // obstáculos abiertos + trabada + errores
     const base2 = escenario('sesiones');
     base.filas = base2.filas;

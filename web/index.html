@@ -1588,7 +1588,7 @@ function itemHTML(f, conSesion){
   var cls = 'item' + (f.clave === estado.sel ? ' sel' : '');
   var pillEst = '';
   if(f.estado === 'decidida' || f.estado === 'recibida') pillEst = trabajandoHTML(f);
-  else if(f.estado === 'esperando') pillEst = '<span class="pill warn">te espera</span>';
+  else if(f.estado === 'esperando') pillEst = '<span class="pill warn">bloqueado</span>';
   else if(f.estado === 'aplicada') pillEst = '<span class="pill go">aplicada</span>';
   else if(f.estado === 'respondida_en_chat') pillEst = '<span class="pill go">en el chat</span>';
   var chips;
@@ -4619,6 +4619,7 @@ function homeEnviar(claves){   // claves (opcional): solo esas listas; sin ellas
    Los datos salen de bm_lista (las tandas) y de bm_seguimiento (En vuelo). Si bm_seguimiento falla o todavía no existe en la base, la fila anda igual sin En vuelo.
    Una tanda = la base y sus vueltas -rN (armarTandas). Trabada = decidida o recibida con más de 24 h sin cambio (las bot-* no). */
 var SEG_TRABADA_MS = 24 * 3600e3;   // del botonera-v2
+var SEG_QUIETA_MS = 2 * 3600e3;    // una anotada «trabajando» que nadie toca en este rato ya no se muestra como trabajando
 var SEG_APLICADA_MS = 24 * 3600e3;  // pasado ese tiempo una aplicada sale de En curso y va a Archivadas
 var SEG_ARCHIVO_MS = 30 * 24 * 3600e3;
 var SEG_MAX = 5;                    // más de 5 en un grupo: «Ver N más»
@@ -4731,12 +4732,20 @@ function segTrabHTML(x){
 // quién la hace: Vada (las claves y sesiones bot-) o una sesión de Claude
 function segOrigen(x){ return /^(vuelo-)?bot-/.test(x.clave || '') || /^bot-/.test(x.sid || '') ? 'v' : 'c'; }
 function segFilaEstado(x){
-  if(x.vuelo) return {cls: '', txt: 'Trabajando'};
+  if(x.vuelo){
+    var g = segVueloGrupo(x.vuelo);
+    return g === 'bloqueadas' ? {cls: 'w', txt: 'Bloqueado'} : g === 'quietas' ? {cls: 'mudo', txt: 'Sin novedad'} : {cls: '', txt: 'Trabajando'};
+  }
   if(x.est === 'decidida') return {cls: '', txt: 'Mandada'};
   if(x.est === 'recibida') return {cls: '', txt: 'Trabajando'};
-  if(x.est === 'esperando') return {cls: 'w', txt: 'Te espera'};
+  if(x.est === 'esperando') return {cls: 'w', txt: 'Bloqueado'};
   if(x.est === 'aplicada') return {cls: 'ok', txt: 'Hecha'};
   return {cls: 'mudo', txt: 'Archivada'};
+}
+// una fila anotada va donde diga su estado: «esperando» está bloqueada; «trabajando» sin novedades hace rato, quieta
+function segVueloGrupo(v){
+  if(v.estado === 'esperando') return 'bloqueadas';
+  return Date.now() - ms(v.updated_at) > SEG_QUIETA_MS ? 'quietas' : 'trabajando';
 }
 // lo que se ve recién al abrir la fila: el detalle (en castellano), el resumen o la nota
 function segFilaDetalle(x){
@@ -4748,7 +4757,7 @@ function segFilaDetalle(x){
   } else {
     if(x.est === 'decidida') l.push('Mandada · esperando que la conversación la tome');
     else if(x.est === 'recibida') l.push('El agente está trabajando · hace ' + segDur(x.desde));
-    else if(x.est === 'esperando'){ l.push('Te espera en la conversación'); if(x.motivo) l.push(x.motivo); }
+    else if(x.est === 'esperando'){ l.push('Bloqueado: necesita que lo revises'); if(x.motivo) l.push(x.motivo); }
     else if(x.est === 'aplicada'){ if(x.enArchivo && x.cuando) l.push('Aplicada · ' + segFecha(x.cuando)); if(x.resumen) l.push(x.resumen); }
     else l.push('Archivada · ' + segFecha(x.cuando));
     if(x.ses && x.est !== 'aplicada' && x.est !== 'archivada') l.push(x.ses);
@@ -4775,10 +4784,13 @@ function segSeccion(k, nom, lista){
 }
 function segHTML(G, sinHechas){
   var S = segEstado(), h = '';
-  var trabajando = G.encurso.concat(G.vuelo.map(function(v, i){ return {vuelo: v, clave: 'vuelo-' + (v.session_id || i), titulo: v.titulo || v.session_id || 'Conversación', sid: v.session_id || ''}; }));
-  var orgs = {}; trabajando.forEach(function(x){ orgs[segOrigen(x)] = true; });
+  var filas = G.encurso.concat(G.vuelo.map(function(v, i){ return {vuelo: v, clave: 'vuelo-' + (v.session_id || i), titulo: v.titulo || v.session_id || 'Conversación', sid: v.session_id || ''}; }));
+  var por = {bloqueadas: [], trabajando: [], quietas: []};
+  filas.forEach(function(x){ por[x.vuelo ? segVueloGrupo(x.vuelo) : x.est === 'esperando' ? 'bloqueadas' : 'trabajando'].push(x); });
+  var orgs = {}; filas.forEach(function(x){ orgs[segOrigen(x)] = true; });
   if(orgs.v && orgs.c) h += '<div class="org-lg" aria-label="Quién lo hace"><span class="org-v">Vada</span><span class="org-c">Claude</span></div>';
-  h += segSeccion('trabajando', 'Trabajando ahora', trabajando) + (sinHechas ? '' : segSeccion('hechas', 'Hechas hoy', G.hechas));
+  h += segSeccion('bloqueadas', 'Bloqueadas', por.bloqueadas) + segSeccion('trabajando', 'Trabajando ahora', por.trabajando) +
+    segSeccion('quietas', 'Sin novedad', por.quietas) + (sinHechas ? '' : segSeccion('hechas', 'Hechas hoy', G.hechas));
   if(G.archivadas.length){
     G.archivadas.forEach(function(x){ x.enArchivo = true; });
     h += '<button type="button" class="arch-l" data-home="seg-archivo" aria-expanded="' + !!S.arch + '">' + (S.arch ? 'Ocultar archivo' : esc('Archivo · ' + G.archivadas.length + ' ›')) + '</button>';
