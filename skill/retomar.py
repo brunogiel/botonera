@@ -87,6 +87,8 @@ def plan_de(item, resp):
         return {"accion": "nada", "plan": None, "con_plan": True, "comun": None, "por_que": "sin marcar: no se hace"}
     if ver == "revisado":
         return {"accion": "nada", "plan": None, "con_plan": True, "comun": None, "por_que": "revisión: no hay nada que aplicar"}
+    if ver in ("ya fue", "ya está hecho"):
+        return {"accion": "nada", "plan": None, "con_plan": True, "comun": None, "por_que": "ya fue: el usuario la dejó pasar. No se hace, no se anota y no se vuelve a preguntar"}
     if ver == "después":
         return {"accion": "despues", "plan": None, "con_plan": True, "comun": None,
                 "por_que": "el usuario eligió «después»: no se aplica. Anotalo donde guardás tus pendientes, o dejalo sin hacer y decile al usuario"}

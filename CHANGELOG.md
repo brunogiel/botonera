@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.10.0 · 2026-12-31
+
+**«Ya fue»: deslizar hacia abajo deja pasar una card.**
+
+- **Gesto nuevo, hacia abajo.** La card se cierra sin decidir: ya está hecha, ya no aplica o no importa. También con el botón «Ya fue» y la flecha ↓. Deshacer la trae de vuelta. No va en las cards de revisión ni en la portada.
+- **La respuesta dice `N. ya fue · título`.** No es un Va ni un No va: el agente no hace nada, no la anota y no la vuelve a preguntar. `SKILL.md` y `retomar.py` ya lo saben; hay que volver a instalar el skill para que lo aprendan.
+- **Sesiones: un clic abre la conversación.** Cada fila de una sesión de la app de Claude Code lleva un ↗ al lado, sin tener que desplegarla. En un dispositivo táctil sigue oculto, porque ese link es de la app de escritorio.
+- La versión fácil suma los mismos cambios. No hay migración.
+- **Pruebas:** `tests/e2e-ya-fue.js`, y un caso nuevo en `tests/e2e-link.js`.
+- El gesto hacia abajo viene del fork de [piotromashov](https://github.com/piotromashov/botonera), donde se llama «Ya está hecho». Gracias, Piotr.
+
 ## 1.9.0 · 2026-12-23
 
 **Cards críticas: las que piden frenar se notan.**

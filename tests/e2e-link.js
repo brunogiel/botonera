@@ -24,6 +24,10 @@ function esc(sid) {
     for (const [sid, esperado] of Object.entries(SIDS)) {
       const { ctx, page } = await A.ctxNuevo(esc(sid), { ancho: 1280, alto: 900, escritorio: true, sinTouch: true });
       try {
+        await page.goto(A.url()); await page.waitForSelector('#tabs', { timeout: 10000 });
+        await page.evaluate(() => window.__pestanas.ir('sesiones')); await page.waitForSelector('.hfin', { timeout: 6000 });
+        const fila = await page.evaluate(() => [...document.querySelectorAll('.hfin-l a.lnk-ses')].map(a => ({ href: a.getAttribute('href'), visible: a.getBoundingClientRect().width > 0 })));
+        R.reg('fila-' + (sid || 'sin-id'), `Fila cerrada, session_id «${sid || '(ninguno)'}»: ${esperado ? '↗ a un clic' : 'sin ↗'}`, esperado ? fila.length === 1 && fila[0].href === esperado && fila[0].visible : fila.length === 0, JSON.stringify(fila));
         await abrirFila(page, true);
         const links = await page.evaluate(() => [...document.querySelectorAll('a.lnk-ses')].map(a => ({ href: a.getAttribute('href'), visible: a.getBoundingClientRect().width > 0 })));
         const todos = await page.evaluate(() => [...document.querySelectorAll('a')].map(a => a.getAttribute('href') || ''));

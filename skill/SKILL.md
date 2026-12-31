@@ -245,6 +245,8 @@ No va en una card de revisión. Los ids y sus textos viven en `armar.py`, `plant
 - `N. comentario · título · comentario: …`: comentó sin decidir. Nunca es un Va. Una orden clara se aplica;
   una pregunta se contesta en una segunda vuelta.
 - `N. después · título`: no se aplica; anotalo donde el usuario guarda sus pendientes (o dejalo sin hacer y decíselo).
+- `N. ya fue · título`: el usuario la dejó pasar (deslizó hacia abajo): ya está hecha, ya no aplica o no le importa. No es un
+  Va ni un No va. No hagas nada, no la anotes en ningún lado y no la vuelvas a preguntar. Si trae un comentario, leelo antes de cerrar.
 - `N. revisado · título`: nada que aplicar. Si trae un comentario, es un pedido de cambio: hacelo.
 - `N. rot · título → opción [+ opción] [· comentario: …]`: no entendió la card. No es un Va. Reescribila con
   [`rot.md`](rot.md) y publicala como `<clave>-r2` (ahí está cómo, con los 5 modos y los dibujos).

@@ -255,7 +255,7 @@
   .volver{display:none;margin-bottom:10px}
   /* el link claude:// abre la app de Claude Code de la compu. En un dispositivo táctil se saca, salvo que esa app lo acepte (LINK_CELU, o ?linkcelu=1 para probarlo). Se decide por dispositivo táctil, no por ancho: en la compu, con una ventana angosta, se conserva */
   @media (hover:none) and (pointer:coarse){
-    html:not(.link-celu) .lnk-ses,html:not(.link-celu) .espw .lnk-ses{display:none}
+    html:not(.link-celu) .lnk-ses,html:not(.link-celu) .espw .lnk-ses,html:not(.link-celu) .hfin-l .lnk-ses.chico{display:none}
   }
   @media (max-width:859px){
     .volver{display:inline-block}
@@ -297,6 +297,7 @@
   .sw-h.no{background:#262626;color:#fff;align-items:center;justify-content:flex-end}
   .sw-h.no svg{stroke:#E5E5E5}
   .sw-h.up{background:#E5E5E5;color:#1C1B1B;align-items:flex-end;justify-content:center}
+  .sw-h.dn{background:#E5E5E5;color:#1C1B1B;align-items:flex-start;justify-content:center}
   .sw-card{
     position:absolute;inset:0;z-index:2;background:#fff;border:2px solid #1C1B1B;border-radius:12px;overflow:hidden;
     touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;will-change:transform;
@@ -367,6 +368,9 @@
   .sw .sw-act.no{background:#262626;color:#fff}
   .sw .sw-act.salt{background:#E5E5E5;color:#1C1B1B}
   .sw-sec{display:flex;justify-content:center;gap:8px}
+  /* con «Ya fue» son cinco: más juntas y sin partir el texto, así entran en 360 px (y si no, bajan de renglón) */
+  .sw-sec:has([data-a="yafue"]){gap:6px;flex-wrap:wrap}
+  .sw-sec:has([data-a="yafue"]) .sw-b{flex:none;padding:6px 9px;white-space:nowrap}
   .sw-keys{display:none;text-align:center;font-size:12px;color:#6b6866}
   @media (hover:hover) and (pointer:fine){ .sw-keys{display:block} }
   .sw-msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:0 24px 24px 16px}
@@ -796,6 +800,11 @@
   .hseg.fino{margin-top:8px}
   .hfin{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:42px;padding:9px 12px;border:0;border-top:2px dashed #E5E5E5;background:none;font:inherit;text-align:left;color:#1C1B1B;cursor:pointer}
   .hfin:first-child{border-top:0}
+  /* la fila cerrada lleva el ↗ al lado: un clic y abre la conversación, sin desplegar */
+  .hfin-l{display:flex;align-items:stretch;border-top:2px dashed #E5E5E5}
+  .hfin-l:first-child{border-top:0}
+  .hfin-l .hfin{flex:1;min-width:0;border-top:0}
+  .hfin-l .lnk-ses.chico{display:flex;align-items:center;justify-content:center;width:44px;padding:0;font-size:17px;font-weight:700;color:#1C1B1B;border-radius:0}
   .hfin b{min-width:0;font-size:13.5px;font-weight:700;color:#1C1B1B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hfin .he{flex:none;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#2f5d8a}
   .hfin .he i{width:8px;height:8px;border-radius:50%;background:currentColor}
@@ -1720,7 +1729,7 @@ function cabeceraHTML(t){
 /* ---------- «Lo que decidiste»: la respuesta guardada, en lectura ---------- */
 // respuesta_texto: una linea por item «N. marca · titulo → accion [· comentario: …]» + una linea «Notas: …» opcional
 // una marca que no se liste aca se pega como comentario del item anterior
-var RE_LINEA = /^(\d+)\.\s*(no va|va con cambios|va|sin marcar|comentario|revisado|rot|después|no entiendo|ya está hecho|eligió [^·]*?)\s*·\s*(.*)$/i;
+var RE_LINEA = /^(\d+)\.\s*(no va|va con cambios|va|sin marcar|comentario|revisado|rot|después|no entiendo|ya está hecho|ya fue|eligió [^·]*?)\s*·\s*(.*)$/i;
 function marcaVa(m){ return m === 'va' || m === 'va con cambios' || m === 'revisado' || /^eligió /.test(m); }
 function marcaAbierta(m){ return m === 'sin marcar' || m === 'comentario' || m === 'rot'; } // comentar o pedir /rot no decide: la card sigue abierta
 function parsearRespuesta(txt){
@@ -1794,7 +1803,7 @@ document.addEventListener('click', function(e){
 function recoVa(it){ return /^va$/i.test(String(it.reco || '').trim()); }
 // marcas en curso de la vuelta: {items:{n:{m:'go'|'no'|'', c}}, notas}, en memoria + localStorage por clave de la vuelta
 // go/no de siempre; vc (va con cambios), de (después) y op (eligió, con o = ids). ne/yh (no entiendo, ya está hecho) quedan de las
-var MARCAS = {go: 1, no: 1, vc: 1, ne: 1, yh: 1, de: 1, op: 1, co: 1, ro: 1, rv: 1};   // ro = /rot: pide que la sesión vuelva a explicar la card
+var MARCAS = {go: 1, no: 1, vc: 1, ne: 1, yh: 1, yf: 1, de: 1, op: 1, co: 1, ro: 1, rv: 1};   // ro = /rot: pide que la sesión vuelva a explicar la card
 function marcaDe(clave, n){
   var mk = estado.marcas[clave], v = mk && mk.items && mk.items[n];
   var r = {m: v && MARCAS[v.m] ? v.m : '', c: v && typeof v.c === 'string' ? v.c : ''};
@@ -1819,7 +1828,7 @@ function respuestaVuelta(p){
     var cf = st.m === 'go' || st.m === 'vc' || st.m === 'op' ? mqCamposTxt(it, st.f) : '';
     if(st.m === 'go' && cf) st.m = 'vc';
     var m = st.m === 'go' ? 'va' : st.m === 'no' ? 'no va' : st.m === 'vc' ? 'va con cambios' : st.m === 'ne' ? 'no entiendo' :
-      st.m === 'yh' ? 'ya está hecho' : st.m === 'de' ? 'después' : st.m === 'rv' ? 'revisado' : st.m === 'co' ? 'comentario' : st.m === 'ro' ? 'rot' : st.m === 'op' ? 'eligió ' + ids.join(', ') : 'sin marcar';
+      st.m === 'yf' ? 'ya fue' : st.m === 'yh' ? 'ya está hecho' : st.m === 'de' ? 'después' : st.m === 'rv' ? 'revisado' : st.m === 'co' ? 'comentario' : st.m === 'ro' ? 'rot' : st.m === 'op' ? 'eligió ' + ids.join(', ') : 'sin marcar';
     var acc = st.m === 'go' || st.m === 'vc' ? it.accion_va : st.m === 'no' ? it.accion_no_va : st.m === 'op' ? ids.map(function(id){ return mqEtiqueta(it, id); }).join(', ') :
       st.m === 'ro' ? rotEtiquetas(st.o) : '';   // /rot: «N. rot · título → Dibujo corto + Otro ejemplo»
     // «Esto es regla» solo cuenta con una decisión de verdad (va, no va, con cambios, eligió): va justo antes del comentario
@@ -2363,6 +2372,7 @@ var SW_ICO_GO = '<svg viewBox="0 0 24 24" fill="none" stroke="#1C1B1B" stroke-wi
 var SW_ICO_NO = '<svg viewBox="0 0 24 24" fill="none" stroke="#E5E5E5" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 var SW_ICO_UNDO = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#1C1B1B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>';
 var SW_ICO_SNZ = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#1C1B1B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>';
+var SW_ICO_DN = '<svg viewBox="0 0 24 24" fill="none" stroke="#1C1B1B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v13M6.5 12.5L12 18l5.5-5.5"/></svg>';
 var SW_ICO_UP = '<svg viewBox="0 0 24 24" fill="none" stroke="#1C1B1B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6M6.5 11.5L12 6l5.5 5.5"/></svg>';
 
 /* ----- tipos de card -----
@@ -2394,7 +2404,7 @@ function mqCardOp(sw){ var e = mqFrente(sw); return !!(e && (mqOpciones(e.it) ||
 function mqMarcar(sw, cid, m, o){
   var e = sw.por[cid]; if(!e) return;
   if(sw.d && primeraActiva(sw) === cid){
-    swSalir(m === 'no' ? 'left' : m === 'de' || m === 'co' || m === 'ro' ? 'up' : 'right', function(){ if(o) setMarca(e.clave, e.n, 'o', o); swipeMarcar(sw, cid, m); });
+    swSalir(m === 'no' ? 'left' : m === 'yf' ? 'down' : m === 'de' || m === 'co' || m === 'ro' ? 'up' : 'right', function(){ if(o) setMarca(e.clave, e.n, 'o', o); swipeMarcar(sw, cid, m); });
     return;
   }
   if(o) setMarca(e.clave, e.n, 'o', o);
@@ -2511,7 +2521,7 @@ function mqBarraHTML(it, a){
 }
 // botones chicos de abajo, al lado de la flechita de deshacer
 function mqSecHTML(rev){   // rev: la card de revisión no suma «Al final» ni «Después»: un solo Revisado y Comentar; /rot queda aparte
-  return (rev ? '' : '<button type="button" class="sw-b" data-a="salt">Al final</button><button type="button" class="sw-b" data-a="despues">Después</button>') + '<button type="button" class="sw-b" data-a="masinfo">+info</button>';
+  return (rev ? '' : '<button type="button" class="sw-b" data-a="salt">Al final</button><button type="button" class="sw-b" data-a="despues">Después</button><button type="button" class="sw-b" data-a="yafue">Ya fue</button>') + '<button type="button" class="sw-b" data-a="masinfo">+info</button>';
 }
 function swSecHTML(sw, bloq, conMq, conSnz){
   return '<div class="sw-sec"><button type="button" class="sw-b sw-undo" data-a="deshacer" aria-label="Deshacer" title="Deshacer"' + (sw.hist.length && !bloq ? '' : ' disabled') + '>' + SW_ICO_UNDO + '</button>' +
@@ -2522,7 +2532,7 @@ function swBarraCardHTML(sw, it, a, e){
   var env = sw.envio || {}, bloq = env.st === 'enviando' || env.st === 'ok' || sw.enviadoAlgo;
   return '<div class="sw-bar">' + (esRev(it) ? '' : reglaHTML(e)) + mqBarraHTML(it, a) + swSecHTML(sw, bloq, esRev(it) ? 'rev' : true) + '</div>';
 }
-var SW_BARRA = {'rev-ok': 1, 'rev-com': 1, no: 1, go: 1, editar: 1, 'com-go': 1, 'com-no': 1, op: 1, 'op-listo': 1, salt: 1, despues: 1, masinfo: 1, deshacer: 1};
+var SW_BARRA = {'rev-ok': 1, 'rev-com': 1, no: 1, go: 1, editar: 1, 'com-go': 1, 'com-no': 1, op: 1, 'op-listo': 1, salt: 1, despues: 1, yafue: 1, masinfo: 1, deshacer: 1};
 function mqHoja(sw, titulo, cuerpo, barra){
   sw.sheet = 'mq';
   sw.sheetEl.innerHTML = '<div class="sw-sheet-in"><div class="sw-top"><button type="button" class="sw-b" data-a="cerrar">‹ Volver</button><span class="sw-st">' + esc(titulo) + '</span><span style="width:78px"></span></div>' +
@@ -2643,6 +2653,7 @@ function mqClick(sw, a, b){
     swipeCerrarHoja();
     if(primeraActiva(sw) === c3) mqMarcar(sw, c3, m3);
   } else if(a === 'despues'){ if(e) mqMarcar(sw, cid, 'de'); }
+  else if(a === 'yafue'){ if(e) mqMarcar(sw, cid, 'yf'); }   // «Ya fue»: no se decide, no se hace nada y no vuelve
   else if(a === 'masinfo'){ if(e) mqHojaRo(sw, cid); }
   else if(a === 'rot-op'){   // elegir cómo volver a contarla: se pueden sumar, salvo corto + largo
     var rid = b.getAttribute('data-id'), on = b.getAttribute('aria-pressed') !== 'true';
@@ -3111,7 +3122,8 @@ function swipeRender(){
       '<div class="sw-hints' + (mqOpciones(it) || esRev(it) ? ' solo-up' : '') + '" aria-hidden="true">' +
         '<div class="sw-h go"><i>' + SW_ICO_GO + esc(a.va) + '</i></div>' +
         '<div class="sw-h no"><i>' + SW_ICO_NO + esc(a.no) + '</i></div>' +
-        '<div class="sw-h up"><i>' + SW_ICO_UP + 'Al final</i></div></div>' +
+        '<div class="sw-h up"><i>' + SW_ICO_UP + 'Al final</i></div>' +
+        (esRev(it) ? '' : '<div class="sw-h dn"><i>' + SW_ICO_DN + 'Ya fue</i></div>') + '</div>' +
       '<div class="sw-card' + (esRev(it) ? ' rev' : '') + (esCritica(it) ? ' crit' : '') + '" id="sw-card" tabindex="0" role="group" aria-label="Card ' + esc(pos) + ' de ' + esc(ct.tot) + '">' +
         (esRev(it) ? '<div class="sw-ct">' + revCuerpoHTML(e, false) + '</div>' : '<div class="sw-ct">' + critBandaHTML(it) + swChipHTML(e) + swTagsHTML(it) + '<h2>' + esc(it.titulo) + '</h2>' +
         (it.contexto ? '<p class="sw-ctx">' + esc(it.contexto) + '</p>' : '') +
@@ -3151,12 +3163,12 @@ function swipeRender(){
     h += mqBarraHTML(it, a);   // «Esto es regla» ya no va en la cara de cada card (pedido 69, 21-nov): vive en el Detalle (Tocá para ver más)
   }
   h += swSecHTML(sw, bloq, v === 'card' && (esRev(it) ? 'rev' : true), v === 'ctx') +
-    (v === 'card' ? '<div class="sw-keys">' + (esRev(it) ? '↑ Al final · tocá Revisado' : mqOpciones(it) ? '↑ Al final · tocá una opción' : '← No va · ↑ Al final · → Va') + '</div>' : v === 'ctx' ? '<div class="sw-keys">← Snooze · ↑ → Empezar</div>' : '') + '</div>';
+    (v === 'card' ? '<div class="sw-keys">' + (esRev(it) ? '↑ Al final · tocá Revisado' : mqOpciones(it) ? '↑ Al final · ↓ Ya fue · tocá una opción' : '← No va · ↑ Al final · ↓ Ya fue · → Va') + '</div>' : v === 'ctx' ? '<div class="sw-keys">← Snooze · ↑ → Empezar</div>' : '') + '</div>';
   sw.main.innerHTML = h;
   // el contexto scrollea por dentro; solo si desborda deja el gesto vertical al navegador (si no, arriba lo pasa como cualquier swipe)
   swCtxOv();
   var card = sw.main.querySelector('#sw-card');
-  sw.d = card ? {card: card, hgo: sw.main.querySelector('.sw-h.go'), hno: sw.main.querySelector('.sw-h.no'), hup: sw.main.querySelector('.sw-h.up')} : null;
+  sw.d = card ? {card: card, hgo: sw.main.querySelector('.sw-h.go'), hno: sw.main.querySelector('.sw-h.no'), hup: sw.main.querySelector('.sw-h.up'), hdn: sw.main.querySelector('.sw-h.dn')} : null;
   sw.px = 0; sw.py = 0;
   if(card && sw.ultN !== n){ sw.ultN = n; swEntrar(sw); }
   else if(!card) sw.ultN = null;
@@ -3218,14 +3230,17 @@ function swPos(x, y){
   var rot = Math.max(-12, Math.min(12, x / 200 * 12));
   d.card.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) rotate(' + rot + 'deg)';
   var arriba = y < -28 && Math.abs(y) >= Math.abs(x) * 0.88;
-  var go = (x > 0 && !arriba) ? Math.min(1, Math.sqrt(x / SW_RAMPA)) : 0;
-  var no = (x < 0 && !arriba) ? Math.min(1, Math.sqrt(-x / SW_RAMPA)) : 0;
+  var abajo = !!d.hdn && y > 28 && Math.abs(y) >= Math.abs(x) * 0.88;
+  var go = (x > 0 && !arriba && !abajo) ? Math.min(1, Math.sqrt(x / SW_RAMPA)) : 0;
+  var no = (x < 0 && !arriba && !abajo) ? Math.min(1, Math.sqrt(-x / SW_RAMPA)) : 0;
   var up = (y < 0 && !(Math.abs(x) > 40 && Math.abs(y) < Math.abs(x) * 0.92)) ? Math.min(1, Math.sqrt(-y / SW_RAMPA)) : 0;
   d.hgo.style.opacity = String(go); d.hno.style.opacity = String(no); d.hup.style.opacity = String(up);
-  var max = Math.max(go, no, up), st = d.card.style;
+  var dn = abajo ? Math.min(1, Math.sqrt(y / SW_RAMPA)) : 0;
+  if(d.hdn) d.hdn.style.opacity = String(dn);
+  var max = Math.max(go, no, up, dn), st = d.card.style;
   if(max <= 0.05){ st.borderColor = ''; st.boxShadow = ''; return; }
-  if(go >= no && go >= up){ st.borderColor = '#8ECAC8'; st.boxShadow = '0 0 0 1px rgba(142,202,200,.45)'; }
-  else if(no >= up){ st.borderColor = '#262626'; st.boxShadow = '0 0 0 1px rgba(0,0,0,.18)'; }
+  if(go >= no && go >= up && go >= dn){ st.borderColor = '#8ECAC8'; st.boxShadow = '0 0 0 1px rgba(142,202,200,.45)'; }
+  else if(no >= up && no >= dn){ st.borderColor = '#262626'; st.boxShadow = '0 0 0 1px rgba(0,0,0,.18)'; }
   else { st.borderColor = 'rgb(107,114,128)'; st.boxShadow = '0 0 0 1px rgba(107,114,128,.25)'; }
 }
 // sale la card (gesto, boton o tecla) y despues se aplica la accion
@@ -3237,7 +3252,7 @@ function swSalir(dir, fn){
   var n0 = primeraActiva(sw);
   var x0 = sw.px, y0 = sw.py, W = window.innerWidth || 400, H = window.innerHeight || 700;
   var tx = dir === 'right' ? W * 1.15 : dir === 'left' ? -W * 1.15 : x0;
-  var ty = dir === 'up' ? -Math.max(520, H * 0.8) : y0;
+  var ty = dir === 'up' ? -Math.max(520, H * 0.8) : dir === 'down' ? Math.max(520, H * 0.8) : y0;
   sw.tw = tween(reducido() ? 0.18 : 0.28, function(p){
     var e = 1 - Math.pow(1 - p, 3);
     swPos(x0 + (tx - x0) * e, y0 + (ty - y0) * e);
@@ -3246,7 +3261,7 @@ function swSalir(dir, fn){
     sw.tw = null; sw.anim = false;
     if(sw.sheet || primeraActiva(sw) !== n0){ swipeRender(); return; } // la card que salio ya no es la del frente: no se marca nada
     if(fn){ sw.aviso = ''; fn(); return; } // las
-    swipeAccion(dir === 'right' ? 'go' : dir === 'left' ? 'no' : 'salt');
+    swipeAccion(dir === 'right' ? 'go' : dir === 'left' ? 'no' : dir === 'down' ? 'yf' : 'salt');
   });
 }
 function swVolver(vx, vy){
@@ -3412,7 +3427,7 @@ function swMarcaTxt(e, st){
   }
   if(st.m === 'vc' || st.m === 'go'){ var cf = mqCamposTxt(e.it, st.f); if(st.m === 'vc' || cf) return 'Va con cambios' + (cf ? ' · ' + cf : ''); }
   if(st.m === 'ro') return '+info' + (rotEtiquetas(st.o) ? ' · ' + rotEtiquetas(st.o) : '');
-  return {go: a.va, no: a.no, de: 'Después', co: 'Comentada', rv: 'Revisada', ro: '+info', ne: 'No entiendo', yh: 'Ya está hecho'}[st.m] || st.m;
+  return {go: a.va, no: a.no, de: 'Después', co: 'Comentada', rv: 'Revisada', ro: '+info', ne: 'No entiendo', yh: 'Ya está hecho', yf: 'Ya fue'}[st.m] || st.m;
 }
 function swListaRender(sw){
   var sc0 = sw.main.querySelector('.sw-lscroll'), top0 = sc0 ? sc0.scrollTop : 0;
@@ -3457,7 +3472,7 @@ function swListaRender(sw){
         return h2 + '<div><label class="sw-lbl" for="' + idc + '">Comentario</label>' +
           '<textarea id="' + idc + '" class="sw-com" data-com="1" data-cid="' + esc(e.cid) + '" rows="2" placeholder="Opcional" autocomplete="off">' + esc(st.c) + '</textarea></div>' +
           // en la lista no van «Al final» (ya ves todo) ni «/rot» (el comentario está en la card)
-          '<div class="sw-lbar">' + mqBarraHTML(it, swAcc(it)) + (esRev(it) ? '' : '<div class="sw-sec"><button type="button" class="sw-b" data-a="despues">Después</button></div>') + '</div></div>';
+          '<div class="sw-lbar">' + mqBarraHTML(it, swAcc(it)) + (esRev(it) ? '' : '<div class="sw-sec"><button type="button" class="sw-b" data-a="despues">Después</button><button type="button" class="sw-b" data-a="yafue">Ya fue</button></div>') + '</div></div>';
       }).join('');
   }).join('') +
     // las que ya no aplican, grises y sin botones, con el link a la card nueva
@@ -3658,8 +3673,10 @@ function swUp(e){
   var arriba = (y < -T && Math.abs(y) > Math.abs(x) + 8) || (y < -48 && v.y < -SW_FLICK && Math.abs(v.y) > Math.abs(v.x));
   var der = x > T || (x > 42 && v.x > SW_FLICK && v.x > Math.abs(v.y) * 0.65);
   var izq = x < -T || (x < -42 && v.x < -SW_FLICK && -v.x > Math.abs(v.y) * 0.65);
-  var dir = arriba ? 'up' : der ? 'right' : izq ? 'left' : null;
-  if(dir !== 'up' && mqCardOp(sw)) dir = null;
+  // abajo = «Ya fue», solo en las cards que lo ofrecen (ni la portada ni las de revisión)
+  var abajo = !!(sw.d && sw.d.hdn) && ((y > T && y > Math.abs(x) + 8) || (y > 48 && v.y > SW_FLICK && v.y > Math.abs(v.x)));
+  var dir = arriba ? 'up' : abajo ? 'down' : der ? 'right' : izq ? 'left' : null;
+  if(dir !== 'up' && dir !== 'down' && mqCardOp(sw)) dir = null;
   sw.arr = false;
   if(dir === 'left' && swipeVista(sw) === 'ctx'){ snzAbrir(); swVolver(v.x, v.y); return; }   // izquierda en la card negra = Snooze: la card vuelve a su lugar
   if(dir) swSalir(dir); else swVolver(v.x, v.y);
@@ -3689,6 +3706,7 @@ document.addEventListener('keydown', function(e){
   if(e.key === 'ArrowRight'){ e.preventDefault(); swSalir('right'); }
   else if(e.key === 'ArrowLeft'){ e.preventDefault(); if(vk === 'ctx') snzAbrir(); else swSalir('left'); }
   else if(e.key === 'ArrowUp'){ e.preventDefault(); swSalir('up'); }
+  else if(e.key === 'ArrowDown' && vk === 'card' && sw.d && sw.d.hdn){ e.preventDefault(); swSalir('down'); }
   else if(e.key === 'Enter' && tg && tg.classList && tg.classList.contains('sw-card')){ e.preventDefault(); if(vk === 'ctx') swSalir('up'); else swipeDetalle(); }
 });
 
@@ -4651,8 +4669,8 @@ function segFilaDetalle(x){
 function segFilaHTML(x){
   var S = segEstado(), k = x.clave, ab = !!S.ab[k], est = segFilaEstado(x);
   var fila = '<button type="button" class="hfin" data-home="seg-fila" data-clave="' + esc(k) + '" aria-expanded="' + ab + '"><b>' + esc(x.titulo) + '</b><span class="he ' + est.cls + '"><i></i>' + esc(est.txt) + '</span></button>';
-  if(!ab) return fila;
   var url = urlSesion(x.sid), a = '';
+  if(!ab) return url ? '<div class="hfin-l">' + fila + '<a class="lnk-ses chico" href="' + esc(url) + '" title="Abrir la conversación" aria-label="' + esc('Abrir la conversación: ' + x.titulo) + '">↗</a></div>' : fila;
   if(url) a += '<a class="lnk-ses" href="' + esc(url) + '">Abrir la conversación ↗</a>';
   if(!x.vuelo && x.est !== 'aplicada' && x.est !== 'archivada') a += '<button type="button" class="hseg-b" data-home="seg-archivar" data-clave="' + esc(k) + '" aria-label="' + esc('Archivar: ' + x.titulo) + '">Archivar</button>';
   return '<div class="hfin-ab" data-clave="' + esc(k) + '">' + fila + segFilaDetalle(x) + (a ? '<div class="hseg-a">' + a + '</div>' : '') + '</div>';
